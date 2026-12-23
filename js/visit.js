@@ -3,6 +3,7 @@
 //   바다 조개 찾기 · 동물원 먹이 주기 · 놀이공원 대관람차 · 공항 비행기 이륙
 // 흐름: road.js arrive → arrive(s, id) 기억 → parking.js 가 주차를 끝내면 begin() → 놀이 → 성적표(done).
 // 글씨는 없고 그림·숫자·말로만. 틀려도 혼내지 않고 다시 알려 주고, ✕ 로 언제든 나갈 수 있다. 열려 있는 동안 차는 서 있다 (js/app.js).
+// 셈·쓰기(js/numbers.js, js/write.js)를 놀이 끝이나 처음에 하나씩 섞는다: sumStep(문제, 다음), writeStep(숫자, 말, 다음). 부모님 설정에서 끄면 건너뛴다.
 // 새 장소: PLACES 에 { bg, start(g) } 를 하나 추가한다. start 는 화면을 만들고, 다 하면 win('칭찬') 을 부른다.
 (function (Dash) {
   'use strict';
@@ -51,9 +52,32 @@
       num(++got);
       sound('pop-balloon', { n: got });
       speak(COUNT[got]);
-      if (got === o.spots.length) { if (o.end) o.end(); later(1.1, function () { win(o.praise); }); }
+      if (got === o.spots.length) { if (o.end) o.end(); later(1.1, function () { sumStep(o.sum && o.sum(got), function () { win(o.praise); }); }); }
     };
   }
+
+  // 그림 셈 한 문제. o: { op, a, icon, say(q) } (js/numbers.js make)
+  function sumStep(o, then) {
+    if (!o || !Dash.numbers.on()) return then();
+    game.tap = game.hint = null;
+    game.task = '';
+    num(null);
+    var g = game, quiz = Dash.numbers.make(o);
+    q('.vs-play').insertAdjacentHTML('beforeend', '<div class="mt-panel"><div class="mt-sum"></div></div>');
+    Dash.numbers.sum(q('.mt-sum'), quiz, function () {
+      if (game !== g) return;
+      q('.mt-panel').remove();
+      then(quiz);
+    });
+  }
+  // 숫자를 손으로 쓴다. then(res): 쓴 모양 { n, d }, 그만뒀으면 null
+  function writeStep(n, say, then) {
+    if (!Dash.numbers.on()) return then(null);
+    var g = game;
+    game.held = false;
+    Dash.write.open({ n: n, say: say }, function (res) { if (game === g && g) then(res); });
+  }
+  function easyMath() { return Dash.numbers.cap() <= 5; }
 
   // 손을 대고 있는 동안 힘이 차는 놀이 (비행기·연). o: { up 1초에 차는 만큼, down, draw(힘 0~1), full() }
   function holdGame(o) {
@@ -94,7 +118,8 @@
         countGame({
           spots: [[14, 66], [32, 72], [50, 66], [68, 72], [86, 66]], cls: 'friend',
           art: function (i) { return faces[i] + '<i>✋</i>'; },
-          after: function (i, b) { b.querySelector('i').textContent = '🙌'; }, praise: '친구들이랑 하이파이브를 했어요'
+          after: function (i, b) { b.querySelector('i').textContent = '🙌'; }, praise: '친구들이랑 하이파이브를 했어요',
+          sum: function (n) { return { op: '-', a: n, icon: faces, say: function (x) { return '친구 ' + x.a + '명 중에 ' + x.b + '명이 집에 갔어요. 몇 명 남았을까요?'; } }; }
         });
         task('친구들이 손을 흔들어요! 친구를 눌러서 하이파이브 해 봐요');
       }
@@ -105,7 +130,7 @@
         '<rect x="80" y="430" width="70" height="130"/><rect x="170" y="380" width="60" height="180"/><rect x="250" y="450" width="90" height="110"/><rect x="900" y="400" width="70" height="160"/><rect x="990" y="340" width="60" height="220" fill="#d9a860"/><rect x="1070" y="440" width="80" height="120"/></g><rect y="640" width="1200" height="160" fill="#7ccf6a"/>' + tree(90, 700, 1) + tree(1130, 700, 1),
       start: function () {
         put('<svg class="vs-over" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="vs-string" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
-          '<div class="vs-kite"><svg viewBox="-60 -70 120 210"><path d="M0 -64L46 0L0 64L-46 0Z" fill="#ff5a5f"/><path d="M0 -64L46 0H-46Z" fill="#ffd02e"/><path d="M0 -64V64M-46 0H46" stroke="#fff" stroke-width="5"/><path d="M0 64Q26 86 0 104T0 138" fill="none" stroke="#3d8bff" stroke-width="9"/></svg></div>' +
+          '<div class="vs-kite"><svg viewBox="-60 -70 120 210"><path d="M0 -64L46 0L0 64L-46 0Z" fill="#ff5a5f"/><path d="M0 -64L46 0H-46Z" fill="#ffd02e"/><path d="M0 -64V64M-46 0H46" stroke="#fff" stroke-width="5"/><g class="vs-mark"></g><path d="M0 64Q26 86 0 104T0 138" fill="none" stroke="#3d8bff" stroke-width="9"/></svg></div>' +
           '<div class="vs-kid">🧒</div><button type="button" class="vs-hold side" data-hold><span>💨</span></button>');
         holdGame({ up: 0.2, down: 0.05,
           draw: function (p) {
@@ -116,20 +141,24 @@
             num(Math.round(p * 100));
           },
           full: function () { win('연이 백 미터까지 올라갔어요'); } });
-        task('바람 버튼을 꾹 누르고 있어요! 연이 하늘 높이 올라가요');
+        writeStep(Dash.write.pick(), '연에 숫자를 써 줄까요?', function (res) {
+          if (res) q('.vs-mark').innerHTML = Dash.write.art(res, 62, '#1d2430', 17);
+          task('바람 버튼을 꾹 누르고 있어요! 연이 하늘 높이 올라가요');
+        });
       }
     },
     // 🌉 구리: 꽃 피우기
     guri: {
       bg: SKY + '<path d="M0 470Q300 380 620 460T1200 430V800H0Z" fill="#8bd977"/><rect y="440" width="1200" height="60" fill="#5cb4e8"/><path d="M150 440Q400 250 650 440Q850 280 1050 440" fill="none" stroke="#e8483f" stroke-width="16"/><path d="M60 446H1140" stroke="#dfe6ec" stroke-width="18"/><rect y="496" width="1200" height="304" fill="#79cc62"/>',
       start: function () {
-        var fl = shuffle(['🌸', '🌼', '🌺', '🌷', '🌻', '🌸', '🌼', '🌷']);
+        var fl = shuffle(['🌸', '🌼', '🌺', '🌷', '🌻', '🌸', '🌼', '🌷']), few = easyMath();
         countGame({
-          spots: [[12, 68], [28, 80], [40, 65], [52, 82], [64, 67], [76, 81], [88, 67], [20, 88]].slice(0, 7), cls: 'bud',
+          spots: [[12, 68], [28, 80], [40, 65], [52, 82], [64, 67], [76, 81], [88, 67], [20, 88]].slice(few ? 1 : 0, few ? 4 : 6), cls: 'bud',
           art: function () { return '🌱'; },
           after: function (i, b) { b.firstChild.textContent = fl[i]; },
           end: function () { q('.vs-play').insertAdjacentHTML('beforeend', '<div class="vs-fly" style="top:38%">🦋</div><div class="vs-fly b" style="top:52%">🦋</div><div class="vs-fly c" style="top:45%">🐝</div>'); },
-          praise: '꽃밭이 활짝 피었어요'
+          praise: '꽃밭이 활짝 피었어요',
+          sum: function (n) { return { op: '+', a: n, icon: fl, say: function (x) { return '꽃이 ' + x.a + '송이 있어요. ' + x.b + '송이가 더 피면 모두 몇 송이일까요?'; } }; }
         });
         task('새싹을 톡톡 눌러 봐요! 예쁜 꽃이 피어요');
       }
@@ -138,40 +167,64 @@
     home: {
       bg: '<rect width="1200" height="800" fill="#f3e4c8"/><rect y="660" width="1200" height="140" fill="#c9a27a"/><path d="M0 660H1200" stroke="#a37d55" stroke-width="10"/>',
       start: function () {
-        var floors = shuffle([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3), who = [['🐶', '강아지가'], ['🐱', '고양이가'], ['👨‍👩‍👦', '가족이']], step = 0, at = 1, moving = false;
+        // 첫 번은 숫자 찾기, 다음은 '몇 층 더 올라가면' (더하기), 마지막은 '내려가면' (빼기)
+        var calc = Dash.numbers.on(), who = [['🐶', '강아지가'], ['🐱', '고양이가'], ['👨‍👩‍👦', '가족이']], step = 0, at = 1, goal = 0, by = 0, miss = false, moving = false;
         put('<div class="vs-lift"><div class="vs-floor">1</div><div class="vs-shaft"><span class="vs-who"></span><i></i><i></i></div></div>' +
           '<div class="vs-pad">' + [7, 8, 9, 4, 5, 6, 1, 2, 3].map(function (n) { return '<button type="button" class="vs-key" data-v="' + n + '">' + n + '</button>'; }).join('') + '</div>');
-        hint(function () { return moving ? null : q('.vs-key[data-v="' + floors[step] + '"]'); });
-        function ask() { num(floors[step]); task(floors[step] + '층을 눌러 봐요'); }
+        hint(function () { return moving ? null : q('.vs-key[data-v="' + goal + '"]'); });
+        function eq(end) { return at0 + (by > 0 ? ' + ' : ' − ') + Math.abs(by) + ' = ' + end; }
+        var at0 = 1;
+        function ask() {
+          at0 = at;
+          miss = false;
+          if (calc && step) {
+            by = step === 1 ? 1 + rnd(Math.min(3, 9 - at)) : -(1 + rnd(Math.min(3, at - 1)));
+            goal = at + by;
+            num(eq('?'));
+            return task('지금 ' + at + '층이에요. ' + Math.abs(by) + '층 ' + (by > 0 ? '더 올라가면' : '내려가면') + ' 몇 층일까요?');
+          }
+          by = 0;
+          do goal = 2 + rnd(calc ? 4 : 8); while (goal === at);
+          num(goal);
+          task((step ? '' : '엘리베이터를 타요. ') + goal + '층을 눌러 봐요');
+        }
         game.tap = function (b) {
           if (moving || !b.classList.contains('vs-key')) return;
-          var n = +b.getAttribute('data-v');
-          if (n !== floors[step]) { sound('click'); return speak(n + '. ' + floors[step] + '층은 어디 있을까요?'); }
+          var n = +b.getAttribute('data-v'), walk = [at];
+          if (n !== goal) {
+            sound('click');
+            miss = true;
+            if (!by) return speak(n + '. ' + goal + '층은 어디 있을까요?');
+            for (var f = at; f !== goal;) walk.push(f += by > 0 ? 1 : -1);
+            game.idle = 99; // 답이 흔들린다
+            return speak('같이 세어 봐요. ' + walk.join(', ') + '. ' + goal + '층이에요');
+          }
           moving = true;
           b.classList.add('lit');
           sound('good');
+          if (by) Dash.numbers.report(!miss);
           (function go() {
             if (at !== n) {
               at += n > at ? 1 : -1;
               q('.vs-floor').textContent = at;
               sound('count', { n: 1 });
-              return later(0.35, go);
+              return later(0.5, go);
             }
             b.classList.remove('lit');
+            if (by) num(eq(n));
             q('.vs-who').textContent = who[step][0];
             q('.vs-shaft').classList.add('open');
             sound('ding');
-            speak(n + '층! ' + who[step][1] + ' 있어요');
+            speak((by ? at0 + (by > 0 ? ' 더하기 ' : ' 빼기 ') + Dash.numbers.josa(Math.abs(by), '은', '는') + ' ' + n + '! ' : n + '층! ') + who[step][1] + ' 있어요');
             step++;
-            later(2.4, function () {
-              if (step === floors.length) return win('집에 잘 도착했어요');
+            later(2.8, function () {
+              if (step === who.length) return win('집에 잘 도착했어요');
               q('.vs-shaft').classList.remove('open');
               later(0.7, function () { moving = false; ask(); });
             });
           })();
         };
-        task('엘리베이터를 타요. ' + floors[0] + '층을 눌러 봐요');
-        num(floors[0]);
+        ask();
       }
     },
     // 🛒 마트: 숫자만큼 과일 담기
@@ -179,7 +232,7 @@
       bg: '<rect width="1200" height="800" fill="#e6f1fa"/><g fill="#fff" stroke="#b9c9d8" stroke-width="8"><rect x="60" y="90" width="1080" height="150" rx="10"/></g><g>' +
         ['#ff5a5f', '#ffd02e', '#3d8bff', '#2fbf71', '#ff8c42', '#a45cff', '#ff86b8', '#2fbf71', '#ffd02e', '#3d8bff', '#ff5a5f', '#ff8c42'].map(function (c, i) { return '<rect x="' + (90 + i * 87) + '" y="' + (120 + i % 3 * 12) + '" width="62" height="' + (112 - i % 3 * 12) + '" rx="8" fill="' + c + '"/>'; }).join('') + '</g><rect y="640" width="1200" height="160" fill="#c9d6e2"/>',
       start: function () {
-        var kinds = shuffle(FRUITS).slice(0, 3), order = shuffle(kinds), counts = shuffle([2, 3, 4, 5]).slice(0, 3), step = 0, got = 0, wait = false;
+        var kinds = shuffle(FRUITS).slice(0, 3), order = shuffle(kinds), counts = shuffle(easyMath() ? [1, 2, 3] : [2, 3, 4, 5]).slice(0, 3), step = 0, got = 0, wait = false;
         put('<div class="vs-order"></div><div class="vs-cart"><div></div><span>🛒</span></div>' + kinds.map(function (k, i) { return item(18 + i * 32, 83, k[0], 'big', i); }).join(''));
         hint(function () { return wait ? null : q('.vs-item[data-v="' + kinds.indexOf(order[step]) + '"]'); });
         function ask() {
@@ -201,7 +254,13 @@
           wait = true;
           later(1.2, function () {
             step++;
-            if (step === 3) return win('장보기를 다 했어요');
+            if (step === 3) {
+              // 마지막에 담은 것에 조금 더 담으면? → 모두 몇 개인지 영수증에 쓴다
+              return sumStep({ op: '+', a: counts[2], icon: order[2][0], say: function (x) { return order[2][1] + ' ' + x.a + '개를 담았어요. ' + x.b + '개를 더 담으면 모두 몇 개일까요?'; } }, function (x) {
+                if (!x || x.ans > 9) return win('장보기를 다 했어요');
+                writeStep(x.ans, '영수증에 ' + Dash.numbers.josa(x.ans, '을', '를') + ' 써 줄까요?', function () { win('장보기를 다 했어요'); });
+              });
+            }
             sound('good');
             wait = false;
             ask();
@@ -215,11 +274,13 @@
       bg: SKY + '<path d="M0 560Q300 470 640 550T1200 510V800H0Z" fill="#8bd977"/><rect x="560" y="330" width="70" height="330" fill="#7a5532"/><g fill="#3fa65a"><circle cx="595" cy="250" r="190"/><circle cx="410" cy="310" r="140"/><circle cx="780" cy="310" r="140"/><circle cx="595" cy="140" r="120"/></g>' +
         '<path d="M960 640V500L1060 430L1160 500V640Z" fill="#ffe9b8"/><path d="M940 510L1060 425L1180 510" fill="none" stroke="#3a7bd5" stroke-width="26"/><rect x="1035" y="560" width="50" height="80" fill="#a3703f"/>',
       start: function () {
+        var few = easyMath();
         countGame({
           extra: '<div class="vs-basket">🧺</div><div class="vs-gran">👵</div>',
-          spots: [[27, 34], [36, 48], [41, 22], [50, 38], [58, 18], [63, 47], [72, 33]], cls: 'apple',
+          spots: [[27, 34], [36, 48], [41, 22], [50, 38], [58, 18], [63, 47], [72, 33]].slice(few ? 2 : 0), cls: 'apple',
           art: function () { return '🍎'; }, after: function () {},
-          end: function () { q('.vs-gran').classList.add('happy'); }, praise: '할머니가 고맙대요'
+          end: function () { q('.vs-gran').classList.add('happy'); }, praise: '할머니가 고맙대요',
+          sum: function (n) { return { op: '-', a: n, icon: '🍎', say: function (x) { return '사과가 ' + x.a + '개 있어요. 할머니께 ' + x.b + '개를 드리면 몇 개 남을까요?'; } }; }
         });
         task('나무에 사과가 열렸어요! 사과를 눌러서 따 봐요');
       }
@@ -230,11 +291,12 @@
         '<path d="M820 330L820 220L900 318Z" fill="#fff"/><path d="M770 330H920L895 365H795Z" fill="#e8483f"/>',
       start: function () {
         var MOUND = '<svg viewBox="0 0 120 80"><path d="M4 74Q16 18 60 14T116 74Z" fill="#e8bf74" stroke="#c99a4c" stroke-width="4"/><path d="M34 52h0M58 38h0M80 56h0M54 64h0" stroke="#c99a4c" stroke-width="7" stroke-linecap="round"/></svg>';
-        var find = shuffle(['🐚', '🦀', '⭐', '🐚', '🐙', '🐢']);
+        var find = shuffle(['🐚', '🦀', '⭐', '🐚', '🐙', '🐢']), few = easyMath();
         countGame({
-          spots: [[15, 74], [32, 86], [44, 71], [59, 85], [73, 72], [88, 84]], cls: 'mound',
+          spots: [[15, 74], [32, 86], [44, 71], [59, 85], [73, 72], [88, 84]].slice(few ? 1 : 0, few ? 4 : 6), cls: 'mound',
           art: function () { return MOUND; }, after: function (i, b) { b.firstChild.textContent = find[i]; },
-          praise: '보물을 모두 찾았어요'
+          praise: '보물을 모두 찾았어요',
+          sum: function (n) { return { op: '+', a: n, icon: find, say: function (x) { return '보물을 ' + x.a + '개 찾았어요. ' + x.b + '개를 더 찾으면 모두 몇 개일까요?'; } }; }
         });
         task('모래 속에 뭐가 있을까요? 모래를 눌러서 찾아봐요');
       }
@@ -300,7 +362,9 @@
           speak('모두 탔어요. 대관람차 출발!');
           q('.vs-wheel').classList.add('spin');
           sound('ferris');
-          later(4.6, function () { win('대관람차가 빙글빙글 돌았어요'); });
+          later(4.6, function () {
+            sumStep({ op: '-', a: 6, icon: riders, say: function (x) { return '친구 6명이 탔어요. ' + x.b + '명이 내리면 몇 명 남을까요?'; } }, function () { win('대관람차가 빙글빙글 돌았어요'); });
+          });
         };
         task('친구들을 대관람차에 태워요! 1번 칸을 눌러 봐요');
       }
@@ -309,7 +373,7 @@
     airport: {
       bg: SKY + '<path d="M0 420H1200V800H0Z" fill="#8bc977"/><rect y="470" width="1200" height="130" fill="#59636f"/><path d="M0 535H1200" stroke="#fff" stroke-width="10" stroke-dasharray="70 50"/><rect x="70" y="270" width="330" height="150" rx="14" fill="#dfe9f2"/><path d="M90 320H380M90 370H380" stroke="#6fb6e8" stroke-width="26"/><rect x="450" y="230" width="50" height="190" fill="#c3cdd8"/><path d="M425 235L440 170H510L525 235Z" fill="#6fb6e8"/>',
       start: function () {
-        put('<div class="vs-plane"><svg viewBox="0 0 320 150"><path d="M22 66L8 12H44L82 60Z" fill="#3d8bff"/><path d="M20 66Q30 52 70 52H240Q300 56 312 84Q300 102 250 102H80Q34 100 20 66Z" fill="#fff" stroke="#b9c3ce" stroke-width="4"/><path d="M262 62Q288 66 298 80H268Z" fill="#2c4a66"/><path d="M96 74h0M124 74h0M152 74h0M180 74h0M208 74h0M236 74h0" stroke="#4fb5ff" stroke-width="15" stroke-linecap="round"/><path d="M150 92H206L128 142H100Z" fill="#3d8bff"/><path d="M36 82H270" stroke="#3d8bff" stroke-width="6"/><circle cx="110" cy="112" r="9" fill="#22262c"/><circle cx="256" cy="112" r="9" fill="#22262c"/></svg></div>' +
+        put('<div class="vs-plane"><svg viewBox="0 0 320 150"><path d="M22 66L8 12H44L82 60Z" fill="#3d8bff"/><path d="M20 66Q30 52 70 52H240Q300 56 312 84Q300 102 250 102H80Q34 100 20 66Z" fill="#fff" stroke="#b9c3ce" stroke-width="4"/><path d="M262 62Q288 66 298 80H268Z" fill="#2c4a66"/><path d="M96 74h0M124 74h0M152 74h0M180 74h0M208 74h0M236 74h0" stroke="#4fb5ff" stroke-width="15" stroke-linecap="round"/><path d="M150 92H206L128 142H100Z" fill="#3d8bff"/><path d="M88 86H270" stroke="#3d8bff" stroke-width="6"/><circle cx="110" cy="112" r="9" fill="#22262c"/><circle cx="256" cy="112" r="9" fill="#22262c"/><g class="vs-mark" transform="translate(64 78)"></g></svg></div>' +
           '<button type="button" class="vs-hold go" data-hold><span>🛫</span></button>');
         var plane = q('.vs-plane'), jet = 0;
         holdGame({ up: 0.24, down: 0.12,
@@ -319,7 +383,10 @@
             if (game.held && (jet -= 1) <= 0) { sound('jet'); jet = 130; }
           },
           full: function () { plane.classList.add('fly'); sound('jet'); speak('삼백! 비행기가 날아올라요!'); later(2.6, function () { win('비행기가 하늘로 날아갔어요'); }); } });
-        task('초록 버튼을 꾹 누르고 있어요! 비행기가 달려가요');
+        writeStep(Dash.write.pick(), '비행기에 번호를 써 줄까요?', function (res) {
+          if (res) q('.vs-mark').innerHTML = Dash.write.art(res, 38, '#e2332b', 22);
+          task('초록 버튼을 꾹 누르고 있어요! 비행기가 달려가요');
+        });
       }
     }
   };
@@ -346,8 +413,14 @@
     for (var i = 0; i < 18; i++) conf += '<i style="left:' + (4 + i * 5.4) + '%;animation-delay:' + (i * 7 % 10 / 14).toFixed(2) + 's">' + ['🎉', '⭐', '🎊', '💛'][i % 4] + '</i>';
     root.insertAdjacentHTML('beforeend', '<div class="vs-win">' + conf + '<b>' + '⭐'.repeat(STARS) + '</b></div>');
     speak(U.kidCall() + ', 정말 잘했어요! ' + praise);
+    var had = Dash.progress ? Dash.progress.stars() : 0;
     if (Dash.progress) Dash.progress.addStars(state, STARS, 'visit');
-    later(3.6, close);
+    // 별이 늘어나는 셈도 눈으로 본다: ⭐ 7 + 2 = 9
+    later(1.6, function () {
+      q('.vs-win b').innerHTML = '<u class="vs-stars">⭐ ' + had + ' + ' + STARS + ' = <em>' + (had + STARS) + '</em></u>';
+      if (Dash.numbers.on()) speak('별 ' + had + ' 더하기 ' + Dash.numbers.josa(STARS, '은', '는') + ' ' + (had + STARS));
+    });
+    later(5, close);
   }
   function close() {
     if (!game) return;
@@ -400,6 +473,7 @@
       if (pending && !s.parkingMission && s.speed < 1 && !s.parking.on && !Dash.controls.overlayOpen()) Dash.visit.begin(s, null);
       if (!game) return;
       if (s.restDue) return close(); // 쉬는 시간이 먼저
+      if (Dash.write.isOpen()) return; // 숫자를 쓰는 동안은 기다린다
       if (game.tick) game.tick(dt);
       if (!game || game.over) return;
       game.idle += dt;
@@ -407,7 +481,7 @@
       var el = game.idle > HINT_AFTER && game.hint ? game.hint() : null;
       all('.hint').forEach(function (n) { if (n !== el) n.classList.remove('hint'); });
       if (el) el.classList.add('hint');
-      if (game.said > SAY_AGAIN && game.idle > HINT_AFTER) { game.said = 0; speak(game.task); }
+      if (game.task && game.said > SAY_AGAIN && game.idle > HINT_AFTER) { game.said = 0; speak(game.task); }
     }
   };
 })(window.Dash);

@@ -178,6 +178,8 @@
       // ---- 아빠 차 따라가기 (js/follow.js): GPS 진짜 속도로 계기판이 움직인다 ----
       follow: { on: false, target: 0, fixAge: 0, status: '' },
 
+      quizHold: false,   // 빨간불 문제를 푸는 동안: 브레이크에서 손을 떼도 굴러가지 않는다 (js/numbers.js)
+
       // ---- 놀이 (js/games.js): 바늘 맞추기 ----
       game: null,             // { target, holdT, stars, round }
 

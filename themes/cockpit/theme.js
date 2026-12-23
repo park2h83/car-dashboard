@@ -1127,7 +1127,9 @@
         var prog = Dash.progress && Dash.progress.stars;
         setCls('starHide', el.starTile, 'hide', !prog);
         if (prog) {
-          setText('stars', el.stars, String(Dash.progress.stars()));
+          var add = Dash.progress.recent();
+          setText('stars', el.stars, add ? add.from + '+' + add.n : String(Dash.progress.stars()));
+          setCls('starAdd', el.starTile, 'add', !!add);
           var gift = Dash.gifts && Dash.gifts.waiting();
           setText('lv', el.lv, gift ? '🎁' : Dash.progress.level().emoji || '⭐');
           setCls('gift', el.starTile, 'gift', !!gift);

@@ -140,7 +140,7 @@
 
     if (driving) {
       accel = s.throttle * maxAccel(s);
-      if (coasting && s.brake < 0.05 && s.speed < CREEP_SPEED) accel += CREEP_ACCEL;
+      if (coasting && !s.quizHold && s.brake < 0.05 && s.speed < CREEP_SPEED) accel += CREEP_ACCEL;
       if (coasting && s.speed > 10) accel -= 1; // 엔진 브레이크
       if (s.rpm >= LIMIT_RPM - 50) accel = Math.min(accel, 0); // 레브 리미터
     }

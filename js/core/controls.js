@@ -458,7 +458,7 @@
   var wasOverlayOpen = false;
   function overlayOpen() {
     return (Dash.rest && Dash.rest.isOpen()) ||
-      ['license', 'theme-picker', 'setup', 'scorecard', 'sheet', 'garage', 'visit', 'gift'].some(function (id) { var el = document.getElementById(id); return el && !el.hidden; });
+      ['license', 'theme-picker', 'setup', 'scorecard', 'sheet', 'garage', 'visit', 'gift', 'sums', 'write'].some(function (id) { var el = document.getElementById(id); return el && !el.hidden; });
   }
 
   function releaseAll() {

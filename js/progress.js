@@ -101,7 +101,7 @@
   }
 
   function overlayPlaying() {
-    return (Dash.garage && Dash.garage.isOpen()) || (Dash.visit && Dash.visit.isOpen()) || (Dash.gifts && Dash.gifts.isOpen());
+    return (Dash.garage && Dash.garage.isOpen()) || (Dash.visit && Dash.visit.isOpen()) || (Dash.gifts && Dash.gifts.isOpen()) || Dash.numbers.isOpen() || Dash.write.isOpen();
   }
 
   function celebrate(s, c) {
@@ -163,11 +163,15 @@
     return d ? d.name.replace('⛽ ', '') : '';
   }
 
+  var recent = null;
   function addStars(s, n, why) {
     n = count(n, 100);
     if (!n) return;
     var d = get();
     var before = levelIndex(d.stars);
+    // 방금 는 별 (계기판 별 칸이 '7+2' 를 잠깐 보여 준다)
+    var now = Date.now();
+    recent = recent && now - recent.at < 2500 ? { from: recent.from, n: recent.n + n, at: now } : { from: d.stars, n: n, at: now };
     d.stars = Math.min(MAX_STARS, d.stars + n);
     save();
     var after = levelIndex(d.stars);
@@ -233,6 +237,8 @@
       state = s;
       data = load();
     },
+
+    recent: function () { return recent && Date.now() - recent.at < 3200 ? recent : null; },
 
     // 축하 창이 떠 있거나 기다리는 중 (js/gifts.js 가 겹치지 않게 기다린다)
     busy: function () { return busy; },

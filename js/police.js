@@ -47,7 +47,7 @@
   function licenseOpen() { var el = licenseEl(); return !!el && !el.hidden; }
   // 면허증 창 말고 다른 덮개 창이 떠 있는지 (면허증 확인 중에 쓴다)
   function otherOverlay() {
-    return (Dash.rest && Dash.rest.isOpen()) || ['theme-picker', 'setup', 'scorecard', 'sheet', 'garage', 'visit', 'gift'].some(function (id) {
+    return (Dash.rest && Dash.rest.isOpen()) || ['theme-picker', 'setup', 'scorecard', 'sheet', 'garage', 'visit', 'gift', 'sums', 'write'].some(function (id) {
       var el = document.getElementById(id); return el && !el.hidden;
     });
   }

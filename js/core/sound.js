@@ -679,7 +679,7 @@
     var cutoff = engineFilterFreq(p, s.rpm, s.throttle, modeTone);
     engine.filters.forEach(function (f) { f.frequency.setTargetAtTime(cutoff, t, 0.12); });
     var engineVol = s.engineOn ? engineVolume(p, s.rpm, s.throttle, modeVol) : 0;
-    if (t < duckUntil || (Dash.garage && Dash.garage.isOpen()) || (Dash.visit && Dash.visit.isOpen()) || (Dash.gifts && Dash.gifts.isOpen())) engineVol *= 0.35;
+    if (t < duckUntil || (Dash.garage && Dash.garage.isOpen()) || (Dash.visit && Dash.visit.isOpen()) || (Dash.gifts && Dash.gifts.isOpen()) || Dash.numbers.isOpen() || Dash.write.isOpen()) engineVol *= 0.35;
     engine.gain.gain.setTargetAtTime(engineVol * engineLevel, t, s.engineOn ? 0.1 : 0.25);
 
     // 경적 (옛날 차는 누르고 있으면 "빵빵" 끊어서)

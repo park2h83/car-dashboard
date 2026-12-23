@@ -469,9 +469,9 @@
   }
 
   function blocked(s) {
-    return !enabled() || s.parking.on || s.follow.on || !!s.game || s.autopilot.on || s.restDue ||
+    return !enabled() || s.parking.on || s.follow.on || !!s.game || s.autopilot.on || s.restDue || (Dash.numbers && Dash.numbers.cardOn()) ||
       (s.police && s.police.on) || // 경찰차가 와 있는 동안은 그 카드만 (js/police.js)
-      (Dash.rest && Dash.rest.isOpen()) || ['license', 'theme-picker', 'setup', 'scorecard', 'sheet', 'garage', 'visit', 'gift'].some(function (id) {
+      (Dash.rest && Dash.rest.isOpen()) || ['license', 'theme-picker', 'setup', 'scorecard', 'sheet', 'garage', 'visit', 'gift', 'sums', 'write'].some(function (id) {
         var el = document.getElementById(id); return el && !el.hidden;
       });
   }

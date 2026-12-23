@@ -132,7 +132,7 @@
 .gf-path i { font-style: normal; filter: grayscale(1) opacity(0.3); }
 .gf-path i.on { filter: none; }
 .gf-path b { font-size: calc(var(--u) * 11); }
-.gf-left { font-size: calc(var(--u) * 9); font-weight: 900; line-height: 1; }
+.gf-left { color: #1d2430; font-size: calc(var(--u) * 9); font-weight: 900; line-height: 1; }
 .gf-left:empty { display: none; }
 .gf-left b { font-size: calc(var(--u) * 14); color: #e2332b; margin-right: 10px; }
 .gf-got { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1.2vh; }

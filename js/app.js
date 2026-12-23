@@ -174,6 +174,8 @@
   Dash.garage.init(state);
   Dash.visit.init(state);
   Dash.gifts.init(state);
+  Dash.numbers.init(state);
+  Dash.write.init(state);
   Dash.controls.init(state, input, hooks);
   // 쉬운 모드에는 '계기판 + 도로' 화면을 한 번 보여 준다 (아이가 가장 좋아하는 바늘 계기 + 달리는 차, 그 뒤엔 고른 테마를 기억)
   if (state.easy && load('dash.cockpitIntro') !== '1' && Dash.themes.get('cockpit')) {
@@ -252,12 +254,14 @@
     safely(function () { Dash.rest.update(dt); });
     safely(function () { Dash.wheel.update(dt, state.parking.on || Dash.coach.wantsWheel()); });
     // 정비소·도착 놀이·선물 창에 있는 동안 차는 서 있다
-    var paused = Dash.garage.isOpen() || Dash.visit.isOpen() || Dash.gifts.isOpen();
+    var paused = Dash.garage.isOpen() || Dash.visit.isOpen() || Dash.gifts.isOpen() || Dash.numbers.isOpen() || Dash.write.isOpen();
     if (!paused) safely(function () { Dash.vehicle.step(state, input, dt); });
     safely(function () { Dash.garage.update(dt); });
     if (!paused) safely(function () { Dash.play.update(state, dt); });
     safely(function () { Dash.visit.update(state, dt); });
     safely(function () { Dash.gifts.update(state, dt); });
+    safely(function () { Dash.numbers.update(state, dt); });
+    safely(function () { Dash.write.update(state, dt); });
     if (Dash.police) safely(function () { Dash.police.update(state, dt); }); // 과속하면 오는 경찰차 (소리·화면보다 먼저)
     safely(function () { current.update(state); });
     safely(function () { Dash.controls.sync(state); });

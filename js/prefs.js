@@ -45,6 +45,14 @@
     { tab: 'drive', key: 'policeOn', label: '경찰차 (과속하면)', def: true,
       options: [[true, '켬'], [false, '끔']] },
 
+    // ---- 숫자 (js/numbers.js 셈, js/write.js 쓰기) ----
+    { tab: 'num', key: 'redQuiz', label: '빨간불에 기다리는 동안 셈 한 문제', def: true,
+      options: [[true, '켬'], [false, '끔']] },
+    { tab: 'num', key: 'numPlay', label: '도착 놀이에 셈·숫자 쓰기 섞기', def: true,
+      options: [[true, '켬'], [false, '끔']] },
+    { tab: 'num', key: 'mathLevel', label: '셈에 나오는 가장 큰 수', def: 'auto',
+      options: [['auto', '저절로 (잘하면 커져요)'], [5, '5까지'], [10, '10까지'], [15, '15까지']] },
+
     // ---- 화면 ----
     // 기본은 늘 낮 (사용자 요청 "주행은 저녁보다 낮이 좋아"). 밤은 터널 안과 부모님이 여기서 골랐을 때만
     { tab: 'screen', key: 'lightMode', label: '낮 / 밤',
@@ -62,6 +70,7 @@
     { id: 'coach', name: '🧑‍🏫 코치' },
     { id: 'sound', name: '🔊 소리' },
     { id: 'drive', name: '🚗 운전' },
+    { id: 'num', name: '🔢 숫자' },
     { id: 'screen', name: '🖥 화면' }
   ];
 

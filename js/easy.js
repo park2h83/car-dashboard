@@ -92,6 +92,8 @@
         { emoji: '🐰', name: '친구 태우기', act: function () { Dash.play.startFriends(); } },
         { emoji: '🏁', name: '빨리 달리기', act: function () { Dash.play.startSprint(); } },
         { emoji: '🎯', name: '바늘 맞추기', act: function () { Dash.games.startGame(); } },
+        { emoji: '✏️', name: '숫자 쓰기', act: function () { Dash.write.practice(); } },
+        { emoji: '🧮', name: '더하기 빼기', act: function () { Dash.numbers.practice(); } },
         { emoji: '🎵', name: '노래', on: Dash.play.musicOn(), act: function () { Dash.play.openMusic(); } },
         { emoji: '<span class="dex-icon sign">' + Dash.signs.svg('stop') + '</span>', name: '표지판 도감', act: function () { Dash.signbook.open(); } },
         { emoji: '🔍', name: '경고등 도감', act: function () { Dash.games.openDex(); } },

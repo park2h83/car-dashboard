@@ -332,7 +332,8 @@
     var ap = s.autopilot.on;
 
     if (o.type === 'light') {
-      o.t -= dt;
+      // 빨간불 문제를 푸는 동안은 2초 남은 데서 기다려 준다 (js/numbers.js)
+      if (!(o.hold && o.phase === 'red' && o.t < 2)) o.t -= dt;
       if (o.t <= 0) {
         o.phase = NEXT_PHASE[o.phase];
         o.t = LIGHT_TIMES[o.phase];

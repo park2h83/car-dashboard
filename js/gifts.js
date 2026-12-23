@@ -74,10 +74,10 @@
     var n = stars() % PER, all = data.got.length >= ORDER.length, row = '';
     for (var i = 0; i < PER; i++) row += '<i class="' + (i < n || all ? 'on' : '') + '">⭐</i>';
     root.innerHTML = '<div class="gf-path">' + row + '<b>' + (all ? '🏆' : '🎁') + '</b></div>' +
-      '<div class="gf-left">' + (all ? '' : '<b>' + (PER - n) + '</b>⭐') + '</div>' +
+      '<div class="gf-left">' + (all ? '' : n + ' + <b>' + (PER - n) + '</b> = ' + PER) + '</div>' +
       '<div class="gf-got">' + ORDER.map(function (g) { return '<div class="' + (data.got.indexOf(g) >= 0 ? '' : 'no') + '">' + (data.got.indexOf(g) >= 0 ? icon(g) : '🎁') + '</div>'; }).join('') + '</div>' +
       '<button type="button" class="gf-out" aria-label="닫기">✕</button>';
-    speak(all ? '선물을 모두 모았어요. 정말 대단해요!' : '별 ' + (PER - n) + '개를 더 모으면 선물 상자가 나와요');
+    speak(all ? '선물을 모두 모았어요. 정말 대단해요!' : '별이 ' + n + '개예요. ' + (PER - n) + '개를 더 모으면 선물 상자가 나와요');
   }
 
   function open() {
