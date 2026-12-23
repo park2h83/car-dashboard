@@ -1,0 +1,150 @@
+/* 운전 코치 카드 (js/coach.js): 화면 위쪽에 가로로 긴 띠 + 반짝이는 버튼.
+   차·도로·바늘이 있는 가운데와 아래는 가리지 않게 위쪽(경고등 줄 자리)에 띄운다 */
+#coach {
+  position: absolute;
+  left: 50%;
+  top: max(8px, env(safe-area-inset-top));
+  z-index: 22;
+  transform: translateX(-50%);
+  width: min(860px, calc(100% - 24px));
+  max-height: 28%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(255, 250, 240, 0.96);
+  color: #1d2430;
+  border: 4px solid #3a8bff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  animation: coach-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  pointer-events: none; /* 카드 아래 계기판·버튼을 가리지 않게 (핸들만 만질 수 있다) */
+}
+#coach[hidden] { display: none; }
+#coach.urgent { border-color: #ff3b30; }
+#coach.done { border-color: #22c55e; }
+@keyframes coach-in { from { transform: translate(-50%, -30px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+
+.coach-art { flex: 0 0 auto; width: 110px; height: 90px; display: flex; align-items: center; justify-content: center; }
+.coach-art-svg { width: 110px; height: 90px; }
+.coach-sign { width: 86px; height: 86px; }
+.coach-emoji { font-size: 46px; line-height: 1; white-space: nowrap; }
+.coach-body { flex: 1; min-width: 0; }
+.coach-title { font-size: 25px; font-weight: 900; margin-bottom: 6px; }
+.coach-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.coach-steps li { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; color: #1d2430; }
+.coach-steps li.wait { opacity: 0.4; }
+.coach-steps li.ok { color: #1a9a4a; text-decoration: line-through; text-decoration-thickness: 2px; }
+.coach-steps .num {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #3a8bff;
+  color: #fff;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.coach-steps li.ok .num { background: #22c55e; font-size: 0; }
+.coach-steps li.ok .num::after { content: '✓'; font-size: 17px; }
+
+/* 갈림길: 카드 안의 핸들 (이것만 만질 수 있다) */
+.coach-wheel { flex: 0 0 auto; width: 120px; height: 120px; pointer-events: auto; touch-action: none; margin: -14px 0; }
+.coach-wheel[hidden] { display: none; }
+.coach-wheel svg { width: 100%; height: 100%; display: block; }
+
+/* 핸들을 돌리면 그림 속 흰 차가 돈다 */
+.coach-art-svg .coach-car { transform: translate(60px, 82px); }
+.coach-art-svg.turn.left.go .coach-car { animation: coach-left 1.2s ease-in-out forwards; }
+.coach-art-svg.turn.right.go .coach-car { animation: coach-right 1.2s ease-in-out forwards; }
+@keyframes coach-left {
+  0% { transform: translate(60px, 82px) rotate(0deg); }
+  45% { transform: translate(60px, 50px) rotate(0deg); }
+  100% { transform: translate(14px, 40px) rotate(-90deg); }
+}
+@keyframes coach-right {
+  0% { transform: translate(60px, 82px) rotate(0deg); }
+  45% { transform: translate(60px, 50px) rotate(0deg); }
+  100% { transform: translate(106px, 40px) rotate(90deg); }
+}
+
+/* 눌러야 할 버튼·페달이 반짝반짝 */
+.coach-glow {
+  outline: 5px solid #ffd23f !important;
+  outline-offset: 3px;
+  animation: coach-glow 0.8s ease-in-out infinite alternate;
+}
+@keyframes coach-glow { from { outline-color: #ffd23f; } to { outline-color: rgba(255, 210, 63, 0.25); } }
+
+/* 한 번에 할 일 하나만 (5살): 지금 할 일만 보이고, 다 하면 마지막 ✅ 만 */
+.coach-steps li { display: none; }
+.coach-steps li.current { display: flex; }
+#coach.done .coach-steps li:last-child { display: flex; }
+.coach-count { margin-left: 10px; padding: 2px 10px; border-radius: 999px; background: #e8eefc; color: #3a8bff; font-size: 0.6em; vertical-align: middle; }
+.coach-count:empty { display: none; }
+
+/* 누를 버튼 그림 (아이는 글씨 대신 그림을 본다) */
+.step-icon { display: inline-flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+.si-pedal { display: inline-flex; align-items: flex-end; justify-content: center; width: 40px; height: 56px; padding-bottom: 4px; border-radius: 8px;
+  background: repeating-linear-gradient(0deg, transparent 0 6px, rgba(0,0,0,0.35) 6px 8px), linear-gradient(#5a636e, #2a3038); color: #fff; font-size: 9px; font-weight: 800; }
+.si-pedal.brake { width: 54px; height: 44px; }
+.si-start { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%;
+  border: 3px solid #ff9a1f; background: radial-gradient(circle at 50% 40%, #2b323c, #12161b); color: #fff; font-size: 10px; font-weight: 800; }
+.si-gear { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 10px; background: #4fc3ff; color: #001521; font-size: 28px; font-weight: 900; }
+.si-turn { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 46px; border-radius: 10px; background: #1d232b; color: #39d353; font-size: 30px; }
+.si-emoji { font-size: 40px; line-height: 1; }
+/* 쉬운 모드 🌧 와이퍼 버튼과 같은 모양 (파란 네모 + 노란 테두리) */
+.si-wiper { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 52px; border-radius: 12px;
+  background: #2f7fc0; border: 3px solid #ffd23f; font-size: 34px; }
+
+/* 쉬운 모드: 글씨 대신 그림 (말로 읽어 준다) */
+#coach.few-words .step-text { display: none; }
+#coach.few-words li.no-icon .step-text { display: inline; }
+#coach.few-words .coach-title { font-size: 40px; }
+#coach.few-words .si-pedal { font-size: 0; }
+#coach.few-words .si-pedal.brake { box-shadow: inset 0 -6px 0 rgba(255, 90, 79, 0.85); }
+#coach.few-words .si-pedal.accel { box-shadow: inset 0 -6px 0 rgba(57, 211, 83, 0.85); }
+#coach.few-words .si-pedal { width: 52px; height: 70px; }
+#coach.few-words .si-pedal.brake { width: 70px; height: 54px; }
+#coach.few-words .si-emoji, #coach.few-words .si-gear, #coach.few-words .si-turn { transform: scale(1.25); }
+body.easy #coach.few-words { width: auto; min-width: 300px; max-width: calc(100% - 24px); }
+#coach.few-words .coach-body { display: flex; align-items: center; gap: 18px; }
+#coach.few-words .coach-title { margin-bottom: 0; }
+
+/* ---- 카드 자리: 주행 화면을 가리지 않게 (js/coach.js place) ---- */
+/* 테마가 내준 칸(계기판+도로의 가운데 정보 화면)을 그대로 덮는다 */
+#coach.in-slot {
+  transform: none;
+  max-height: none;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border-radius: 22px;
+  overflow: hidden;
+  animation: coach-pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+body.easy #coach.in-slot, body.easy #coach.in-slot.few-words { width: auto; min-width: 0; max-width: none; padding: 8px 10px; gap: 6px 12px; }
+@keyframes coach-pop { from { transform: scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
+#coach.in-slot .coach-body { flex: 0 1 auto; min-width: 0; }
+#coach.in-slot .coach-wheel { margin: -4px 0; width: 104px; height: 104px; }
+#coach.in-slot:not(.few-words) .coach-title { font-size: 19px; }
+#coach.in-slot:not(.few-words) .coach-steps li { font-size: 15px; }
+#coach.in-slot:not(.few-words) .coach-art { width: 80px; height: 66px; }
+#coach.in-slot:not(.few-words) .coach-art > * { transform: scale(0.72); }
+/* 위 도로 화면(운전 게임) 바로 아래, 계기판 위쪽에 얇은 띠 */
+#coach.strip {
+  max-height: none;
+  transform: translateX(-50%) scale(0.74);
+  transform-origin: 50% 0;
+  animation: coach-strip 0.3s ease-out;
+}
+@keyframes coach-strip { from { opacity: 0; transform: translateX(-50%) scale(0.6); } to { opacity: 1; transform: translateX(-50%) scale(0.74); } }
+#coach.in-slot { background: #fffaf0; }
+#coach.in-slot.few-words .coach-art { transform: scale(1.2); margin: 6px 14px; }
+.coach-count { white-space: nowrap; }

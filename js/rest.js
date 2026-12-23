@@ -238,12 +238,17 @@
       '  </div>';
   }
 
+  // 예전 버전(v1/)은 공개 사이트에만 있다 (파일로 열었거나 개발 중이면 없다)
+  function canUseV1() { return /^https?:$/.test(location.protocol) && Dash.version && Dash.version !== 'dev'; }
+
   function settingsScreen() {
     var isResting = resting();
     var body = settingsTab === 'time' ? timeRows(isResting) : prefRows(settingsTab);
     if (settingsTab === 'screen') {
       body += '<div class="rest-actions left"><button type="button" class="rest-btn" data-act="name">✏️ 이름 바꾸기</button></div>';
-      body += '<div class="rest-row"><b>버전</b><div class="rest-used">v' + (Dash.version || 'dev') + '</div></div>';
+      body += '<div class="rest-row"><b>버전</b><div class="rest-used">v' + (Dash.version || 'dev') + '</div>' +
+        (canUseV1() ? '<div><button type="button" class="rest-chip on">새 버전</button>' +
+          '<button type="button" class="rest-chip" data-act="use-v1">🕹 예전 버전 (11월 12일, 아이가 재미있게 놀던 것)</button></div>' : '') + '</div>';
       body += confirmReset
         ? '<div class="rest-reset">' +
           '  <b>정말 처음 상태로 돌릴까요?</b>' +
@@ -301,6 +306,12 @@
       return settingsScreen();
     } else if (t.getAttribute('data-act') === 'reset-yes') {
       return Dash.resetAll();
+    } else if (t.getAttribute('data-act') === 'use-v1') {
+      // 공개 사이트에 그대로 남겨 둔 예전 버전으로 (돌아올 때는 그쪽 부모님 설정의 '새 버전으로 바꾸기')
+      afterSettingsChange();
+      save();
+      try { localStorage.setItem('dash.useV1', '1'); } catch (e) { return; }
+      return location.replace('v1/index.html');
     } else if (t.getAttribute('data-act') === 'name') {
       afterSettingsChange();
       if (resting()) showLock(); else setMode('none');

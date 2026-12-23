@@ -1,0 +1,321 @@
+/* 버스·트럭 테마. 모든 규칙은 .theme-bus 아래에 둔다.
+   .bs-stage 안의 좌표는 1600x840 기준이고, JS 가 화면 크기에 맞게 통째로 확대·축소한다.
+   RPM (424, 478)·속도 (1176, 478) 반지름 226, 작은 계기 (98, 330)·(98, 600)·(1502, 330)·(1502, 600) 반지름 88. */
+.theme-bus .bs {
+  --accent: #39b6ff;
+  --accent-rgb: 57, 182, 255;
+  --face0: #1d232b;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 70% at 26% 58%, rgba(var(--accent-rgb), 0.12) 0%, rgba(0, 0, 0, 0) 70%),
+    radial-gradient(ellipse 60% 70% at 74% 58%, rgba(var(--accent-rgb), 0.12) 0%, rgba(0, 0, 0, 0) 70%),
+    linear-gradient(#111419, #050608);
+  color: #f2f4f7;
+  font-family: "Avenir Next", "Helvetica Neue", "Apple SD Gothic Neo", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.theme-bus .bs[data-mode="eco"] { --accent: #39d353; --accent-rgb: 57, 211, 83; --face0: #15241a; }
+.theme-bus .bs[data-mode="sport"] { --accent: #ff7a1a; --accent-rgb: 255, 122, 26; --face0: #2a1a12; }
+.theme-bus .bs.ap { --accent: #6f8bff; --accent-rgb: 111, 139, 255; }
+.theme-bus .bs.night { --face0: #121820; }
+
+.theme-bus .bs-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 840px;
+  transform-origin: 0 0;
+}
+.theme-bus .bs-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+
+/* ---- 바늘 계기 ---- */
+.theme-bus .bs .bs-face0 { stop-color: var(--face0); }
+.theme-bus .bs-glow { fill: none; stroke: var(--accent); stroke-width: 5; opacity: 0.9; transition: stroke 0.4s; }
+.theme-bus .bs.night .bs-glow { stroke-width: 8; }
+.theme-bus .bs.off .bs-glow { stroke: #2a3038; }
+.theme-bus .bs .tick-major { stroke: #fff; stroke-width: 6; }
+.theme-bus .bs .tick-minor { stroke: #a3acb7; stroke-width: 3; }
+.theme-bus .bs .tick-major.hot, .theme-bus .bs .tick-minor.hot { stroke: #ff3b30; }
+.theme-bus .bs .tick-label { fill: #fff; font-size: 44px; font-weight: 800; }
+.theme-bus .bs .tick-label.hot { fill: #ff4a40; }
+.theme-bus .bs.night .tick-label { fill: #ffe6b8; }
+.theme-bus .bs.off .tick-label { fill: #7a828c; }
+.theme-bus .bs-band { fill: none; stroke-width: 14; }
+.theme-bus .bs-band.eco { stroke: rgba(57, 211, 83, 0.45); }
+.theme-bus .bs-band.green { stroke: #2fdc5a; }
+.theme-bus .bs-zone-red { fill: none; stroke: #d0161c; stroke-width: 22; }
+.theme-bus .bs-zone-red.thin { stroke-width: 12; }
+.theme-bus .bs-zone-ok { fill: none; stroke: #2fdc5a; stroke-width: 12; }
+.theme-bus .bs-needle path { fill: #ff5a1f; stroke: rgba(255, 90, 31, 0.35); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.theme-bus .bs.night .bs-needle path { fill: #ff6a2c; stroke: rgba(255, 106, 44, 0.6); stroke-width: 10; }
+.theme-bus .bs-needle.air1 path { fill: #ff3b30; }
+.theme-bus .bs-needle.air2 path { fill: #2fdc5a; stroke: rgba(47, 220, 90, 0.35); }
+.theme-bus .bs-dbox { fill: #050608; stroke: #2e353e; stroke-width: 3; }
+.theme-bus .bs-digital { fill: #ff4a2e; font-size: 56px; font-weight: 900; }
+.theme-bus .bs-digital.gear { fill: #fff; }
+.theme-bus .bs.over .bs-digital:not(.gear) { animation: bs-blink 0.7s steps(1) infinite; }
+.theme-bus .bs-limit-mark { fill: #ffb020; }
+.theme-bus .bs-ap-mark { fill: #6f8bff; display: none; }
+.theme-bus .bs.ap .bs-ap-mark { display: inline; }
+.theme-bus .bs-stick { stroke: #a3acb7; stroke-width: 3; }
+.theme-bus .bs-stick.major { stroke: #fff; stroke-width: 5; }
+.theme-bus .bs-sicon { color: #c9d0d8; }
+.theme-bus .bs.lowfuel .bs-small:first-of-type .bs-sicon { color: #ffb020; }
+/* 공기압: 압축기가 돌면 톱니가 빙글빙글, 낮으면 계기 테두리가 빨갛게 깜빡 */
+.theme-bus .bs-comp { fill: #3a414b; opacity: 0.6; }
+.theme-bus .bs.comp .bs-comp { fill: #39b6ff; opacity: 1; }
+.theme-bus .bs.comp .bs-comp-spin { animation: bs-spin 1.2s linear infinite; }
+.theme-bus .bs.airlow .bs-airdial .bs-glow { stroke: #ff3b30; stroke-width: 9; animation: bs-blink 0.6s steps(1) infinite; }
+.theme-bus .bs-puff {
+  position: absolute;
+  left: 1336px;
+  top: 214px;
+  font-size: 64px;
+  line-height: 1;
+  opacity: 0;
+  transform: translateX(30px) scale(0.6);
+  transition: opacity 0.25s, transform 0.5s;
+}
+.theme-bus .bs-puff.show { opacity: 1; transform: translateX(0) scale(1); }
+
+/* ---- 큰 깜빡이 화살표 ---- */
+.theme-bus .bs-turn {
+  position: absolute;
+  top: 8px;
+  width: 150px;
+  height: 104px;
+  box-sizing: border-box;
+  padding: 6px 16px;
+  border-radius: 30px;
+}
+.theme-bus .bs-turn.left { left: 18px; }
+.theme-bus .bs-turn.right { right: 18px; }
+.theme-bus .bs-turn svg { display: block; width: 100%; height: 100%; fill: rgba(255, 255, 255, 0.1); }
+.theme-bus .bs-turn.armed svg { fill: rgba(46, 232, 106, 0.28); }
+.theme-bus .bs-turn.on { background: rgba(10, 46, 22, 0.75); box-shadow: 0 0 0 6px rgba(46, 232, 106, 0.5), 0 0 50px 14px rgba(46, 232, 106, 0.55); }
+.theme-bus .bs-turn.on svg { fill: #2ee86a; filter: drop-shadow(0 0 12px #2ee86a); }
+.theme-bus .bs.hazard .bs-turn.on { box-shadow: 0 0 0 6px rgba(255, 59, 48, 0.6), 0 0 50px 14px rgba(255, 59, 48, 0.45); }
+
+/* ---- 경고등 ---- */
+.theme-bus .bs-group { position: absolute; display: flex; align-items: center; justify-content: space-between; }
+.theme-bus .bs-top-left { left: 186px; top: 32px; width: 262px; }
+.theme-bus .bs-top-right { left: 1152px; top: 34px; width: 262px; }
+.theme-bus .bs-top-right .bs-ind { width: 44px; height: 44px; }
+.theme-bus .bs-bottom { left: 186px; top: 764px; width: 1228px; }
+.theme-bus .bs-ind { display: inline-flex; width: 52px; height: 52px; color: #fff; opacity: 0.08; }
+.theme-bus .bs-ind svg { width: 100%; height: 100%; }
+.theme-bus .bs-ind.on { opacity: 1; }
+.theme-bus .bs-ind.on.red { color: #ff3b30; filter: drop-shadow(0 0 6px rgba(255, 59, 48, 0.8)); }
+.theme-bus .bs-ind.on.amber { color: #ffb020; filter: drop-shadow(0 0 6px rgba(255, 176, 32, 0.8)); }
+.theme-bus .bs-ind.on.green { color: #2fdc5a; filter: drop-shadow(0 0 6px rgba(47, 220, 90, 0.8)); }
+.theme-bus .bs-ind.on.blue { color: #3d8bff; filter: drop-shadow(0 0 6px rgba(61, 139, 255, 0.8)); }
+.theme-bus .bs-ind.on.white { color: #e8ecf1; }
+
+/* ---- 위 가운데: 주황 LED 행선판 ---- */
+.theme-bus .bs-banner {
+  position: absolute;
+  left: 470px;
+  top: 12px;
+  width: 660px;
+  height: 100px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 4px solid #2b2f36;
+  background:
+    radial-gradient(circle, rgba(255, 162, 31, 0.08) 1.6px, transparent 2.2px) 0 0 / 8px 8px,
+    #120c03;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9), 0 6px 18px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.theme-bus .bs-banner-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  color: #ffa21f;
+  text-shadow: 0 0 14px rgba(255, 162, 31, 0.8);
+}
+.theme-bus .bs-banner-in i { font-style: normal; font-size: 62px; line-height: 1; text-shadow: none; }
+.theme-bus .bs-banner-in b { font-size: 84px; font-weight: 900; letter-spacing: 6px; line-height: 1; }
+.theme-bus .bs-banner .nav-arrow { width: 80px; height: 80px; fill: none; stroke: #ffa21f; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(255, 162, 31, 0.8)); }
+.theme-bus .bs-chev { display: flex; gap: 4px; }
+.theme-bus .bs-chev u {
+  width: 0;
+  height: 0;
+  border-top: 22px solid transparent;
+  border-bottom: 22px solid transparent;
+  border-left: 26px solid #ffa21f;
+  opacity: 0.15;
+  animation: bs-chev 1.2s linear infinite;
+}
+.theme-bus .bs-chev u:nth-child(2) { animation-delay: 0.2s; }
+.theme-bus .bs-chev u:nth-child(3) { animation-delay: 0.4s; }
+.theme-bus .bs.off .bs-banner-in { color: #3a2a10; text-shadow: none; }
+.theme-bus .bs.off .bs-banner-in i { opacity: 0.3; }
+.theme-bus .bs.off .bs-chev u { animation: none; border-left-color: #3a2a10; }
+
+/* ---- 도로: 신호등·표지판·카메라 (RPM 계기 위), 제한속도 (속도계 위) ---- */
+.theme-bus .bs-roadrow {
+  position: absolute;
+  left: 186px;
+  top: 116px;
+  width: 470px;
+  height: 116px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.theme-bus .bs-light, .theme-bus .bs-sign { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.theme-bus .bs-light:empty, .theme-bus .bs-sign:empty { display: none; }
+.theme-bus .bs-sign svg { width: 76px; height: 76px; }
+.theme-bus .bs-light span, .theme-bus .bs-sign span, .theme-bus .bs-camera b {
+  font-size: 24px;
+  font-weight: 900;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #1a1d22;
+  color: #fff;
+}
+.theme-bus .bs-lamps { display: flex; gap: 8px; padding: 9px; border-radius: 16px; background: #111; border: 3px solid #333; }
+.theme-bus .bs-lamps i { width: 26px; height: 26px; border-radius: 50%; background: #2a2a2a; }
+.theme-bus .bs-lamps i.red.on { background: #ff3b30; box-shadow: 0 0 14px #ff3b30; }
+.theme-bus .bs-lamps i.yellow.on { background: #ffb020; box-shadow: 0 0 14px #ffb020; }
+.theme-bus .bs-lamps i.green.on { background: #22c55e; box-shadow: 0 0 14px #22c55e; }
+.theme-bus .bs-camera { display: none; flex-direction: column; align-items: center; gap: 4px; }
+.theme-bus .bs-camera.show { display: flex; }
+.theme-bus .bs-camera i { font-style: normal; font-size: 54px; line-height: 1; }
+.theme-bus .bs-limit {
+  position: absolute;
+  left: 1300px;
+  top: 118px;
+  width: 112px;
+  height: 112px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fff;
+  border: 13px solid #e0201b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111;
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+.theme-bus .bs.over .bs-limit { animation: bs-pulse 0.7s ease-in-out infinite; }
+.theme-bus .bs.off .bs-limit { opacity: 0.35; }
+
+/* ---- 가운데 화면: 기어 + 정보창 ---- */
+.theme-bus .bs-lcd {
+  position: absolute;
+  left: 672px;
+  top: 132px;
+  width: 256px;
+  height: 600px;
+  box-sizing: border-box;
+  padding: 10px 14px 36px;
+  border-radius: 22px;
+  background: linear-gradient(#0e1620, #04070b);
+  border: 4px solid #2b323b;
+  box-shadow: 0 0 0 3px #000, 0 0 22px rgba(var(--accent-rgb), 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  font-size: 22px;
+}
+.theme-bus .bs.off .bs-lcd { box-shadow: 0 0 0 3px #000; }
+.theme-bus .lcd-gears { display: flex; justify-content: space-around; font-size: 50px; font-weight: 900; padding-bottom: 6px; border-bottom: 3px solid #1c2530; }
+.theme-bus .lcd-gears span { color: #2c343e; }
+.theme-bus .lcd-gears span.on { color: var(--accent); text-shadow: 0 0 14px rgba(var(--accent-rgb), 0.8); }
+.theme-bus .lcd-page { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; overflow: hidden; }
+.theme-bus .lcd-page > * { flex-shrink: 0; }
+.theme-bus .lcd-dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 7px; }
+.theme-bus .lcd-dots i { width: 11px; height: 11px; border-radius: 6px; background: #2c343e; }
+.theme-bus .lcd-dots i.on { width: 28px; background: var(--accent); }
+
+.theme-bus .bs .info-title { font-size: 24px; font-weight: 900; color: var(--accent); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-bus .bs .info-title.icon { font-size: 50px; line-height: 1.05; color: #fff; }
+.theme-bus .bs .info-tiles { flex-direction: column; align-items: stretch; gap: 8px; }
+.theme-bus .bs .info-tile { flex-direction: row; justify-content: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: #121b26; border: 2px solid #233040; }
+.theme-bus .bs .info-tile i { font-size: 36px; }
+.theme-bus .bs .info-tile b { font-size: 50px; font-weight: 900; color: #fff; }
+.theme-bus .bs .info-tile small { font-size: 20px; font-weight: 800; color: #9aa5b2; opacity: 1; align-self: flex-end; padding-bottom: 6px; }
+.theme-bus .bs .info-tile.hot b, .theme-bus .bs .info-tile.low b { color: #ff8a3d; }
+.theme-bus .bs .info-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 18px; font-weight: 700; color: #9aa5b2; }
+.theme-bus .bs .info-row b { color: #fff; font-size: 22px; font-weight: 900; white-space: nowrap; }
+.theme-bus .bs .info-label { font-size: 18px; font-weight: 700; color: #9aa5b2; }
+.theme-bus .bs .info-sub { font-size: 18px; font-weight: 700; color: #9aa5b2; text-align: center; word-break: keep-all; }
+.theme-bus .bs .info-bar { height: 14px; border-radius: 7px; background: #1a2430; overflow: hidden; }
+.theme-bus .bs .info-bar i { display: block; height: 100%; border-radius: 7px; background: var(--accent); }
+.theme-bus .bs .info-bar.big { height: 26px; border-radius: 13px; }
+.theme-bus .bs .info-bar.big i { background: #39d353; }
+.theme-bus .bs .info-bar.low i { background: #ff8a1c; }
+.theme-bus .bs .info-big { font-size: 96px; font-weight: 900; line-height: 1.05; text-align: center; color: #ffd21f; }
+.theme-bus .bs .ap-state { font-size: 22px; font-weight: 900; text-align: center; color: #8fa6ff; }
+.theme-bus .bs .road-name { font-size: 22px; font-weight: 900; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-bus .bs .clim-temps { display: flex; justify-content: space-around; font-size: 32px; font-weight: 900; }
+.theme-bus .bs .off-hint { font-size: 52px; text-align: center; line-height: 1.4; color: #c9d0d8; }
+.theme-bus .bs-lcd .nav-arrow { width: 120px; height: 120px; align-self: center; fill: none; stroke: #fff; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.theme-bus .bs .nav-dist { font-size: 54px; font-weight: 900; text-align: center; line-height: 1.05; }
+.theme-bus .bs .nav-word { font-size: 20px; font-weight: 800; text-align: center; color: #ffe066; }
+.theme-bus .bs .info-car { height: 280px; align-self: center; overflow: visible; }
+.theme-bus .bs .info-car .car-body { fill: #f5f7fa; stroke: var(--accent); stroke-width: 2.5; }
+.theme-bus .bs .info-car .car-glass { fill: #1b2230; }
+.theme-bus .bs .tire { fill: #59606b; stroke: #0b0e12; stroke-width: 1; }
+.theme-bus .bs .tire.bad { fill: #ffb020; }
+.theme-bus .bs .tire-psi { fill: #fff; font-size: 26px; font-weight: 900; }
+.theme-bus .bs .tire-psi[text-anchor="start"] { transform: translate(-14px, 10px); }
+.theme-bus .bs .tire-psi[text-anchor="end"] { transform: translate(14px, 10px); }
+.theme-bus .bs .tire-psi.bad { fill: #ffb020; }
+.theme-bus .bs .door { fill: none; stroke: #6b7684; stroke-width: 3; stroke-linecap: round; }
+.theme-bus .bs .door.open { stroke: #ff3b30; stroke-width: 4.5; }
+
+/* ---- 설정 팝업 (가운데 화면 위) ---- */
+.theme-bus .lcd-popup {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(4, 7, 11, 0.95);
+  text-align: center;
+}
+.theme-bus .lcd-popup.show { display: flex; }
+.theme-bus .lcd-popup .t { font-size: 24px; font-weight: 800; color: #9aa5b2; }
+.theme-bus .lcd-popup .v { font-size: 50px; font-weight: 900; color: var(--accent); word-break: keep-all; }
+
+/* ---- 안내 문구 (아래 가운데) ---- */
+.theme-bus .bs-msg {
+  position: absolute;
+  left: 480px;
+  top: 754px;
+  width: 640px;
+  display: none;
+  box-sizing: border-box;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: #ffa21f;
+  color: #111;
+  font-size: 40px;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 0 0 4px #000, 0 0 30px rgba(255, 162, 31, 0.6);
+}
+.theme-bus .bs-msg.show { display: block; }
+
+@keyframes bs-blink { 50% { opacity: 0.25; } }
+@keyframes bs-spin { to { transform: rotate(360deg); } }
+@keyframes bs-chev { 0%, 100% { opacity: 0.15; } 30% { opacity: 1; } }
+@keyframes bs-pulse { 50% { transform: scale(1.1); box-shadow: 0 0 30px 8px rgba(255, 59, 48, 0.8); } }

@@ -1,0 +1,196 @@
+/* 쉬운 모드 (5살, js/easy.js): 계기판(도로 화면)을 크게(약 78%), 조작부는 낮은 한 줄. body.easy 아래에서만
+   한 줄: [시동] [P R D] [◀ ▲ ▶ 📯 🤖 (🧭 📄 🎨 ⚙) (🌧)] [브레이크 엑셀]
+   🧭 📄 🎨 ⚙ 는 테마가 콘솔 버튼으로 가지고 있으면(theme.consoleButtons, 계기판 + 도로) 여기서 숨는다 (.moved) */
+body.easy { --controls-height: 22vh; }
+/* 주차할 땐 조작부 자리에 핸들이 나오니 예전처럼 높게 (계기판은 주차 화면이 덮는다) */
+body.easy.parking { --controls-height: 30vh; }
+body.easy #controls { gap: 1.2vw; padding: 1vh 1.2vw 1.2vh; }
+
+/* 시동 버튼: 보통 크기 동그라미 */
+body.easy .start-btn { width: min(14vh, 100px); height: min(14vh, 100px); min-width: 80px; min-height: 80px; font-size: 11px; border-width: 4px; }
+body.easy .ctrl-left { gap: 0.8vw; }
+
+/* 기어: P R D 만 (N 은 숨김), 가로로 한 줄 */
+body.easy .gear-selector [data-gear="N"] { display: none; }
+body.easy .gear-selector { flex-direction: row; align-items: center; gap: 6px; }
+body.easy .gear-selector button {
+  flex: 0 0 auto;
+  width: max(58px, 5.4vw);
+  min-width: 58px;
+  height: 100%;
+  max-height: 128px;
+  font-size: 32px;
+  border-radius: 14px;
+}
+
+/* 가운데 큰 버튼들: 한 줄 */
+.ctrl-quick.easy-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+}
+body.easy .ctrl-quick.easy-grid .ctrl-btn { flex: 1 1 0; max-width: 132px; }
+body.easy .ctrl-quick .ctrl-btn.moved { display: none; }
+body.easy .ctrl-quick .ctrl-btn {
+  height: 100%;
+  max-height: 128px;
+  min-height: 70px;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 16px;
+  border-width: 3px;
+  font-size: 34px;  /* 그림 아이콘 */
+  font-weight: 800;
+}
+body.easy .ctrl-quick .ctrl-btn .val { font-size: 16px; font-weight: 700; color: #cfd6df; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.easy .ctrl-quick .ctrl-btn.turn { font-size: 40px; }
+body.easy .ctrl-quick .ctrl-btn.hazard { font-size: 36px; }
+body.easy .ctrl-btn.nav.active { border-color: #39d353; box-shadow: 0 0 12px rgba(57, 211, 83, 0.6); }
+/* 테마에 콘솔 버튼이 없으면(다른 테마) 🧭 📄 🎨 ⚙ 까지 9~10개라 두 줄로 (한 줄 높이 58px 이상) */
+body.easy .ctrl-quick.easy-grid:not(.has-console) { flex-wrap: wrap; align-content: stretch; align-items: stretch; gap: 8px 10px; }
+body.easy .ctrl-quick.easy-grid:not(.has-console) .ctrl-btn { flex: 0 0 calc(20% - 8px); max-width: none; height: auto; max-height: none; min-height: 58px; }
+
+/* 페달: 조작부가 낮아져도 밟기 쉽게 넓게 (엑셀이 브레이크보다 길다) */
+body.easy .ctrl-pedals { gap: 1vw; }
+body.easy .pedal { font-size: 19px; border-radius: 18px; padding-bottom: 8px; }
+body.easy .pedal-brake { width: 14vh; height: 15.5vh; min-width: 104px; }
+body.easy .pedal-accel { width: 9.5vh; height: 19.6vh; min-width: 70px; }
+
+/* 안내 문구도 크게 */
+body.easy #toast { font-size: 24px; padding: 12px 26px; }
+
+/* 코치 카드: 더 크게 */
+body.easy #coach { width: min(900px, calc(100% - 24px)); padding: 8px 20px; gap: 18px; border-width: 5px; }
+body.easy .coach-art, body.easy .coach-art-svg { width: 120px; height: 96px; }
+body.easy .coach-sign { width: 92px; height: 92px; }
+body.easy .coach-emoji { font-size: 52px; }
+body.easy .coach-title { font-size: 30px; margin-bottom: 2px; }
+body.easy .coach-steps li { font-size: 28px; }
+body.easy .coach-steps .num { width: 38px; height: 38px; font-size: 22px; }
+body.easy .coach-wheel { width: 150px; height: 150px; }
+
+/* 경적: 화면에 "빵빵!" */
+#honk {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  z-index: 23;
+  padding: 10px 28px;
+  border-radius: 999px;
+  background: #ffd23f;
+  color: #1d2430;
+  font-size: 44px;
+  font-weight: 900;
+  transform: translate(-50%, 0) scale(0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s, transform 0.12s;
+}
+#honk.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+/* 큰 카드 창: 목적지 고르기·더보기 */
+#sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+}
+#sheet[hidden] { display: none; }
+.sheet-box {
+  width: min(900px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: 18px 22px 22px;
+  border-radius: 26px;
+  background: #fffaf0;
+  color: #1d2430;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sheet-head h2 { margin: 0; font-size: 32px; }
+.sheet-close { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #d8d2c4; background: #fff; font-size: 26px; color: #444; }
+.sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.sheet-card {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 20px;
+  border: 3px solid #d8d2c4;
+  background: #fff;
+  color: #1d2430;
+  font: inherit;
+}
+.sheet-card.on { border-color: #39d353; background: #eafbea; }
+.sheet-card:active { transform: scale(0.97); }
+.sheet-emoji { font-size: 60px; line-height: 1; }
+.sheet-card b { font-size: 22px; }
+.sheet-card small { font-size: 16px; color: #7a7466; }
+
+/* 글씨는 최소로 (아이가 아직 한글을 못 읽는다): 버튼 아래 이름·페달 글씨를 숨기고 그림·색으로 */
+body.easy .ctrl-quick .ctrl-btn .val { display: none; }
+body.easy .ctrl-quick .ctrl-btn { font-size: 52px; }
+body.easy .ctrl-quick .ctrl-btn.turn { font-size: 62px; }
+body.easy .pedal { font-size: 0; }
+body.easy .pedal-brake { border-color: #ff5a4f; box-shadow: inset 0 -10px 0 rgba(255, 90, 79, 0.75); }
+body.easy .pedal-accel { border-color: #39d353; box-shadow: inset 0 -10px 0 rgba(57, 211, 83, 0.75); }
+body.easy #toast { font-size: 44px; padding: 8px 28px; }
+body.easy #score-pop span { font-size: 0.9em; }
+body.easy .ctrl-quick .ctrl-btn.hazard { font-size: 52px; }
+
+/* 🌧 와이퍼 버튼: 비 올 때만 '뿅' 나타나서 반짝반짝 (js/core/weather.js), 켜면 버튼 안에서도 와이퍼가 왔다 갔다 */
+body.easy .ctrl-quick .ctrl-btn[hidden] { display: none; }
+body.easy .ctrl-quick .ctrl-btn.wiper {
+  position: relative;
+  overflow: hidden;
+  border-color: #4fc3ff;
+  background: #16324a;
+  animation: wiper-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), wiper-ask 0.7s 0.45s ease-in-out infinite alternate;
+}
+body.easy .ctrl-quick .ctrl-btn.wiper.active {
+  animation-name: wiper-pop, none; /* 반짝임만 멈춘다 (껐다 켜도 '뿅'은 다시 안 하게 첫 이름은 그대로) */
+  background: #1f5a86;
+  border-color: #9fdcff;
+  box-shadow: 0 0 14px rgba(79, 195, 255, 0.7);
+}
+body.easy .ctrl-quick .ctrl-btn.wiper.active::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 3px);
+  bottom: 4px;
+  width: 6px;
+  height: 70%;
+  border-radius: 3px;
+  background: #f4f7fb;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 100%;
+  animation: wiper-sweep 1.3s ease-in-out infinite;
+}
+@keyframes wiper-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes wiper-ask {
+  from { background: #16324a; border-color: #4fc3ff; box-shadow: 0 0 6px rgba(79, 195, 255, 0.4); }
+  to { background: #2f7fc0; border-color: #ffd23f; box-shadow: 0 0 22px rgba(255, 210, 63, 0.85); }
+}
+@keyframes wiper-sweep { 0%, 100% { transform: rotate(-70deg); } 50% { transform: rotate(70deg); } }
+
+/* 주차 핸들: 조작부(30vh) 안에 다 들어가게 */
+body.easy .st-wheel { width: min(290px, 27.5vh); height: min(290px, 27.5vh); }
+
+/* 알림이 내 차를 가리지 않게 (전체 점검):
+   - 운전 게임 도로(다른 테마): 가운데엔 내 차가 있으니 왼쪽 위로
+   - 주차 화면: 초록 칸·차를 가리지 않게 오른쪽 센서 판의 빈 곳으로 */
+body.easy #app.road-game #toast,
+body.easy #app.road-game #toast.under-coach { left: 13%; top: max(12px, env(safe-area-inset-top)); }
+body.parking #toast,
+body.parking #toast.under-coach { left: 87%; top: 50vh; max-width: 22vw; white-space: normal; border-radius: 18px; }
+/* 경적 말풍선도 차 위쪽 하늘에 */
+#honk { top: 8%; }

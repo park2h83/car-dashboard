@@ -12,6 +12,12 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png">
   <title>자동차 계기판</title>
+  <script>
+    /* 부모님이 설정에서 '예전 버전'을 골랐으면 그쪽을 연다 (공개 사이트의 v1/, tools/publish.js) */
+    try {
+      if (/^https?:$/.test(location.protocol) && localStorage.getItem('dash.useV1') === '1') location.replace('v1/index.html');
+    } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  </script>
 
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/controls.css">
