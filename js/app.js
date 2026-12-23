@@ -101,6 +101,9 @@
     if (Dash.controls.setTheme) Dash.controls.setTheme(theme, cluster);
   }
 
+  // 화면 폭이 달라지면 지금 계기판을 새 폭으로 다시 그린다 (themes/cockpit)
+  Dash.remountTheme = function () { if (current) useTheme(current.id); };
+
   Dash.sound.setMuted(load(MUTE_KEY) === '1');
 
   // iPad 는 사용자가 화면을 만져야 소리를 낼 수 있다

@@ -4,6 +4,8 @@
 // 버튼은 테마 플래그 consoleButtons 로 알리면 js/core/controls.js 가 아래 조작부에서 같은 버튼을 숨기고 여기에 연결한다
 // (코치 반짝임도 여기에). 도로 화면은 js/core/scene.js 가 그린다.
 // 1600x940 좌표로 그린 뒤 화면 크기에 맞게 통째로 확대·축소한다 (쉬운 모드 아이패드 계기판 칸이 약 1.7:1).
+// 옆으로 긴 화면(에어·11인치·Safari 주소창이 보일 때)에서는 양쪽 끝이 비지 않게 layout(X) 가 계기를 끝까지 벌리고 조금 키우고
+// 도로 화면·정보창·버튼을 그만큼 넓힌다 (X = 한쪽에 남는 폭, 좌표로는 x < 0 과 x > 1600. CSS 는 --x·--g).
 // 작은 글씨(단위·길 이름·쪽 번호)는 없다: 바늘·큰 숫자·그림·색으로만 보여 준다.
 // 바늘 뒤에는 바늘을 따라 빛나는 띠(진짜 계기처럼)가 차오른다.
 // 계기 모양은 여러 가지: 여기 VARIANTS 와 themes/cockpit/skins*.js (Dash.cockpit.add). 배치와 동작은 같고
@@ -54,6 +56,27 @@
     glass: { x0: PANEL.x, x1: PANEL.x + PANEL.w, y0: PANEL.y, y1: PANEL.y + PANEL.h },
     wipers: [{ px: 560, py: 620, len: 500 }, { px: 1030, py: 620, len: 470 }]
   };
+  // ---- 화면 폭에 맞추기 ----
+  var MAX_X = 320;
+  function spareX(root) { // 한쪽에 남는 폭 (1600x940 좌표)
+    var w = root.clientWidth, h = root.clientHeight;
+    return w && h ? Math.round(Math.max(0, Math.min(MAX_X, (w * H / h - W) / 2))) : 0;
+  }
+  function layout(X) {
+    var t = Math.min(1, X / 40); // 옆이 조금이라도 넉넉하면 큰 계기도 키운다
+    DIAL = { k: 1.2 + 0.07 * t, lx: 268 + 14 * t - X, rx: 1332 - 14 * t + X, y: 552 - 14 * t };
+    PANEL.x = 170 - X;
+    PANEL.w = 1260 + 2 * X;
+    CAMERA.glass.x0 = PANEL.x;
+    CAMERA.glass.x1 = PANEL.x + PANEL.w;
+    CAMERA.wipers = [{ px: 560 - X * 0.7, py: 620, len: 500 + X * 0.3 }, { px: 1030 + X * 0.3, py: 620, len: 470 + X * 0.6 }];
+    TEMP_POS.px = 62 - X;
+    OIL_POS.px = 178 - X;
+    VOLT_POS.px = 1422 + X;
+    FUEL_POS.px = 1538 + X;
+    return '--x:' + X + 'px;--g:' + (28 * t).toFixed(1) + 'px';
+  }
+
   // 도로 화면에서 버튼 대신 쓰는 콘솔 버튼 (controls.js 가 같은 이름의 아래 버튼을 숨긴다)
   var CONSOLE_BUTTONS = ['🧭', '📄', '🎨', '🔧', '🎮', '⚙'];
 
@@ -169,7 +192,7 @@
     var p = PANEL;
     var x0 = p.x - 10, x1 = p.x + p.w + 10, w = x1 - x0;
     var hz = HORIZON;
-    var sx = p.x + 960, sy = p.y + 74; // 해·달 (왼쪽 위 시계·신호등, 오른쪽 위 제한속도와 겹치지 않게)
+    var sx = p.x + p.w - 300, sy = p.y + 74; // 해·달 (왼쪽 위 시계·신호등, 오른쪽 위 제한속도와 겹치지 않게)
     return '<g clip-path="url(#ck-clip)">' +
       '<g class="ck-world">' +
       '<rect class="ck-skyrect" x="' + x0 + '" y="' + p.y + '" width="' + w + '" height="' + (hz - p.y + 4) + '" fill="url(#ck-sky)"/>' +
@@ -812,9 +835,10 @@
 
       mount: function (container) {
         root = container;
+        var X = spareX(root), vars = layout(X);
         root.innerHTML =
           '<div class="ck' + (V.key === 'base' ? '' : ' v-' + V.key) + (V.cls ? ' ' + V.cls : '') + '">' +
-          '  <div class="ck-stage">' +
+          '  <div class="ck-stage" style="' + vars + '">' +
           '    <svg class="ck-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + defs() +
           '      ' + screenSvg() +
           '      <g class="ck-dial left" transform="' + dialAt(LEFT, DIAL.lx) + '">' + V.left(LEFT) + '</g>' +
@@ -938,7 +962,24 @@
         shown.temp = COOLANT.min;
         shown.oil = OIL.min;
         shown.volt = VOLT.min;
-        unfit = Dash.themes.fitStage(root, q('.ck-stage'), W, H);
+        var unfitStage = Dash.themes.fitStage(root, q('.ck-stage'), W, H);
+        // 화면 폭이 달라지면(돌리기·주소창) 새 폭으로 다시 그린다. 주차 화면이 덮고 있는 동안은 그대로 둔다
+        var timer = 0;
+        var check = function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            if (!document.body.classList.contains('parking') && root.clientHeight && Math.abs(spareX(root) - X) > 3 && Dash.remountTheme) Dash.remountTheme();
+          }, 150);
+        };
+        var watch = window.ResizeObserver ? new ResizeObserver(check) : null;
+        if (watch) watch.observe(root);
+        window.addEventListener('resize', check);
+        unfit = function () {
+          clearTimeout(timer);
+          if (watch) watch.disconnect();
+          window.removeEventListener('resize', check);
+          unfitStage();
+        };
       },
 
       update: function (s) {
