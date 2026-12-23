@@ -29,6 +29,9 @@
 #progress-toast.level.lv0 { background: #eaf9ee; border-color: #2a9d5c; }
 #progress-toast.level.lv1 { background: #e8f3ff; border-color: #3a8bff; }
 #progress-toast.level.lv2 { background: #fff6d6; border-color: #e0a400; }
+#progress-toast.level.lv4 { background: #fff0e0; border-color: #e0762a; }
+#progress-toast.level.lv5 { background: #e6f1ff; border-color: #1f3f8f; }
+#progress-toast.level.lv6 { background: #ffeaf4; border-color: #d0468c; }
 #progress-toast.level.lv3 { background: #f4ebff; border-color: #8a4fe0; }
 
 .pg-toast-emoji { font-size: 110px; line-height: 1.1; }

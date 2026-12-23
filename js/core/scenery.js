@@ -180,7 +180,9 @@
     lion: fit(LION_FACE, 1, 2),
     ferris: '<path d="M0 -2.1L-0.9 -0.1M0 -2.1L0.9 -0.1" stroke="#9aa4b2" stroke-width="0.2"/><circle cy="-2.1" r="1.5" fill="none" stroke="#ff5a8a" stroke-width="0.24"/>' +
       '<path d="M-1.5 -2.1H1.5M0 -3.6V-0.6M-1.06 -3.16L1.06 -1.04M-1.06 -1.04L1.06 -3.16" stroke="#ffcf2e" stroke-width="0.14"/>',
-    plane: fit(PLANE, 0.125, -0.9)
+    plane: fit(PLANE, 0.125, -0.9),
+    wrench: '<path d="M-1.3 -0.5L0.7 -2.5" stroke="#5f6b77" stroke-width="0.62" stroke-linecap="round"/><path d="M0.35 -2.9A1.05 1.05 0 1 0 1.75 -2.75" fill="none" stroke="#5f6b77" stroke-width="0.5" stroke-linecap="round" transform="rotate(-8 1 -2.6)"/>' +
+      '<circle cx="-1.3" cy="-0.5" r="0.2" fill="#fff"/>'
   };
 
   // ---------- 종류별 표 ----------

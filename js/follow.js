@@ -102,10 +102,10 @@
       if (s.gear !== 'D') s.gear = 'D';
     },
 
-    // 매 프레임 (app.js): 화면 위쪽 작은 표시
+    // 매 프레임 (app.js): 시계 오른쪽의 작은 그림 (제한속도 표지판·도로를 가리지 않게)
     update: function (s) {
       var f = s.follow;
-      var text = !f.on ? '' : f.status === 'ok' ? '🚗 아빠 차 따라가는 중 · 🛰️' : '🛰️ 위치 찾는 중…';
+      var text = !f.on ? '' : f.status === 'ok' ? '🚙💨' : '🛰️🔍';
       if (chip.textContent !== text) chip.textContent = text;
       var show = !!text;
       if (chip.classList.contains('show') !== show) chip.classList.toggle('show', show);

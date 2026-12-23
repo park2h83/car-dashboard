@@ -117,6 +117,10 @@ body.easy .coach-wheel { width: 150px; height: 150px; }
 .sheet-head h2 { margin: 0; font-size: 32px; }
 .sheet-close { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #d8d2c4; background: #fff; font-size: 26px; color: #444; }
 .sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+/* 카드가 12장이 넘으면 5칸 (1024x768 에서도 스크롤 없이) */
+.sheet-box.many { width: min(1000px, 100%); }
+.sheet-box.many .sheet-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.sheet-box.many .sheet-card b { font-size: 20px; }
 .sheet-card {
   min-height: 150px;
   display: flex;

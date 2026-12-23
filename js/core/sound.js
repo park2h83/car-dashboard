@@ -530,13 +530,19 @@
   }
 
   // 정비소에서 고른 경적. '빵빵'이면 엔진 종류의 경적을 그대로 쓴다 (demo: 고를 때 한 번 들려주기)
-  function myHorn(demo) {
-    var kind = Dash.mycar.cfg.horn;
+  function myHorn(demo, id) {
+    var kind = id || Dash.mycar.cfg.horn;
     if (kind === 'train') [311, 370, 415, 554].forEach(function (f) { tone(f, 0.35, 0.08, 'triangle'); tone(f, 0.9, 0.09, 'triangle', 0.42); });
     else if (kind === 'duck') [0, 0.22, 0.44].forEach(function (d) { quack(d); });
     else if (kind === 'cow') { chirp(210, 150, 0.95, 0.3); chirp(422, 300, 0.95, 0.1); }
     else if (kind === 'song') [523, 523, 659, 784].forEach(function (f, i) { tone(f, i === 3 ? 0.5 : 0.16, 0.2, 'triangle', [0, 0.16, 0.32, 0.48][i]); });
     else if (kind === 'bell') for (var i = 0; i < 8; i++) tone(i % 2 ? 1760 : 2093, 0.09, 0.12, 'sine', i * 0.06);
+    // 별 선물로 받는 소리 (js/gifts.js)
+    else if (kind === 'dog') [0, 0.28].forEach(function (d) { chirp(620, 260, 0.16, 0.3, d); noise('bandpass', 700, 0.09, 0.2, d, 2); });
+    else if (kind === 'cat') { chirp(520, 880, 0.28, 0.2); chirp(880, 430, 0.5, 0.2, 0.26); }
+    else if (kind === 'ship') [110, 165, 220].forEach(function (f) { tone(f, 1.6, 0.16, 'triangle'); });
+    else if (kind === 'ufo') [0, 0.16, 0.32, 0.48].forEach(function (d) { chirp(1300, 360, 0.15, 0.16, d); });
+    else if (kind === 'elephant') { chirp(330, 720, 0.35, 0.22); chirp(720, 560, 0.55, 0.22, 0.32); }
     else if (Dash.mycar.hasSiren()) [0, 0.3, 0.6].forEach(function (d) { chirp(520, 940, 0.26, 0.16, d); });
     else if (demo) [0, 0.25].forEach(function (d) { tone(415, 0.18, 0.14, 'triangle', d); tone(494, 0.18, 0.14, 'triangle', d); });
     else return false;
@@ -590,7 +596,10 @@
       if (e.low) tone(e.f / 4, 0.3, 0.1, 'triangle', e.delay);
     },
     'horn-reply': function () { [0, 0.22].forEach(function (d) { tone(520, 0.15, 0.07, 'triangle', d); tone(655, 0.15, 0.06, 'triangle', d); }); },
-    'myhorn': function () { myHorn(true); },
+    'myhorn': function (e) { myHorn(true, e.id); },
+    'lift': function () { motor(1.8); },
+    'ferris': function () { [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.3, 0.14, 'triangle', i * 0.22); }); },
+    'jet': function () { noise('lowpass', 900, 2.6, 0.5, 0, 0.6); chirp(180, 520, 2.4, 0.08); },
     'blink-demo': function () { [0, 0.8].forEach(function (d) { blinkSound(true, d); blinkSound(false, d + 0.4); }); },
     // 철길 건널목 땡땡, 기차 뿌우·덜컹덜컹, 옆바람 (js/core/roadside.js)
     'rail-bell': function () { tone(740, 0.4, 0.13, 'triangle'); tone(1480, 0.2, 0.04, 'sine'); },
@@ -670,7 +679,7 @@
     var cutoff = engineFilterFreq(p, s.rpm, s.throttle, modeTone);
     engine.filters.forEach(function (f) { f.frequency.setTargetAtTime(cutoff, t, 0.12); });
     var engineVol = s.engineOn ? engineVolume(p, s.rpm, s.throttle, modeVol) : 0;
-    if (t < duckUntil || (Dash.garage && Dash.garage.isOpen())) engineVol *= 0.35;
+    if (t < duckUntil || (Dash.garage && Dash.garage.isOpen()) || (Dash.visit && Dash.visit.isOpen()) || (Dash.gifts && Dash.gifts.isOpen())) engineVol *= 0.35;
     engine.gain.gain.setTargetAtTime(engineVol * engineLevel, t, s.engineOn ? 0.1 : 0.25);
 
     // 경적 (옛날 차는 누르고 있으면 "빵빵" 끊어서)
@@ -815,7 +824,7 @@
       });
 
       // 깜빡이 "똑—딱"
-      if (s.blinkOn !== prev.blinkOn && !(Dash.garage && Dash.garage.isOpen()) && (s.turnLeft || s.turnRight || s.hazard)) {
+      if (s.blinkOn !== prev.blinkOn && !(Dash.garage && Dash.garage.isOpen()) && !(Dash.controls && Dash.controls.overlayOpen()) && (s.turnLeft || s.turnRight || s.hazard)) {
         blinkSound(s.blinkOn);
       }
       prev.blinkOn = s.blinkOn;

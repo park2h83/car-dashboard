@@ -86,10 +86,12 @@
     if (passedScore != null) return passScreen();
     if (data) return cardScreen(data);
     show(
-      '<h2>🪪 ' + kid() + '의 운전면허 따기!</h2>' +
-      '<ol class="lic-steps"><li>📝 필기시험: 표지판 문제 ' + QUIZ_COUNT + '개</li><li>📷 사진 찍기</li><li>🎉 면허증 받기</li></ol>' +
-      '<div class="lic-actions"><button type="button" class="lic-btn primary" data-go="quiz">시작하기</button></div>');
-    talk('운전면허증을 만들어요. 문제를 풀고, 사진을 찍으면 면허증이 나와요. 시작하기를 눌러요');
+      '<div class="lic-path" aria-label="필기시험, 사진 찍기, 면허증 받기">' +
+      '  <div class="lic-step"><i>1</i>' + Dash.signs.svg('light') + '</div><b>➜</b>' +
+      '  <div class="lic-step"><i>2</i><span>📷</span></div><b>➜</b>' +
+      '  <div class="lic-step"><i>3</i><span>🪪</span></div></div>' +
+      '<button type="button" class="lic-go" data-go="quiz" aria-label="시작하기"><svg viewBox="0 0 100 100"><path d="M34 22L78 50L34 78Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg></button>');
+    talk('운전면허증을 만들어요. 하나, 표지판 문제를 풀어요. 둘, 사진을 찍어요. 셋, 면허증이 나와요! 초록 버튼을 눌러요');
   }
 
   // ---- 필기시험 ----

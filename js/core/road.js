@@ -189,6 +189,14 @@
       seg('주유소', 10, 0.12, 1, 'arrive', { station: true })
     ];
   }
+  // 정비소 (사용자 요청 "정비소를 목적지로"): 도착하면 주차 대신 정비소 문이 열린다 (js/garage.js arrive)
+  DESTINATIONS.push({ id: 'garage', name: '정비소', route: [
+    seg('시내 도로', 50, 0.5, 3, 'straight', { jct: 'cross' }),
+    seg('시내 도로', 50, 0.4, 3, 'right'),
+    tunnel('시내 지하차도', 50, 0.3, 3),
+    seg('시내 도로', 50, 0.5, 3, 'left'),
+    seg('정비소 앞', 20, 0.2, 1, 'arrive', { scene: 'city', parked: true, gate: 'wrench' })
+  ] });
   DESTINATIONS.push({ id: 'station', name: '⛽ 주유소', makeRoute: stationRoute });
 
   var TURN_WORDS = { left: '좌회전', right: '우회전', straight: '직진', arrive: '목적지' };
@@ -312,6 +320,13 @@
       else U.announce(s, '⛽ 주유소에 도착했어요! 멈추고 시동을 끈 다음 주유 버튼을 눌러요', '주유소에 도착했어요. 시동을 끄고 주유해요');
       return;
     }
+    if (s.nav.destId === 'garage' && !s.restDue) {
+      Dash.score.add(s, 5, '정비소에 잘 도착했어요');
+      if (s.autopilot.on) Dash.autopilot.disengage(s);
+      Dash.garage.arrive();
+      return;
+    }
+    if (Dash.visit) Dash.visit.arrive(s, s.nav.destId); // 주차가 끝나면 그곳에서 하는 짧은 놀이 (js/visit.js)
     Dash.score.add(s, 5, '목적지에 잘 도착했어요');
     if (s.autopilot.on) {
       Dash.autopilot.onArrive(s, name);

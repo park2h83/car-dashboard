@@ -100,14 +100,25 @@
 
   // ---------- 쉬는 시간 화면 ----------
 
+  // 쉬는 동안 할 일: 아이가 글씨를 못 읽으니 움직이는 그림으로. 누르면 말해 준다
+  var FACE = '<circle cx="100" cy="66" r="30" fill="#ffd9b3"/><path d="M70 62Q70 32 100 32Q130 32 130 62Q116 46 100 48Q84 46 70 62Z" fill="#4a3020"/>' +
+    '<path d="M89 68h0M111 68h0" stroke="#2b1d12" stroke-width="7" stroke-linecap="round"/><path d="M90 80Q100 89 110 80" fill="none" stroke="#c4574a" stroke-width="4" stroke-linecap="round"/>';
+  var REST_TIPS = [
+    { say: '물을 꿀꺽꿀꺽 마셔요', art: '<svg viewBox="0 0 200 200"><path d="M58 200Q58 112 100 112Q142 112 142 200Z" fill="#3d9bff"/>' + FACE +
+      '<g class="tip-drink"><path d="M112 76H150L145 124H117Z" fill="rgba(220,240,255,0.75)" stroke="#fff" stroke-width="4"/><path d="M115 92H148L145 122H118Z" fill="#4fb5ff"/></g></svg>' },
+    { say: '팔을 쭉 뻗고 기지개를 켜요', art: '<svg viewBox="0 0 200 200"><g class="tip-stretch"><path d="M66 134Q30 96 42 28M134 134Q170 96 158 28" fill="none" stroke="#ffb020" stroke-width="20" stroke-linecap="round"/><circle cx="42" cy="24" r="12" fill="#ffd9b3"/><circle cx="158" cy="24" r="12" fill="#ffd9b3"/><path d="M58 200Q58 112 100 112Q142 112 142 200Z" fill="#ffb020"/>' + FACE + '</g></svg>' },
+    { say: '창밖 멀리 있는 나무를 봐요', art: '<svg viewBox="0 0 200 200"><rect x="14" y="20" width="172" height="150" rx="12" fill="#8fd3ff" stroke="#fff" stroke-width="9"/><circle cx="154" cy="52" r="14" fill="#ffd02e"/>' +
+      '<g class="tip-cloud"><path d="M44 60h38a10 10 0 0 0 0-20a16 16 0 0 0-30-2a11 11 0 0 0-8 22z" fill="#fff"/></g><path d="M19 142Q70 104 120 134T181 126V165H19Z" fill="#6cc04a"/><g class="tip-tree"><path d="M100 146V112" stroke="#7a5532" stroke-width="9"/><circle cx="100" cy="98" r="24" fill="#2f9e5b"/></g><path d="M100 20V170M14 96H186" stroke="#fff" stroke-width="5"/></svg>' }
+  ];
+
   function showLock() {
     setMode('lock',
       '<div class="rest-box">' +
       '  <div class="rest-car">' + WHITE_CAR + '<span class="zzz">z<b>z</b><i>z</i></span></div>' +
-      '  <h2>쉬는 시간이에요</h2>' +
-      '  <p class="rest-msg">' + U.kidCall() + ', 오래 운전해서 눈이 피곤해요.<br>잠깐 쉬었다가 다시 해요!</p>' +
       '  <div class="rest-time">' + mmss((usage.restUntil - Date.now()) / 1000) + '</div>' +
-      '  <div class="rest-tips"><span>💧 물 마시기</span><span>🙆 기지개 켜기</span><span>🌳 먼 곳 보기</span></div>' +
+      '  <div class="rest-tips">' + REST_TIPS.map(function (tip, i) {
+        return '<button type="button" class="rest-tip" data-tip="' + i + '" aria-label="' + tip.say + '">' + tip.art + '</button>';
+      }).join('') + '</div>' +
       '  <button type="button" class="rest-parent" data-act="unlock">부모님</button>' +
       '</div>', 'rest-lock');
   }
@@ -122,7 +133,7 @@
     s.turnLeft = s.turnRight = false;
     Dash.controls.releaseAll();
     U.emit(s, 'engine-off');
-    U.emit(s, 'speak', { text: U.kidCall() + ', 오래 운전했어요. 이제 쉬는 시간이에요' });
+    U.emit(s, 'speak', { text: U.kidCall() + ', 오래 운전했어요. 이제 쉬는 시간이에요. 물도 마시고, 기지개도 켜고, 창밖도 봐요' });
     usage.restUntil = Date.now() + settings.restMin * 60000;
     save();
     showLock();
@@ -336,7 +347,10 @@
       root.addEventListener('click', function (e) {
         var t = e.target.closest('button');
         if (!t || t.disabled) return;
-        if (mode === 'lock' && t.getAttribute('data-act') === 'unlock') openGate(function () { endRest(true); });
+        if (mode === 'lock' && t.hasAttribute('data-tip')) {
+          U.emit(state, 'coach');
+          U.emit(state, 'speak', { text: REST_TIPS[+t.getAttribute('data-tip')].say });
+        } else if (mode === 'lock' && t.getAttribute('data-act') === 'unlock') openGate(function () { endRest(true); });
         else if (mode === 'gate' && gate) gateKey(t.getAttribute('data-key'));
         else if (mode === 'settings') settingsClick(t);
       });

@@ -82,15 +82,14 @@
 /* 🚗 아빠 차 따라가기 표시 */
 #follow-chip {
   position: absolute;
-  right: max(12px, env(safe-area-inset-right));
-  top: max(10px, env(safe-area-inset-top));
-  z-index: 21;
-  padding: 8px 16px;
+  left: 25.5%;
+  top: calc(max(10px, env(safe-area-inset-top)) + 1vh);
+  z-index: 16;
+  padding: 6px 12px;
   border-radius: 999px;
   background: rgba(57, 211, 83, 0.95);
-  color: #052b0f;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: clamp(22px, 3.4vh, 34px);
+  line-height: 1.2;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;

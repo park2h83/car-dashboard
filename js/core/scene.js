@@ -994,6 +994,7 @@
         var x = f1h(-0.56 + p.drift * k - k * 0.25), y = f1h(-0.21 + k * 0.3 - (kind === 'white' ? 0 : k * 0.35)), r = f1h(0.06 + k * (kind === 'white' ? 0.42 : 0.2));
         var c = Dash.mycar.RAINBOW[p.n % 6];
         out += kind === 'heart' ? '<path transform="translate(' + x + ' ' + y + ') scale(' + r + ')" d="' + HEART + '" fill="#ff5c92" fill-opacity="' + Math.min(1, a * 1.6) + '"/>'
+          : kind === 'star' || kind === 'flower' ? '<g transform="translate(' + x + ' ' + y + ')" opacity="' + Math.min(1, a * 1.8) + '">' + Dash.mycar.sticker(kind, 0, 0, r) + '</g>'
           : kind === 'bubble' ? '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#bfe8ff" fill-opacity="' + f2(a * 0.4) + '" stroke="#fff" stroke-opacity="' + a + '" stroke-width="0.02"/>'
             : '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (kind === 'rainbow' ? c : '#e8ecf1') + '" fill-opacity="' + a + '"/>';
       });

@@ -53,6 +53,30 @@
 .mc-spin { animation: mc-spin 2.4s linear infinite; }
 @keyframes mc-spin { to { transform: rotate(360deg); } }
 
+/* 운전해서 왔을 때: 문(셔터)이 올라가고 → 차가 들어오고 → 리프트가 올라가고 → 고르는 카드가 나온다 */
+.gr-shutter { display: none; }
+.drive-in .gr-shutter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(#aeb8c4 0 30px, #8c97a5 30px 36px);
+  border-bottom: 16px solid #ffc21a;
+  font-size: 150px;
+  pointer-events: none;
+  animation: gr-shutter 1.3s 0.5s ease-in both;
+}
+@keyframes gr-shutter { to { transform: translateY(-105%); } }
+.drive-in .gr-in-rear { animation: gr-in-rear 0.9s 2s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.drive-in .gr-in-side { animation: gr-in-side 1.3s 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes gr-in-rear { from { transform: translate(-60px, 460px); } to { transform: none; } }
+@keyframes gr-in-side { from { transform: translateX(-1300px); } to { transform: none; } }
+.drive-in .gr-stage { animation: gr-lift 1.6s 2.6s ease-in-out both; }
+@keyframes gr-lift { from { transform: translateY(7%); } to { transform: none; } }
+.drive-in .gr-tabs, .drive-in .gr-cards { animation: gr-cards 0.5s 3.4s both; }
+@keyframes gr-cards { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+
 .gr-tabs { flex: 0 0 auto; display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
 .gr-tabs button {
   height: 66px;
@@ -67,10 +91,6 @@
 .gr-tabs button.on { background: #fff; border-color: #ffd23f; }
 
 .gr-cards { flex: 0 0 218px; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; gap: 10px; }
-.gr-cards.tab-kind { grid-template-columns: repeat(5, 1fr); }
-.gr-cards.tab-blink { grid-template-columns: repeat(3, 1fr); }
-.gr-cards.tab-turnIcon, .gr-cards.tab-blinkSound, .gr-cards.tab-smoke { grid-template-columns: repeat(4, 1fr); }
-.gr-cards.tab-sticker, .gr-cards.tab-roof { grid-template-columns: repeat(4, 1fr); }
 .gr-card {
   min-width: 0;
   min-height: 0;
@@ -89,6 +109,10 @@
 }
 .gr-card.on { border-color: #22c55e; background: #e7fbe9; }
 .gr-card:active { transform: scale(0.95); }
+/* 별 선물로 받은 부품 */
+.gr-card { position: relative; }
+.gr-card.gift::after { content: '🎁'; position: absolute; right: 6px; top: 4px; font-size: 24px; }
+.mc-wheel { width: 84px; height: 84px; }
 .gr-emoji { font-size: 62px; }
 .gr-swatch { width: 74px; height: 74px; border-radius: 50%; border: 3px solid rgba(0, 0, 0, 0.18); box-shadow: inset 0 -10px 16px rgba(0, 0, 0, 0.18), inset 0 8px 12px rgba(255, 255, 255, 0.5); }
 .gr-lamps { display: flex; gap: 6px; padding: 12px; border-radius: 14px; background: #1d232b; }

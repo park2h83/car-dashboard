@@ -1,0 +1,141 @@
+/* 🎡 도착 놀이 (js/visit.js) */
+#visit { position: fixed; inset: 0; z-index: 66; overflow: hidden; background: #9fdcff; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; --u: min(1vw, 1.36vh); }
+#visit[hidden] { display: none; }
+#visit button { font: inherit; padding: 0; border: none; background: none; color: #1d2430; touch-action: none; }
+.vs-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vs-play { position: absolute; inset: 0; }
+/* 왼쪽 위 큰 숫자, 오른쪽 위 나가기 */
+.vs-num {
+  position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); min-width: 124px; height: 124px; padding: 0 18px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; border-radius: 34px; border: 6px solid #3a8bff; background: #fff; color: #1d2430; font-size: 82px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.vs-num:empty { display: none; }
+#visit .vs-out, #gift .gf-out {
+  position: absolute; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); width: 84px; height: 84px; border-radius: 50%; border: 4px solid #d8d2c4; background: #fff; color: #444; font-size: 34px; z-index: 3;
+}
+#visit .vs-item { position: absolute; transform: translate(-50%, -50%); width: calc(var(--u) * 15); height: calc(var(--u) * 15); display: flex; align-items: center; justify-content: center; }
+.vs-item > span { position: relative; display: block; font-size: calc(var(--u) * 11); line-height: 1; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.22)); transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.vs-item:active > span { transform: scale(0.88); }
+#visit .vs-item.big { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
+#visit .vs-item.big { border-radius: calc(var(--u) * 4); background: rgba(255, 255, 255, 0.92); border: 6px solid #ffd23f; }
+.vs-item.big > span { font-size: calc(var(--u) * 13); }
+/* 오래 안 누르면 누를 것이 흔들린다 */
+#visit .hint, #visit .hint > span { animation: vs-hint 0.8s ease-in-out infinite; }
+#visit .vs-item.hint, #visit .vs-cabin.hint { animation: none; }
+#visit .hint { filter: drop-shadow(0 0 16px #fff) drop-shadow(0 0 10px #ffd23f); }
+@keyframes vs-hint { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.16) rotate(4deg); } }
+.vs-item.no > span { animation: vs-no 0.4s; }
+@keyframes vs-no { 25% { transform: translateX(-14px); } 75% { transform: translateX(14px); } }
+
+.vs-item.friend > span { font-size: calc(var(--u) * 13); }
+.vs-item.friend i { position: absolute; right: -28%; top: -22%; font-size: 0.6em; font-style: normal; transform-origin: 50% 90%; animation: vs-wave 0.9s ease-in-out infinite; }
+@keyframes vs-wave { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+.vs-item.friend.got > span { transform: translateY(-16%) scale(1.12); }
+.vs-item.bud.got > span { transform: scale(1.35); }
+.vs-item.mound svg { width: calc(var(--u) * 16); display: block; }
+.vs-item.mound.got > span { transform: translateY(-14%) scale(1.1); }
+.vs-item.apple > span { font-size: calc(var(--u) * 9); }
+.vs-item.apple.got { pointer-events: none; transition: left 0.6s ease-in, top 0.6s cubic-bezier(0.5, 0, 0.9, 0.6); left: 26% !important; top: 85% !important; }
+.vs-basket { position: absolute; left: 26%; top: 88%; transform: translate(-50%, -50%); font-size: calc(var(--u) * 17); line-height: 1; }
+.vs-gran { position: absolute; left: 76%; top: 80%; transform: translate(-50%, -50%); font-size: calc(var(--u) * 17); line-height: 1; }
+.vs-gran.happy { animation: vs-jump 0.5s ease-in-out infinite; }
+@keyframes vs-jump { 50% { transform: translate(-50%, -62%); } }
+.vs-fly { position: absolute; left: -10%; font-size: calc(var(--u) * 9); animation: vs-fly 4s linear both; }
+.vs-fly.b { animation-delay: 0.5s; } .vs-fly.c { animation-delay: 0.9s; }
+@keyframes vs-fly { 25% { transform: translateY(-40px); } 50% { transform: translateY(20px); } 75% { transform: translateY(-30px); } to { left: 108%; } }
+
+/* 꾹 누르기 (연·비행기) */
+.vs-over { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vs-kite { position: absolute; width: calc(var(--u) * 15); transform: translate(-50%, -34%); }
+.vs-kite svg { display: block; animation: vs-wave 2.2s ease-in-out infinite; }
+#visit .vs-hold { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); width: calc(var(--u) * 25); height: calc(var(--u) * 21); border-radius: 42px; border: 7px solid #fff; background: #3d9bff; box-shadow: 0 12px 0 #1f5fae; }
+#visit .vs-hold.side { left: 82%; }
+.vs-kid { position: absolute; left: 13%; top: 82%; transform: translate(-50%, -50%); font-size: calc(var(--u) * 17); line-height: 1; }
+#visit .vs-hold.go { background: #22c55e; box-shadow: 0 12px 0 #15803d; }
+#visit .vs-hold:active { box-shadow: 0 3px 0 #1f5fae; margin-bottom: -9px; }
+.vs-hold span { display: block; font-size: calc(var(--u) * 13); line-height: 1; pointer-events: none; }
+.vs-plane { position: absolute; left: 4%; top: 73%; width: 36%; transform: translateY(-100%); }
+.vs-plane svg { display: block; width: 100%; }
+.vs-plane.fly { transition: transform 2.4s ease-in, left 2.4s ease-in; left: 110% !important; transform: translateY(-420%) rotate(-20deg); }
+
+/* 엘리베이터 */
+.vs-lift { position: absolute; left: 9%; top: 24%; width: 38%; height: 60%; padding: calc(var(--u) * 11) 2% 0; box-sizing: border-box; border-radius: 24px 24px 0 0; background: #8a94a0; }
+.vs-floor { position: absolute; left: 50%; top: calc(var(--u) * 1.4); transform: translateX(-50%); width: calc(var(--u) * 14); border-radius: 14px; background: #1a1206; color: #ffb020; font-size: calc(var(--u) * 7.6); font-weight: 900; line-height: 1.1; text-align: center; }
+.vs-shaft { position: relative; height: 100%; overflow: hidden; background: #fff3dc; display: flex; align-items: center; justify-content: center; }
+.vs-who { font-size: calc(var(--u) * 19); line-height: 1; }
+.vs-shaft i { position: absolute; top: 0; bottom: 0; width: 50.2%; background: linear-gradient(90deg, #d3dbe4, #b3bec9); border: 3px solid #8a94a0; box-sizing: border-box; transition: transform 0.6s; }
+.vs-shaft i:nth-of-type(1) { left: 0; } .vs-shaft i:nth-of-type(2) { right: 0; }
+.vs-shaft.open i:nth-of-type(1) { transform: translateX(-96%); } .vs-shaft.open i:nth-of-type(2) { transform: translateX(96%); }
+.vs-pad { position: absolute; right: 8%; top: 24%; width: 40%; height: 60%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 14px; }
+#visit .vs-key { border-radius: 26px; border: 6px solid #cbb48e; background: #fff; font-size: calc(var(--u) * 9.5); font-weight: 900; line-height: 1; }
+#visit .vs-key:active, #visit .vs-key.lit { background: #ffd23f; border-color: #ff9a2e; }
+
+/* 마트 */
+.vs-order { position: absolute; left: 24%; top: 39%; transform: translate(-50%, -8%); display: flex; align-items: center; gap: 16px; padding: 10px 30px; border-radius: 40px; background: #fff; border: 7px solid #ff8a1f; line-height: 1; }
+.vs-order b { font-size: calc(var(--u) * 17); font-weight: 900; color: #e8483f; }
+.vs-order span { font-size: calc(var(--u) * 14); }
+.vs-cart { position: absolute; right: 12%; top: 33%; width: 34%; height: 34%; display: flex; align-items: flex-end; justify-content: center; }
+.vs-cart > span { font-size: calc(var(--u) * 26); line-height: 1; transform: scaleX(-1); }
+.vs-cart > div { position: absolute; left: 6%; right: 6%; bottom: calc(var(--u) * 17); display: flex; flex-wrap: wrap-reverse; justify-content: center; font-size: calc(var(--u) * 5.6); line-height: 1; }
+.vs-cart i { font-style: normal; animation: vs-drop 0.4s cubic-bezier(0.4, 1.6, 0.6, 1); }
+@keyframes vs-drop { from { transform: translateY(-90px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 동물원 */
+.vs-animal { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); }
+.vs-animal > span { display: block; font-size: calc(var(--u) * 33); line-height: 1; }
+.vs-animal i { position: absolute; left: 92%; top: -10%; padding: 16px 20px; border-radius: 44px 44px 44px 6px; background: #fff; font-size: calc(var(--u) * 11); font-style: normal; line-height: 1; }
+.vs-animal.yum > span { animation: vs-yum 0.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes vs-yum { 50% { transform: scale(1.06, 0.92); } }
+#visit .vs-item.eat { z-index: 2; transition: left 0.6s, top 0.6s, transform 0.6s; left: 50% !important; top: 52% !important; transform: translate(-50%, -50%) scale(0.2); }
+
+/* 대관람차 */
+.vs-legs, .vs-wheel { position: absolute; left: 50%; top: 45%; width: min(84vh, 74vw); height: min(84vh, 74vw); margin: calc(min(84vh, 74vw) / -2); }
+.vs-legs { height: min(92vh, 80vw); }
+.vs-wheel > svg { position: absolute; inset: 0; }
+#visit .vs-cabin { position: absolute; width: 21%; height: 21%; margin: -10.5%; border-radius: 30% 30% 46% 46%; border: 6px solid #fff; background: var(--c); color: #fff; }
+.vs-cabin span { display: block; font-size: calc(var(--u) * 9); font-weight: 900; line-height: 1; }
+.vs-wheel.spin { animation: vs-spin 4.6s ease-in-out both; }
+.vs-wheel.spin .vs-cabin { animation: vs-spin 4.6s ease-in-out reverse both; }
+@keyframes vs-spin { from { transform: rotate(0); } to { transform: rotate(720deg); } }
+
+/* 다 했다! */
+.vs-win { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.vs-win b { font-size: calc(var(--u) * 26); line-height: 1; animation: vs-pop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) both; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35)); }
+.vs-win i { position: absolute; top: -12%; font-style: normal; font-size: calc(var(--u) * 5); animation: vs-rain 2.8s linear both; }
+@keyframes vs-pop { from { transform: scale(0); } to { transform: none; } }
+@keyframes vs-rain { to { top: 108%; transform: rotate(300deg); } }
+
+/* 🎁 별 선물 (js/gifts.js) */
+#gift { position: fixed; inset: 0; z-index: 67; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; overflow: hidden; background: radial-gradient(circle, #ffe9a8, #ff9a5c); --u: min(1vw, 1.36vh); }
+#gift[hidden] { display: none; }
+#gift button { font: inherit; padding: 0; border: none; background: none; color: #1d2430; }
+.gf-rays { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; margin: -80vmax; background: repeating-conic-gradient(rgba(255, 255, 255, 0.35) 0 12deg, transparent 12deg 30deg); animation: gf-turn 30s linear infinite; pointer-events: none; }
+@keyframes gf-turn { to { transform: rotate(360deg); } }
+.gf-box { position: relative; transform: scale(var(--s, 1)); transition: transform 0.2s; }
+.gf-box span { display: block; font-size: calc(var(--u) * 38); line-height: 1.1; animation: vs-hint 1.4s ease-in-out infinite; }
+.gf-box.hit span { animation: vs-no 0.3s; }
+.gf-dots { position: relative; display: flex; gap: 24px; }
+.gf-dots i { width: 44px; height: 44px; border-radius: 50%; border: 6px solid #fff; background: rgba(255, 255, 255, 0.35); }
+.gf-dots i.on { background: #ff4b5c; }
+.gf-hand { position: absolute; left: 60%; top: 58%; font-size: calc(var(--u) * 13); line-height: 1; pointer-events: none; animation: gf-hand 0.9s ease-in-out infinite; }
+@keyframes gf-hand { 50% { transform: translate(-14px, -22px); } }
+.gf-prize { position: relative; display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 27); height: calc(var(--u) * 27); border-radius: 50%; animation: vs-pop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+#gift .gf-prize { background: #fff; border: 9px solid #ffd23f; }
+.gf-prize .mc-wheel, .gf-prize .gr-swatch { width: 70%; height: 70%; }
+.gf-prize span { font-size: calc(var(--u) * 17); line-height: 1; }
+.gf-car { position: relative; height: 38vh; width: 60vw; }
+.gf-btns { position: relative; }
+#gift .gf-use { width: calc(var(--u) * 28); min-height: calc(var(--u) * 14); border-radius: 34px; background: #22c55e; border: 6px solid #fff; box-shadow: 0 8px 0 #15803d; font-size: calc(var(--u) * 8.5); line-height: 1; }
+#gift .gf-use:active { transform: translateY(6px); box-shadow: 0 2px 0 #15803d; }
+/* 별 길: 열 개를 채우면 상자 */
+.gf-path { display: flex; align-items: center; gap: 0.6vw; margin-top: 8vh; padding: 1vh 1.6vw; border-radius: 40px; background: rgba(255, 255, 255, 0.75); font-size: calc(var(--u) * 5.6); line-height: 1; }
+.gf-path i { font-style: normal; filter: grayscale(1) opacity(0.3); }
+.gf-path i.on { filter: none; }
+.gf-path b { font-size: calc(var(--u) * 11); }
+.gf-left { font-size: calc(var(--u) * 9); font-weight: 900; line-height: 1; }
+.gf-left:empty { display: none; }
+.gf-left b { font-size: calc(var(--u) * 14); color: #e2332b; margin-right: 10px; }
+.gf-got { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1.2vh; }
+.gf-got div { width: calc(var(--u) * 9.6); height: calc(var(--u) * 9.6); display: flex; align-items: center; justify-content: center; border-radius: 22px; background: #fff; font-size: calc(var(--u) * 6); line-height: 1; }
+.gf-got div.no { filter: grayscale(1); opacity: 0.35; }
+.gf-got .mc-wheel, .gf-got .gr-swatch { width: 72%; height: 72%; }

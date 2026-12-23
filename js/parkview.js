@@ -265,7 +265,8 @@
     set('txtFc', el.txtF, 'class', 'pv-num front lv' + lit(dF));
     set('txtRc', el.txtR, 'class', 'pv-num rear lv' + lit(dR));
 
-    var goal = done ? '🎉 주차 성공!'
+    var goal = s.easy ? (done ? '🎉' : p.mode === 'ai' ? '🤖 ➡️ 🅿️' : p.phase === 'inSlot' ? '👍 ✋' : p.mode === 'mission' || p.mode === 'free' ? '🚗 ➡️ 🅿️' : '')
+      : done ? '🎉 주차 성공!'
       : p.mode === 'mission' || p.mode === 'free' ? (p.phase === 'inSlot' ? (s.easy ? '👍 딱 맞아요! 그대로 멈춰요' : '👍 딱 맞아요! P 를 눌러요') : '🅿️ 초록 칸에 세워 봐요')
       : p.mode === 'ai' ? '🤖 AI 가 주차하는 중'
       : '🔊 삐삐 소리가 빨라지면 멈춰요';

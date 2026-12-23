@@ -16,12 +16,15 @@
     { min: 0, name: '초보 운전사', emoji: '🐣', color: ['#2a9d5c', '#6cc644'] },
     { min: 10, name: '꼬마 운전사', emoji: '🚗', color: ['#3a8bff', '#22b8d6'] },
     { min: 30, name: '베테랑 운전사', emoji: '🏅', color: ['#c98a00', '#f2b705'] },
-    { min: 60, name: '챔피언 운전사', emoji: '🏆', color: ['#6a3fd8', '#b44fd0'] }
+    { min: 60, name: '챔피언 운전사', emoji: '🏆', color: ['#6a3fd8', '#b44fd0'] },
+    { min: 100, name: '별 운전사', emoji: '🌟', color: ['#e0762a', '#ffb02e'] },
+    { min: 160, name: '로켓 운전사', emoji: '🚀', color: ['#1f3f8f', '#4fb5ff'] },
+    { min: 240, name: '왕 운전사', emoji: '👑', color: ['#a32f6b', '#ff7ab0'] }
   ];
 
   // 목적지 그림 (js/easy.js 내비 카드와 같은 그림)
   var DEST_EMOJI = { daycare: '🏫', yeouido: '🌳', guri: '🌉', home: '🏠', mart: '🛒', grandma: '👵',
-    sea: '🏖️', zoo: '🦁', amuse: '🎡', airport: '✈️', station: '⛽' };
+    sea: '🏖️', zoo: '🦁', amuse: '🎡', airport: '✈️', garage: '🔧', station: '⛽' };
 
   var state = null;
   var data = null; // { stars: 숫자, stamps: { 목적지 id: 간 횟수 } }
@@ -97,6 +100,10 @@
     try { return !!(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)); } catch (e) { return false; }
   }
 
+  function overlayPlaying() {
+    return (Dash.garage && Dash.garage.isOpen()) || (Dash.visit && Dash.visit.isOpen()) || (Dash.gifts && Dash.gifts.isOpen());
+  }
+
   function celebrate(s, c) {
     queue.push({ s: s, c: c });
     if (!busy) pump(FIRST_DELAY);
@@ -114,6 +121,7 @@
       // 주차하는 동안은 기다린다 (큰 축하 창이 차와 초록 칸을 가리면 주차를 못 한다)
       var st = queue[0].s;
       if (st && st.parking && st.parking.on && (parkWait += 300) < MAX_PARK_WAIT_MS) return setTimeout(next, 300);
+      if (overlayPlaying()) return setTimeout(next, 500); // 정비소·도착 놀이·선물이 끝나면
       parkWait = 0;
       var it = queue.shift();
       showToast(it.c);
@@ -225,6 +233,9 @@
       state = s;
       data = load();
     },
+
+    // 축하 창이 떠 있거나 기다리는 중 (js/gifts.js 가 겹치지 않게 기다린다)
+    busy: function () { return busy; },
 
     stars: function () { return get().stars; },
 

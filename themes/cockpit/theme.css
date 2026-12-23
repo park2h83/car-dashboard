@@ -439,6 +439,13 @@
 .ck-star-tile { left: 241px; }
 .ck-star-tile.hide { visibility: hidden; }
 .ck-star-tile span { font-size: 40px; line-height: 1; }
+/* 선물 상자까지: 별 10개마다 한 번 (js/gifts.js). 누르면 선물 창 */
+.ck-star-tile { cursor: pointer; }
+.ck-star-tile i { width: 122px; height: 9px; border-radius: 5px; background: #252c35; overflow: hidden; }
+.ck-star-tile u { display: block; height: 100%; background: #ffd23f; }
+.ck-star-tile.gift { border-color: #ffd23f; }
+.ck-star-tile.gift .ck-lv { animation: ck-gift 1.1s ease-in-out infinite; }
+@keyframes ck-gift { 0%, 60%, 100% { transform: none; } 15% { transform: rotate(-14deg) scale(1.15); } 35% { transform: rotate(14deg) scale(1.15); } }
 .ck-star-tile b { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
 .ck-star-tile b::before { content: '⭐'; font-size: 0.7em; margin-right: 5px; vertical-align: 0.12em; letter-spacing: 0; }
 

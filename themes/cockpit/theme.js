@@ -839,7 +839,7 @@
           // 가운데 아래: 정보창(📄 로 넘긴다)
           '    <div class="ck-info" data-coach-slot><div class="ck-info-page"></div><div class="ck-info-dots"></div></div>' +
           // 맨 아래 줄: (작은 계기 둘) 별 · 버튼 5개 · 기름 (작은 계기 둘)
-          '    <div class="ck-star-tile"><span class="ck-lv"></span><b></b></div>' +
+          '    <div class="ck-star-tile"><span class="ck-lv"></span><b></b><i><u></u></i></div>' +
           '    <div class="ck-cbtns">' + CONSOLE_BUTTONS.map(consoleBtn).join('') + '</div>' +
           '    <div class="ck-fuel"><span class="ck-fuel-bars">' + new Array(FUEL_BARS + 1).join('<i></i>') + '</span>' +
           '<span class="ck-fuel-n">⛽<b class="ck-fuel-l"></b></span></div>' +
@@ -910,6 +910,7 @@
         el.starTile = q('.ck-star-tile');
         el.lv = q('.ck-star-tile .ck-lv');
         el.stars = q('.ck-star-tile b');
+        el.starBar = q('.ck-star-tile u');
         el.fuelBox = q('.ck-fuel');
         el.popup = q('.ck-popup');
         el.popupT = q('.ck-popup .t');
@@ -1127,7 +1128,10 @@
         setCls('starHide', el.starTile, 'hide', !prog);
         if (prog) {
           setText('stars', el.stars, String(Dash.progress.stars()));
-          setText('lv', el.lv, Dash.progress.level().emoji || '⭐');
+          var gift = Dash.gifts && Dash.gifts.waiting();
+          setText('lv', el.lv, gift ? '🎁' : Dash.progress.level().emoji || '⭐');
+          setCls('gift', el.starTile, 'gift', !!gift);
+          setAttr('starBar', el.starBar, 'style', 'width:' + (gift ? 100 : Dash.progress.stars() % 10 * 10) + '%');
         }
         // ---- 연료 (바늘은 오른쪽 계기 안, 남은 리터·갈 수 있는 거리는 아래 칸) ----
         setCls('fuelLow', el.fuelBox, 'low', s.fuel < Dash.vehicle.LOW_FUEL);

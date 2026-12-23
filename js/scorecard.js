@@ -60,7 +60,9 @@
       pop = document.getElementById('score-pop');
       card = document.getElementById('scorecard');
       card.addEventListener('click', function (e) {
-        if (e.target.closest('.sc-ok')) state.score.card = null;
+        if (!e.target.closest('.sc-ok')) return;
+        state.score.card = null;
+        if (Dash.gifts) Dash.gifts.offer(); // 별이 모였으면 선물 상자
       });
     },
 

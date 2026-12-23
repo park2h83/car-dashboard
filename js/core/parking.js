@@ -191,7 +191,8 @@
     }
   }
 
-  function stop(s) {
+  // finished: 주차를 끝냈을 때(성공·여기 세우기). 이때만 그곳 놀이(js/visit.js)를 먼저 하고 성적표를 보여 준다
+  function stop(s, finished) {
     var p = s.parking;
     var mode = p.mode;
     p.on = false;
@@ -202,7 +203,10 @@
     p.sensor = emptySensor();
     var fromFree = p.fromFree;
     p.fromFree = false;
-    if ((mode === 'mission' || mode === 'ai') && !fromFree) Dash.score.finish(s, 'park'); // 후진 주차 놀이는 운전이 끝난 게 아니다
+    if ((mode === 'mission' || mode === 'ai') && !fromFree) { // 후진 주차 놀이는 운전이 끝난 게 아니다
+      var card = function () { Dash.score.finish(s, 'park'); };
+      if (!(finished && Dash.visit && Dash.visit.begin(s, card))) card();
+    }
   }
 
   function slotFit(car, sl) {
@@ -419,7 +423,7 @@
       s.gear = 'P';
       s.parkingBrake = true;
       U.say(s, '🅿️ 여기 세울게요');
-      stop(s);
+      stop(s, true);
     },
 
     // 주차장에서는 천천히 (vehicle.step 에서 속도를 정한 뒤)
@@ -442,7 +446,7 @@
       }
       p.bumpT -= dt;
       if (p.phase === 'done') {
-        if ((p.timer -= dt) <= 0) stop(s);
+        if ((p.timer -= dt) <= 0) stop(s, true);
         return;
       }
       if (p.mode === 'ai') aiDrive(s, dt);

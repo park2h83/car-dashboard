@@ -10,12 +10,12 @@
   var state, hooks, sheet, honk, lastTitle = '';
 
   var DEST_EMOJI = { daycare: '🏫', yeouido: '🌳', guri: '🌉', home: '🏠', mart: '🛒', grandma: '👵',
-    sea: '🏖️', zoo: '🦁', amuse: '🎡', airport: '✈️', station: '⛽' };
+    sea: '🏖️', zoo: '🦁', amuse: '🎡', airport: '✈️', garage: '🔧', station: '⛽' };
 
   // 큰 카드들이 있는 창 (목적지 고르기·더보기 공용)
   function openSheet(title, items) {
     sheet.innerHTML =
-      '<div class="sheet-box">' +
+      '<div class="sheet-box' + (items.length > 12 ? ' many' : '') + '">' +
       '  <div class="sheet-head"><h2>' + title + '</h2><button type="button" class="sheet-close" aria-label="닫기">✕</button></div>' +
       '  <div class="sheet-grid">' + items.map(function (it, i) {
         return '<button type="button" class="sheet-card' + (it.on ? ' on' : '') + '" data-i="' + i + '">' +
@@ -106,6 +106,7 @@
           act: function () { Dash.follow.toggle(); } },
         Dash.progress && Dash.progress.openStamps ? { emoji: '📍', name: '도장판', sub: Dash.progress.summary ? Dash.progress.summary() : '', act: function () { Dash.progress.openStamps(); } } : null,
         Dash.sound.ENGINE_PROFILES ? { emoji: '🎶', name: '엔진 소리 고르기', act: function () { Dash.easy.openEngineSounds(); } } : null,
+        { emoji: '🎁', name: '별 선물', sub: Dash.gifts.summary(), act: function () { Dash.gifts.open(); } },
         { emoji: '🔧', name: '정비소', act: function () { Dash.garage.open(); } },
         { emoji: '💡', name: '무드등 색', act: function () { Dash.games.openAmbient(); } },
         { emoji: '🪪', name: '운전면허증', act: function () { Dash.license.open(); } },

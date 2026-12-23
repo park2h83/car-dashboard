@@ -40,6 +40,8 @@
       options: [[true, '켬'], [false, '끔']] },
     { tab: 'drive', key: 'parkingMission', label: '도착하면 주차 미션', def: true,
       options: [[true, '켬'], [false, '끔 (그냥 도착)']] },
+    { tab: 'drive', key: 'visitOn', label: '도착하면 그곳 놀이 (동물 먹이 주기 …)', def: true,
+      options: [[true, '켬'], [false, '끔']] },
     { tab: 'drive', key: 'policeOn', label: '경찰차 (과속하면)', def: true,
       options: [[true, '켬'], [false, '끔']] },
 

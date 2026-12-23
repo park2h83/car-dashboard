@@ -19,7 +19,8 @@
     color: [
       ['white', '하양', '#f5f7fa'], ['red', '빨강', '#e5322b'], ['orange', '주황', '#ff8a1f'], ['yellow', '노랑', '#ffd02e'],
       ['green', '초록', '#2fb457'], ['mint', '민트', '#6fdcc4'], ['sky', '하늘색', '#4fb5ff'], ['blue', '파랑', '#2457d6'],
-      ['purple', '보라', '#8a4fe0'], ['pink', '분홍', '#ff86b8'], ['black', '검정', '#23272e'], ['gold', '금색', '#d9ab3c']
+      ['purple', '보라', '#8a4fe0'], ['pink', '분홍', '#ff86b8'], ['black', '검정', '#23272e'], ['gold', '금색', '#d9ab3c'],
+      ['silver', '은색', '#b9c3ce', 'gift']
     ],
     kind: [
       ['car', '승용차', '🚗'], ['suv', '큰 차', '🚙'], ['sports', '스포츠카', '🏎️'], ['police', '경찰차', '🚓'], ['fire', '소방차', '🚒'],
@@ -33,12 +34,17 @@
     // 계기판 깜빡이 그림
     turnIcon: [['arrow', '화살표', '➡️'], ['star', '별', '⭐'], ['heart', '하트', '❤️'], ['paw', '발자국', '🐾']],
     blinkSound: [['tick', '똑딱', '🕰️'], ['xylo', '실로폰', '🎵'], ['drop', '물방울', '💧'], ['robot', '로봇', '🤖']],
-    horn: [['car', '빵빵', '📯'], ['train', '기차', '🚂'], ['duck', '오리', '🦆'], ['cow', '소', '🐮'], ['song', '딴딴따', '🎺'], ['bell', '따르릉', '🔔']],
-    wheel: [['silver', '은색 바퀴', '#cfd6de'], ['black', '검은 바퀴', '#343a42'], ['gold', '금색 바퀴', '#e0b040'], ['red', '빨간 바퀴', '#ff4438'], ['blue', '파란 바퀴', '#3d9bff'], ['rainbow', '무지개 바퀴', 'rainbow']],
-    sticker: [['none', '없음', '⬜'], ['star', '별', '⭐'], ['heart', '하트', '❤️'], ['bolt', '번개', '⚡'], ['flame', '불꽃', '🔥'], ['flower', '꽃', '🌼'], ['stripe', '줄무늬', '🏁']],
-    roof: [['none', '없음', '⬜'], ['wing', '날개', '🪽'], ['ears', '토끼 귀', '🐰'], ['crown', '왕관', '👑'], ['beacon', '경광등', '🚨'], ['santa', '산타 모자', '🎅'], ['tree', '크리스마스 나무', '🎄'], ['box', '짐', '🧳']],
-    glow: [['none', '없음', ''], ['blue', '파랑', '#3d9bff'], ['pink', '분홍', '#ff4fb0'], ['green', '초록', '#36e06a'], ['yellow', '노랑', '#ffd02e'], ['rainbow', '무지개', 'rainbow']],
-    smoke: [['white', '하얀 연기', '💨'], ['rainbow', '무지개 연기', '🌈'], ['heart', '하트', '💕'], ['bubble', '비눗방울', '🫧']]
+    horn: [['car', '빵빵', '📯'], ['train', '기차', '🚂'], ['duck', '오리', '🦆'], ['cow', '소', '🐮'], ['song', '딴딴따', '🎺'], ['bell', '따르릉', '🔔'],
+      ['dog', '멍멍', '🐶', 'gift'], ['cat', '야옹', '🐱', 'gift'], ['ship', '뱃고동', '🚢', 'gift'], ['ufo', '뿅뿅 우주선', '🛸', 'gift'], ['elephant', '코끼리', '🐘', 'gift']],
+    wheel: [['silver', '은색 바퀴', '#cfd6de'], ['black', '검은 바퀴', '#343a42'], ['gold', '금색 바퀴', '#e0b040'], ['red', '빨간 바퀴', '#ff4438'], ['blue', '파란 바퀴', '#3d9bff'], ['rainbow', '무지개 바퀴', 'rainbow'],
+      ['star', '별 바퀴', '#ffd02e', 'gift'], ['flower', '꽃 바퀴', '#ff9ec4', 'gift'], ['candy', '사탕 바퀴', '#ff4b5c', 'gift'], ['smile', '웃는 바퀴', '#ffd84a', 'gift']],
+    sticker: [['none', '없음', '⬜'], ['star', '별', '⭐'], ['heart', '하트', '❤️'], ['bolt', '번개', '⚡'], ['flame', '불꽃', '🔥'], ['flower', '꽃', '🌼'], ['stripe', '줄무늬', '🏁'],
+      ['rocket', '로켓', '🚀', 'gift'], ['dino', '공룡', '🦕', 'gift'], ['rainbow', '무지개', '🌈', 'gift'], ['sun', '해님', '☀️', 'gift'], ['moon', '달님', '🌙', 'gift'], ['clover', '네 잎 클로버', '🍀', 'gift'], ['paw', '발바닥', '🐾', 'gift']],
+    roof: [['none', '없음', '⬜'], ['wing', '날개', '🪽'], ['ears', '토끼 귀', '🐰'], ['crown', '왕관', '👑'], ['beacon', '경광등', '🚨'], ['santa', '산타 모자', '🎅'], ['tree', '크리스마스 나무', '🎄'], ['box', '짐', '🧳'],
+      ['propeller', '프로펠러', '🚁', 'gift'], ['balloon', '풍선', '🎈', 'gift'], ['cake', '케이크', '🎂', 'gift']],
+    glow: [['none', '없음', ''], ['blue', '파랑', '#3d9bff'], ['pink', '분홍', '#ff4fb0'], ['green', '초록', '#36e06a'], ['yellow', '노랑', '#ffd02e'], ['rainbow', '무지개', 'rainbow'],
+      ['purple', '보라', '#a45cff', 'gift'], ['red', '빨강', '#ff4438', 'gift']],
+    smoke: [['white', '하얀 연기', '💨'], ['rainbow', '무지개 연기', '🌈'], ['heart', '하트', '💕'], ['bubble', '비눗방울', '🫧'], ['star', '별', '✨', 'gift'], ['flower', '꽃', '🌸', 'gift']]
   };
   var DEF = { color: 'white', kind: 'car', blink: 'basic', turnIcon: 'arrow', blinkSound: 'tick', horn: 'car', wheel: 'silver',
     sticker: 'none', roof: 'none', glow: 'none', smoke: 'white', plate: 7 };
@@ -98,7 +104,14 @@
     heart: '<path d="M0 0.85C-1.5 -0.15 -0.9 -1.05 -0.4 -0.95Q-0.1 -0.9 0 -0.5Q0.1 -0.9 0.4 -0.95C0.9 -1.05 1.5 -0.15 0 0.85Z" fill="#ff3b5c" stroke="#fff" stroke-width="0.1"/>',
     bolt: '<path d="M0.25 -1L-0.65 0.15H-0.05L-0.3 1L0.65 -0.25H0.05Z" fill="#ffd02e" stroke="#7a5200" stroke-width="0.1"/>',
     flame: '<path d="M0 1C-1 0.9 -0.95 0 -0.45 -0.4Q-0.4 0 -0.15 0Q-0.35 -0.6 0.2 -1Q0.15 -0.5 0.55 -0.2C1 0.2 0.8 0.95 0 1Z" fill="#ff6a1f"/><path d="M0 0.95C-0.5 0.85 -0.4 0.35 0 0.05C0.45 0.4 0.45 0.85 0 0.95Z" fill="#ffd02e"/>',
-    flower: '<g fill="#fff" stroke="#e79ab5" stroke-width="0.07"><circle cy="-0.58" r="0.4"/><circle cx="0.55" cy="-0.18" r="0.4"/><circle cx="0.34" cy="0.47" r="0.4"/><circle cx="-0.34" cy="0.47" r="0.4"/><circle cx="-0.55" cy="-0.18" r="0.4"/></g><circle r="0.3" fill="#ffc21f"/>'
+    flower: '<g fill="#fff" stroke="#e79ab5" stroke-width="0.07"><circle cy="-0.58" r="0.4"/><circle cx="0.55" cy="-0.18" r="0.4"/><circle cx="0.34" cy="0.47" r="0.4"/><circle cx="-0.34" cy="0.47" r="0.4"/><circle cx="-0.55" cy="-0.18" r="0.4"/></g><circle r="0.3" fill="#ffc21f"/>',
+    rocket: '<path d="M-0.36 0.42L-0.8 0.86L-0.72 0.2ZM0.36 0.42L0.8 0.86L0.72 0.2Z" fill="#e5322b"/><path d="M0 -1.05C0.55 -0.55 0.55 0.15 0.36 0.62H-0.36C-0.55 0.15 -0.55 -0.55 0 -1.05Z" fill="#f5f7fa" stroke="#5f6b77" stroke-width="0.09"/><circle cy="-0.25" r="0.2" fill="#3d9bff" stroke="#5f6b77" stroke-width="0.07"/><path d="M-0.22 0.66Q0 1.35 0.22 0.66Z" fill="#ff9a2e"/>',
+    dino: '<path d="M-1 0.55Q-0.55 0.35 -0.45 0Q-0.1 -0.5 0.3 -0.2Q0.42 -0.85 0.7 -0.95Q1.05 -0.9 1.02 -0.62Q0.75 -0.55 0.72 -0.35Q0.7 0.25 0.45 0.4V0.85H0.2V0.5H-0.15V0.85H-0.4V0.45Q-0.7 0.65 -1 0.55Z" fill="#3fbf6a" stroke="#1f6e3a" stroke-width="0.08"/><circle cx="0.76" cy="-0.74" r="0.07" fill="#1d2430"/>',
+    rainbow: '<g fill="none" stroke-width="0.24"><path d="M-0.95 0.55A0.95 0.95 0 0 1 0.95 0.55" stroke="#ff4b4b"/><path d="M-0.7 0.55A0.7 0.7 0 0 1 0.7 0.55" stroke="#ffd02e"/><path d="M-0.45 0.55A0.45 0.45 0 0 1 0.45 0.55" stroke="#3d9bff"/></g><path d="M-0.95 0.6h0.5M0.45 0.6h0.5" stroke="#fff" stroke-width="0.4" stroke-linecap="round"/>',
+    sun: '<path d="M0 -1.05V1.05M-1.05 0H1.05M-0.74 -0.74L0.74 0.74M-0.74 0.74L0.74 -0.74" stroke="#ff9a2e" stroke-width="0.2" stroke-linecap="round"/><circle r="0.6" fill="#ffd02e" stroke="#e08a00" stroke-width="0.08"/><path d="M-0.2 -0.12h0M0.2 -0.12h0" stroke="#7a4a00" stroke-width="0.15" stroke-linecap="round"/><path d="M-0.24 0.14Q0 0.4 0.24 0.14" fill="none" stroke="#7a4a00" stroke-width="0.09" stroke-linecap="round"/>',
+    moon: '<path d="M0.35 -0.95A0.98 0.98 0 1 0 0.85 0.5A0.8 0.8 0 0 1 0.35 -0.95Z" fill="#ffe27a" stroke="#c98a00" stroke-width="0.09"/><path d="M0.55 -0.35L0.62 -0.18L0.8 -0.12L0.62 -0.05L0.55 0.12L0.48 -0.05L0.3 -0.12L0.48 -0.18Z" fill="#fff"/>',
+    clover: '<path d="M0.05 0.1Q0.1 0.7 0.45 1" stroke="#1f7a3a" stroke-width="0.14" fill="none"/><g fill="#35c264" stroke="#1f7a3a" stroke-width="0.07"><circle cx="-0.38" cy="-0.42" r="0.42"/><circle cx="0.42" cy="-0.42" r="0.42"/><circle cx="-0.38" cy="0.34" r="0.42"/><circle cx="0.42" cy="0.34" r="0.42"/></g>',
+    paw: '<g fill="#8a5a2e" stroke="#fff" stroke-width="0.07"><ellipse cy="0.38" rx="0.55" ry="0.46"/><circle cx="-0.68" cy="-0.16" r="0.25"/><circle cx="-0.25" cy="-0.58" r="0.27"/><circle cx="0.25" cy="-0.58" r="0.27"/><circle cx="0.68" cy="-0.16" r="0.25"/></g>'
   };
   function sticker(id, x, y, r) { return STICKERS[id] ? '<g transform="translate(' + x + ' ' + y + ') scale(' + r + ')">' + STICKERS[id] + '</g>' : ''; }
 
@@ -120,6 +133,15 @@
     }
     if (id === 'tree') {
       return '<rect x="-0.05" y="-0.1" width="0.1" height="0.12" fill="#7a5532"/><path d="M0 -0.72L-0.2 -0.44H-0.1L-0.3 -0.2H-0.16L-0.4 0H0.4L0.16 -0.2H0.3L0.1 -0.44H0.2Z" fill="#2f9e5b"/><path d="M-0.1 -0.3h0M0.12 -0.1h0M-0.2 -0.07h0M0.03 -0.5h0M0.12 -0.26h0" stroke="#ff4b4b" stroke-width="0.08" stroke-linecap="round"/><path d="M0 -0.76h0" stroke="#ffd02e" stroke-width="0.13" stroke-linecap="round"/>';
+    }
+    if (id === 'propeller') {
+      return '<path d="M0 0V-0.3" stroke="#5f6b77" stroke-width="0.07"/><ellipse cx="0" cy="-0.32" rx="0.62" ry="0.05" fill="#9fd4ff" opacity="0.7"/><path d="M' + (flash ? '-0.6 -0.32H0.6' : '-0.25 -0.36L0.25 -0.28') + '" stroke="#e5322b" stroke-width="0.08" stroke-linecap="round"/><circle cy="-0.32" r="0.07" fill="#ffd02e"/>';
+    }
+    if (id === 'balloon') {
+      return '<path d="M0 0L-0.34 -0.5M0 0L0 -0.62M0 0L0.34 -0.5" stroke="#8a939e" stroke-width="0.018"/><ellipse cx="-0.36" cy="-0.66" rx="0.17" ry="0.21" fill="#ff4b4b"/><ellipse cx="0.36" cy="-0.66" rx="0.17" ry="0.21" fill="#3d9bff"/><ellipse cx="0" cy="-0.8" rx="0.18" ry="0.22" fill="#ffd02e"/>';
+    }
+    if (id === 'cake') {
+      return '<rect x="-0.38" y="-0.24" width="0.76" height="0.25" rx="0.05" fill="#fff3dc" stroke="#d9a860" stroke-width="0.02"/><path d="M-0.38 -0.2Q-0.38 -0.3 -0.28 -0.3H0.28Q0.38 -0.3 0.38 -0.2Q0.28 -0.08 0.19 -0.2Q0.09 -0.08 0 -0.2Q-0.09 -0.08 -0.19 -0.2Q-0.28 -0.08 -0.38 -0.2Z" fill="#ff86b8"/><path d="M-0.2 -0.3V-0.46M0 -0.3V-0.46M0.2 -0.3V-0.46" stroke="#3d9bff" stroke-width="0.05"/><path d="M-0.2 -0.52h0M0 -0.52h0M0.2 -0.52h0" stroke="#ffb41f" stroke-width="0.08" stroke-linecap="round"/>';
     }
     if (id === 'box') {
       return '<rect x="-0.44" y="-0.28" width="0.4" height="0.28" rx="0.04" fill="#c9793a" stroke="#6b3c16" stroke-width="0.02"/><rect x="0" y="-0.36" width="0.44" height="0.36" rx="0.04" fill="#3d9bff" stroke="#173d7a" stroke-width="0.02"/><path d="M-0.24 -0.28V0M0.22 -0.36V0" stroke="#ffd98a" stroke-width="0.05"/>';
@@ -204,7 +226,7 @@
     // 번호판: 고른 숫자
     out += '<rect x="-0.27" y="' + f(-lo - 0.33) + '" width="0.54" height="0.19" rx="0.025" fill="#fbfcfd" stroke="#6b7480" stroke-width="0.014"/>' +
       '<path d="' + plateD(0, -lo - 0.235, 0.125) + '" fill="none" stroke="#1d2430" stroke-width="0.024" stroke-linecap="round" stroke-linejoin="round"/>';
-    if (cfg.sticker !== 'stripe') out += sticker(cfg.sticker, 0, f(-L - 0.03), 0.14);
+    if (cfg.sticker !== 'stripe') out += sticker(cfg.sticker, 0, f(-L - 0.08), 0.13);
     if (o.reverse) out += '<rect x="-0.4" y="' + f(-lo - 0.27) + '" width="0.09" height="0.08" rx="0.02" fill="#fff"/><rect x="0.31" y="' + f(-lo - 0.27) + '" width="0.09" height="0.08" rx="0.02" fill="#fff"/>';
     // 뒷날개·지붕 위
     if (cfg.roof === 'wing') {
@@ -238,7 +260,7 @@
     var segL = o.blinkL ? on : null, segR = o.blinkR ? on : null;
     var special = !SHAPES[cfg.kind];
     var bits = function (a) { return a ? a.map(function (v) { return v ? 1 : 0; }).join('') : '-'; };
-    var usesFlash = special || cfg.roof === 'beacon';
+    var usesFlash = special || cfg.roof === 'beacon' || cfg.roof === 'propeller';
     var pitch = Math.round((o.pitch || 0) * 200) / 200;
     // 도는 통이 있는 레미콘은 자주, 나머지는 켜진 등이 바뀔 때만 새로 만든다
     var tick = cfg.kind === 'mixer' ? Math.floor((o.time || 0) * 10) : usesFlash ? (flash ? 1 : 0) : 0;
@@ -264,7 +286,24 @@
 
   // ---------- 옆에서 본 내 차 (정비소: 바퀴가 돌아간다) ----------
   function wheelArt(x, y, r, cls) {
-    var rim = row('wheel', cfg.wheel)[2], out = '';
+    return wheelOf(cfg.wheel, x, y, r, cls);
+  }
+  // 별 선물 바퀴는 살 대신 큰 그림
+  var HUBS = {
+    star: function () { return '<g transform="scale(0.66)">' + STICKERS.star + '</g>'; },
+    flower: function () { return '<g transform="scale(0.66)">' + STICKERS.flower + '</g>'; },
+    candy: function () {
+      for (var i = 0, out = '<circle r="0.62" fill="#fff"/>'; i < 6; i++) out += '<path d="M0 0Q0.36 -0.05 0.31 -0.537A0.62 0.62 0 0 1 0.537 -0.31Q0.3 0.1 0 0Z" fill="#ff4b5c" transform="rotate(' + i * 60 + ')"/>';
+      return out;
+    },
+    smile: function () { return '<circle r="0.62" fill="#ffd84a"/><path d="M-0.22 -0.14h0M0.22 -0.14h0" stroke="#3a2a00" stroke-width="0.17" stroke-linecap="round"/><path d="M-0.3 0.12Q0 0.48 0.3 0.12" fill="none" stroke="#3a2a00" stroke-width="0.1" stroke-linecap="round"/>'; }
+  };
+  function wheelOf(id, x, y, r, cls) {
+    var rim = row('wheel', id)[2], out = '';
+    if (HUBS[id]) {
+      return '<g transform="translate(' + x + ' ' + y + ')"><circle r="' + r + '" fill="#15181c"/><circle r="' + f(r * 0.74) + '" fill="#2b3139" stroke="' + rim + '" stroke-width="' + f(r * 0.08) + '"/>' +
+        '<g class="' + (cls || '') + '"><g transform="scale(' + r + ')">' + HUBS[id]() + '</g></g></g>';
+    }
     for (var i = 0; i < 6; i++) {
       var a = i * 60 * Math.PI / 180, c = rim === 'rainbow' ? RAINBOW[i] : rim;
       out += '<path d="M0 0L' + f(Math.cos(a) * r * 0.62) + ' ' + f(Math.sin(a) * r * 0.62) + '" stroke="' + c + '" stroke-width="' + f(r * 0.2) + '" stroke-linecap="round"/>';
@@ -319,6 +358,14 @@
     OPTIONS: OPTIONS, SEGS: SEGS, RAINBOW: RAINBOW, cfg: cfg, set: set, row: row,
     colorHex: colorHex, shade: shade, pattern: pattern, lit: lit,
     rear: rear, side: side, sticker: sticker, turnIconSvg: turnIconSvg,
+    // 카드용 바퀴 그림
+    wheelIcon: function (id) { return '<svg class="mc-wheel" viewBox="-1.05 -1.05 2.1 2.1">' + wheelOf(id, 0, 0, 1) + '</svg>'; },
+    // 그 부품을 달면 어떤 모습인지 (저장하지 않는다, js/gifts.js)
+    preview: function (key, id, draw) {
+      var keep = cfg[key];
+      cfg[key] = id;
+      try { return draw(); } finally { cfg[key] = keep; }
+    },
     hasSiren: function () { return ['police', 'fire', 'ambulance'].indexOf(cfg.kind) >= 0; }
   };
 })(window.Dash = window.Dash || {});

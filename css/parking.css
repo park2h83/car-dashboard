@@ -213,4 +213,5 @@ body.parking #cluster,
 body.easy .st-side .st-hint { display: none; }
 .st-side .st-btn { white-space: nowrap; font-size: 17px; padding: 0 14px; }
 body.easy .st-side .st-btn span { display: none; } /* 쉬운 모드: 그림만 크게 */
-body.easy .st-side .st-btn { min-width: 92px; min-height: 72px; font-size: 40px; line-height: 1; }
+body.easy .st-side .st-btn { width: clamp(96px, 10.5vw, 136px); padding: 0; min-height: min(12.6vh, 122px); font-size: clamp(50px, 7.4vh, 70px); line-height: 1; border-width: 3px; border-radius: 22px; }
+body.easy .pv-goal { font-size: clamp(28px, 4.4vh, 44px); }

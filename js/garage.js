@@ -2,6 +2,7 @@
 // 큰 그림을 누르면 내 차가 바로 바뀐다. 글씨는 없고 이름은 말로 읽어 준다. 값·그림은 js/core/mycar.js.
 //  - 위: 리프트 위의 내 차 (뒤에서 본 모습 + 옆모습). 깜빡이·바퀴가 계속 움직여서 고른 모양이 바로 보인다
 //  - 아래 왼쪽부터: 고르는 것 탭(색·차 종류·깜빡이 …), 그 아래 큰 카드들
+//  - 내비 목적지로 직접 운전해서 오면(arrive) 문이 열리고 차가 들어와 리프트가 올라간다. 별 선물(js/gifts.js)로 받은 부품도 여기서 단다
 //  - 🧽 세차(문지르면 진흙이 지워진다), 🛞 타이어 바람 넣기(누를 때마다 숫자가 올라간다)
 // 열려 있는 동안 차는 제자리에 멈춰 있다 (js/app.js 가 vehicle.step 을 건너뛴다).
 (function (Dash) {
@@ -38,11 +39,14 @@
       return '<button type="button" class="gr-card gr-pump" data-pump>🎈<b class="gr-num">' + pump.psi + '</b></button>' +
         '<div class="gr-gauge"><i style="width:' + (pump.psi / 36 * 100) + '%"></i></div>';
     }
-    return M.OPTIONS[tab].map(function (o) {
-      var art = tab === 'blink' ? blinkDemo(o[0]) : tab === 'color' || tab === 'wheel' || (tab === 'glow' && o[2]) ? swatch(o[2]) : '<span class="gr-emoji">' + (o[2] || '⬜') + '</span>';
-      return '<button type="button" class="gr-card' + (M.cfg[tab] === o[0] ? ' on' : '') + '" data-opt="' + o[0] + '" aria-label="' + o[1] + '">' + art + '</button>';
+    return options().map(function (o) {
+      var art = tab === 'blink' ? blinkDemo(o[0]) : tab === 'wheel' ? M.wheelIcon(o[0]) : tab === 'color' || (tab === 'glow' && o[2]) ? swatch(o[2]) : '<span class="gr-emoji">' + (o[2] || '⬜') + '</span>';
+      return '<button type="button" class="gr-card' + (M.cfg[tab] === o[0] ? ' on' : '') + (o[3] ? ' gift' : '') + '" data-opt="' + o[0] + '" aria-label="' + o[1] + '">' + art + '</button>';
     }).join('');
   }
+
+  // 선물로 받는 부품은 받은 것만 (js/gifts.js)
+  function options() { return M.OPTIONS[tab].filter(function (o) { return !o[3] || Dash.gifts.has(tab, o[0]); }); }
 
   function speak(text) { U.emit(state, 'speak', { text: text }); }
 
@@ -53,10 +57,11 @@
       '  <svg class="gr-stage" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet">' +
       '    <g data-g="lift1"><rect x="60" y="352" width="450" height="22" rx="8" fill="#f2b01e"/><path d="M80 352l-14 22M140 352l-14 22M200 352l-14 22M260 352l-14 22M320 352l-14 22M380 352l-14 22M440 352l-14 22M500 352l-14 22" stroke="#22262c" stroke-width="12"/></g>' +
       '    <g data-g="lift2"><rect x="600" y="352" width="560" height="22" rx="8" fill="#8a939e"/><rect x="600" y="352" width="560" height="7" rx="3" fill="#c3cad2"/></g>' +
-      '    <g data-g="rear" transform="translate(285 350) scale(172)"></g>' +
-      '    <g data-g="side" transform="translate(880 350) scale(122)"></g>' +
+      '    <g class="gr-in-side"><g data-g="side" transform="translate(880 350) scale(122)"></g></g>' +
+      '    <g class="gr-in-rear"><g data-g="rear" transform="translate(285 350) scale(172)"></g></g>' +
       '    <g data-g="mud"></g>' +
       '  </svg>' +
+      '  <div class="gr-shutter"><b>🔧</b></div>' +
       '  <button type="button" class="gr-done" aria-label="다 했어요">✅</button>' +
       '</div>' +
       '<div class="gr-tabs">' + TABS.map(function (x) { return '<button type="button" data-tab="' + x.id + '" aria-label="' + x.name + '">' + x.icon + '</button>'; }).join('') + '</div>' +
@@ -77,7 +82,9 @@
     speak(id === 'wash' ? '차를 손으로 쓱쓱 문질러서 깨끗하게 닦아 줘요' : id === 'pump' ? '풍선을 눌러서 타이어에 바람을 넣어요. 서른여섯까지!' : name + '. 골라 봐요');
   }
   function refresh() {
-    root.querySelector('.gr-cards').innerHTML = cards();
+    var box = root.querySelector('.gr-cards'), n = M.OPTIONS[tab] ? options().length : 0;
+    box.innerHTML = cards();
+    box.style.gridTemplateColumns = n ? 'repeat(' + (n <= 4 ? n : Math.ceil(n / 2)) + ', 1fr)' : ''; // 늘 두 줄 안에
     drawSide();
   }
 
@@ -164,15 +171,22 @@
     U.emit(state, tab === 'horn' ? 'myhorn' : tab === 'blinkSound' ? 'blink-demo' : 'coach');
   }
 
-  function open() {
+  // driveIn: 정비소까지 운전해서 왔다 → 문이 올라가고 차가 들어온다
+  function open(driveIn) {
     if (isOpen) return;
     isOpen = true;
     t = 0;
     tab = 'color';
     build();
+    root.classList.remove('gr-shine');
+    root.classList.toggle('drive-in', driveIn === true);
     root.hidden = false;
     U.emit(state, 'door-open');
-    speak(U.kidCall() + ', 정비소에 왔어요! 자동차를 멋지게 꾸며 봐요');
+    if (driveIn === true) {
+      U.emit(state, 'lift');
+      setTimeout(function () { if (isOpen) U.emit(state, 'lift'); }, 2300);
+    }
+    speak(U.kidCall() + (driveIn === true ? ', 정비소에 도착했어요! 문이 열려요. 자동차를 멋지게 꾸며 봐요' : ', 정비소에 왔어요! 자동차를 멋지게 꾸며 봐요'));
   }
   function close() {
     if (!isOpen) return;
@@ -182,6 +196,7 @@
     mud = [];
     U.emit(state, 'door-close');
     speak('다 됐어요. 출발!');
+    if (Dash.gifts) Dash.gifts.offer();
   }
 
   Dash.garage = {
@@ -192,7 +207,13 @@
       root.addEventListener('pointerdown', rub);
       root.addEventListener('pointermove', function (e) { if (e.buttons || e.pointerType === 'touch') rub(e); });
     },
-    open: open,
+    open: function () { open(false); },
+    // 내비 목적지 '정비소'에 도착 (js/core/road.js)
+    arrive: function () {
+      state.speed = 0;
+      state.turnLeft = state.turnRight = false;
+      open(true);
+    },
     close: close,
     isOpen: function () { return isOpen; },
     update: function (dt) {
