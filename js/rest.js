@@ -163,6 +163,7 @@
     var waiting = gate.waitUntil > Date.now();
     setMode('gate',
       '<div class="rest-box">' +
+      '  <button type="button" class="lic-close" data-key="cancel" aria-label="닫기">✕</button>' +
       '  <h2>👨‍👩‍👦 부모님 확인</h2>' +
       '  <p class="rest-q">' + gate.a + ' × ' + gate.b + ' = <b>' + (gate.typed || '?') + '</b></p>' +
       '  <p class="rest-note">' + (waiting ? '틀렸어요. 잠깐 뒤에 다시 해 보세요' : gate.msg || '') + '</p>' +
@@ -173,14 +174,21 @@
       '</div>', 'rest-gate');
   }
 
+  // 아이가 잘못 들어와 곱셈 문제 앞에서 멈춰 있지 않게: 잠깐 안 누르면 저절로 돌아간다
+  var GATE_IDLE = 20;
+  var gateIdle = 0;
+
   // onPass: 맞히면 할 일, back: 취소하면 돌아갈 화면 ('lock' 또는 'none')
   function openGate(onPass, back) {
     gate = { onPass: onPass, back: back, waitUntil: 0, msg: '' };
+    gateIdle = 0;
     newProblem();
     renderGate();
+    U.emit(state, 'speak', { text: '여기는 부모님만 들어가요. 엑스를 누르면 돌아가요' });
   }
 
   function gateKey(k) {
+    gateIdle = 0;
     if (k === 'cancel') {
       gate = null;
       if (resting()) showLock(); else setMode('none');
@@ -368,6 +376,7 @@
     // 매 프레임 (화면이 보이는 동안만 불린다)
     update: function (dt) {
       var s = state;
+      if (mode === 'gate' && gate && (gateIdle += dt) > GATE_IDLE) gateKey('cancel');
       newDayCheck();
       if (usage.restUntil) {
         if (resting()) {

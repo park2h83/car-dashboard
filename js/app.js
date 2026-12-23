@@ -113,6 +113,8 @@
 
   // iOS 의 핀치 줌·더블탭 줌 막기
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  // 글자를 쓰고 나면(이름 바꾸기) 아이패드가 화면을 밀어 올린 채로 두기도 한다: 제자리로 (안 그러면 누르는 곳이 어긋난다)
+  document.addEventListener('focusout', function () { setTimeout(function () { window.scrollTo(0, 0); }, 60); });
   document.addEventListener('dblclick', function (e) { e.preventDefault(); });
 
   // ---- 테마 고르기 화면: 그룹별로 미리보기 카드를 보여 준다 ----
@@ -241,7 +243,7 @@
   });
 
   var last = performance.now();
-  var errors = 0;
+  var errors = 0, tick = 0, played = false;
   function safely(fn) {
     try { fn(); } catch (e) {
       if (errors++ < 5) console.error(e); // 같은 오류로 콘솔이 넘치지 않게
@@ -266,7 +268,9 @@
     safely(function () { Dash.numbers.update(state, dt); });
     safely(function () { Dash.write.update(state, dt); });
     if (Dash.police) safely(function () { Dash.police.update(state, dt); }); // 과속하면 오는 경찰차 (소리·화면보다 먼저)
-    safely(function () { current.update(state); });
+    // 창이 화면을 덮고 있으면 뒤의 계기판은 덜 그린다 (구형 아이패드에서 창이 버벅이지 않게)
+    tick++;
+    if (paused ? tick % 30 === 0 : !Dash.controls.overlayOpen() || tick % 4 === 0) safely(function () { current.update(state); });
     safely(function () { Dash.controls.sync(state); });
     safely(function () { Dash.sound.update(state); });
     safely(renderToast);
@@ -277,6 +281,7 @@
     safely(function () { Dash.games.update(state, dt); });
     safely(function () { Dash.parkview.update(state); });
     safely(function () { Dash.scorecard.update(state); });
+    if (state.engineOn) played = true;
     if (state.engineOn !== wakeWanted) safely(function () { keepAwake(state.engineOn); });
     // 과속방지턱을 세게 넘으면 계기판이 흔들린다
     var shake = state.shake > 0
@@ -294,8 +299,36 @@
   // 화면 구석에 작게 버전 표시 (새 버전이 들어왔는지 확인용)
   document.getElementById('version').textContent = 'v' + (Dash.version || 'dev');
 
-  // 인터넷 주소(https)로 열었을 때: 오프라인에서도 열리게 파일을 보관한다 (sw.js)
+  // 인터넷 주소(https)로 열었을 때: 오프라인에서도 열리게 파일을 보관한다 (sw.js).
+  // 새 버전은 뒤에서 전부 받은 다음, 아직 시동을 안 걸었고 열린 창이 없으면 새로 연다 (놀기 시작했으면 다음에 열 때)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js').catch(function () { /* 지원 안 되면 그냥 온라인으로 */ });
+    var sw = navigator.serviceWorker, had = !!sw.controller, checkedAt = Date.now();
+    var ready = function (w) { if (w) w.postMessage('activate'); };
+    sw.register('sw.js').then(function (reg) {
+      function follow() { // 받고 있는 새 버전이 다 받아지면
+        var w = reg.installing;
+        if (w) w.addEventListener('statechange', function () { if (w.state === 'installed') ready(w); });
+      }
+      ready(reg.waiting);
+      follow(); // 화면을 여는 동안 이미 받기 시작했을 수도 있다
+      reg.addEventListener('updatefound', follow);
+      // 끄지 않고 다시 꺼내 볼 때도 가끔 새 버전이 있는지 본다
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden || Date.now() - checkedAt < 10 * 60000) return;
+        checkedAt = Date.now();
+        reg.update().catch(function () { /* 인터넷이 없으면 다음에 */ });
+      });
+    }).catch(function () { /* 지원 안 되면 그냥 온라인으로 */ });
+    sw.addEventListener('controllerchange', function () {
+      if (!had) { had = true; return; } // 처음 보관한 것뿐
+      fetch('js/version.js').then(function (r) { return r.text(); }).then(function (text) {
+        if (text.indexOf(JSON.stringify(Dash.version)) >= 0) return; // 같은 버전
+        var wait = setInterval(function () {
+          if (played || document.hidden || Dash.controls.overlayOpen()) return; // 이미 놀기 시작했으면 다음에 열 때
+          clearInterval(wait);
+          location.reload();
+        }, 1000);
+      }).catch(function () { /* 다음에 열 때 */ });
+    });
   }
 })(window.Dash);

@@ -659,6 +659,17 @@
     }
   }
 
+  // 이어지는 소리의 값 옮기기. 매 프레임 모두 예약하면 1초에 900개씩 쌓여 오래 놀수록 느려진다
+  // → 값이 달라졌을 때만, 한 곳에 1초 20번까지만 (끄는 것(0)은 바로)
+  function glide(param, value, t, tc) {
+    var last = param.dashV, d = last === undefined ? Infinity : Math.abs(value - last);
+    if (d <= Math.max(1e-5, Math.abs(value) * 0.003)) return;
+    if (value !== 0 && t - param.dashT < 0.05) return;
+    param.dashV = value;
+    param.dashT = t;
+    param.setTargetAtTime(value, t, tc);
+  }
+
   function updateLoops(s) {
     var t = now();
 
@@ -671,22 +682,22 @@
     var modeTone = s.driveMode === 'sport' ? 300 : s.driveMode === 'eco' ? -80 : 0;
     // 음높이는 rpm 을 바로 따라가되, 밝기·크기는 조금 천천히 바뀌게 (변속·엑셀에 '왱' 튀지 않게)
     engine.oscs.forEach(function (o) {
-      o.osc.frequency.setTargetAtTime(base * o.mult, t, 0.05);
+      glide(o.osc.frequency, base * o.mult, t, 0.05);
     });
     engine.lfos.forEach(function (l) {
-      l.osc.frequency.setTargetAtTime(base * l.mult, t, 0.05);
+      glide(l.osc.frequency, base * l.mult, t, 0.05);
     });
     var cutoff = engineFilterFreq(p, s.rpm, s.throttle, modeTone);
-    engine.filters.forEach(function (f) { f.frequency.setTargetAtTime(cutoff, t, 0.12); });
+    engine.filters.forEach(function (f) { glide(f.frequency, cutoff, t, 0.12); });
     var engineVol = s.engineOn ? engineVolume(p, s.rpm, s.throttle, modeVol) : 0;
     if (t < duckUntil || (Dash.garage && Dash.garage.isOpen()) || (Dash.visit && Dash.visit.isOpen()) || (Dash.gifts && Dash.gifts.isOpen()) || Dash.numbers.isOpen() || Dash.write.isOpen()) engineVol *= 0.35;
-    engine.gain.gain.setTargetAtTime(engineVol * engineLevel, t, s.engineOn ? 0.1 : 0.25);
+    glide(engine.gain.gain, engineVol * engineLevel, t, s.engineOn ? 0.1 : 0.25);
 
     // 경적 (옛날 차는 누르고 있으면 "빵빵" 끊어서)
     var h = loops.horn.def;
     if (s.horn && !prev.horn) { prev.hornAt = t; prev.myHorn = myHorn(false); }
     var hornOn = s.horn && !prev.myHorn && (!h.pulse || ((t - prev.hornAt) % h.pulse[0]) < h.pulse[1]);
-    loops.horn.gain.gain.setTargetAtTime(hornOn ? h.vol : 0, t, 0.015);
+    glide(loops.horn.gain.gain, hornOn ? h.vol : 0, t, 0.015);
     prev.horn = s.horn;
 
     // 엔진 소리 종류별 덤: 스포츠카 "타닥", 버스 "치익"
@@ -705,24 +716,24 @@
     prev.throttle = s.throttle;
     prev.brakePressed = s.brakePressed;
 
-    loops.abs.gain.setTargetAtTime(s.absActive ? 0.25 : 0, t, 0.03);
-    loops.rain.gain.setTargetAtTime(s.rainLevel * (s.inTunnel ? 0.02 : 0.14), t, 0.4);
-    loops.sensor.gain.setTargetAtTime(sensorGain(s, t), t, 0.005);
+    glide(loops.abs.gain, s.absActive ? 0.25 : 0, t, 0.03);
+    glide(loops.rain.gain, s.rainLevel * (s.inTunnel ? 0.02 : 0.14), t, 0.4);
+    glide(loops.sensor.gain, sensorGain(s, t), t, 0.005);
 
     // 사이렌 (말로 안내하는 동안은 작게 줄여서 말이 들리게)
     var siren = sirenOf(s);
     if (siren) {
       var sf = SIRENS[siren.type](t);
-      loops.sirenOscs.forEach(function (o) { o.frequency.setTargetAtTime(sf, t, 0.025); });
+      loops.sirenOscs.forEach(function (o) { glide(o.frequency, sf, t, 0.025); });
       if (window.speechSynthesis && window.speechSynthesis.speaking) siren.level *= 0.4;
     }
-    loops.siren.gain.setTargetAtTime(siren ? SIREN_VOL * siren.level : 0, t, 0.12);
+    glide(loops.siren.gain, siren ? SIREN_VOL * siren.level : 0, t, 0.12);
 
     // 공조 바람
     var c = s.climate;
     var fanOn = c.on && s.engineOn;
-    loops.fan.gain.setTargetAtTime(fanOn ? 0.015 + c.fan * 0.012 : 0, t, 0.3);
-    loops.fanFilter.frequency.setTargetAtTime(500 + c.fan * 180, t, 0.3);
+    glide(loops.fan.gain, fanOn ? 0.015 + c.fan * 0.012 : 0, t, 0.3);
+    glide(loops.fanFilter.frequency, 500 + c.fan * 180, t, 0.3);
   }
 
   // 홈 화면으로 나가면 소리를 멈추고, 돌아오면 다시 낸다 (안 되면 다음 터치 때 unlock 이 켠다)
@@ -736,7 +747,9 @@
     }
   });
 
+  var runningAt = 0; // 소리가 마지막으로 나고 있던 때
   function resume() {
+    runningAt = Date.now();
     var p = ctx.resume();
     if (p && p.catch) p.catch(function () { /* 터치가 있어야 켜지면 다음 터치 때 */ });
   }
@@ -749,6 +762,7 @@
         // iOS 16.4+: 무음 스위치가 켜져 있어도 소리가 나게 한다
         try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 미지원 */ }
         ctx = new AC();
+        runningAt = Date.now();
         master = ctx.createGain();
         master.gain.value = muted ? 0 : MASTER_VOLUME;
         master.connect(ctx.destination);
@@ -815,10 +829,14 @@
       var events = s.events;
       s.events = [];
       if (!ctx) return;
-
-      updateLoops(s);
+      // 소리가 멈춰 있는 동안(전화·다른 앱) 예약하면 쌓였다가 한꺼번에 난다: 말만 하고 나머지는 버린다.
+      // 처음 켜질 때는 잠깐(1.5초) 기다려 준다 (첫 시동 소리)
+      if (ctx.state === 'running') runningAt = Date.now();
+      var stopped = Date.now() - runningAt > 1500;
+      if (!stopped) updateLoops(s);
 
       events.forEach(function (e) {
+        if (stopped && e.type !== 'speak') return;
         var play = EVENT_SOUNDS[e.type];
         if (play) play(e);
       });

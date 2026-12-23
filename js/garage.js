@@ -218,6 +218,7 @@
     isOpen: function () { return isOpen; },
     update: function (dt) {
       if (!isOpen) return;
+      if (state.restDue) return close(); // 쉬는 시간이 먼저
       t += dt;
       drawRear();
       // 깜빡이 카드들도 저마다의 모양으로 깜빡인다

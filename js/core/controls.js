@@ -217,11 +217,13 @@
       fn();
     });
   }
+  // 새로 누르기 시작하면 앞의 것은 잊는다 (창이 열리자마자 카드를 빨리 눌러도 버려지지 않게)
+  window.addEventListener('pointerdown', function () { lastPress = null; }, true);
   // 누르는 즉시 창(내비·더보기·테마 고르기)이 열리면, 같은 손가락을 뗄 때 따라오는 click 이
   // 방금 열린 창의 카드를 대신 누를 수 있다 (화면 가운데 콘솔 버튼에서 특히). 그 click 하나는 버린다.
   window.addEventListener('click', function (e) {
     var p = lastPress;
-    if (!p || Date.now() - p.t > 800 || Math.abs(e.clientX - p.x) > 40 || Math.abs(e.clientY - p.y) > 40) return;
+    if (!p || Date.now() - p.t > 5000 || Math.abs(e.clientX - p.x) > 40 || Math.abs(e.clientY - p.y) > 40) return;
     lastPress = null;
     e.preventDefault();
     e.stopPropagation();
