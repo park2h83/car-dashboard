@@ -71,6 +71,8 @@
       // ---- 길 위의 물건·표지판 (roadside.js) ----
       // { id, type, at(m), name, ... } type: light 신호등, crosswalk 횡단보도, bump 과속방지턱,
       //   animal 야생동물, ducks 오리 가족, work 공사, rock 낙석, curve 굽은 길, slippery 미끄럼 주의
+      //   stop 일시정지, rail 철길 건널목, toll 요금소, wind 옆바람, bike 자전거, junction 옆길 (갈림길은 o.cross)
+      gust: 0,            // 옆바람에 밀리는 정도 (-1~1, 그리기용)
       objects: [],
       nextSign: null,     // 다가오는 표지판 { type, name, dist } 또는 null
       nextLight: null,    // 다가오는 신호등 { phase: 'green'|'yellow'|'red', dist } 또는 null
@@ -171,9 +173,7 @@
       scoreOn: true,          // 운전 점수
       parkingMission: true,   // 도착하면 주차 미션
 
-      // ---- 앞유리 운전 화면 (js/windshield.js) ----
-      driveView: false,   // 위에 앞유리, 아래에 계기판
-      steer: 0,           // 핸들 (-1 왼쪽 끝 ~ 1 오른쪽 끝). 앞유리 화면에서 돌리면 차선을 한 칸씩 옮긴다
+      steer: 0,           // 핸들 (-1 왼쪽 끝 ~ 1 오른쪽 끝): 주차 화면·갈림길 코치 카드
 
       // ---- 아빠 차 따라가기 (js/follow.js): GPS 진짜 속도로 계기판이 움직인다 ----
       follow: { on: false, target: 0, fixAge: 0, status: '' },

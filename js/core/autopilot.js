@@ -24,7 +24,7 @@
   var RAIN_FACTOR = { rain: 0.9, storm: 0.8 };
   var LEAD_REASONS = {
     car: '앞차와 거리 유지', work: '공사 중 🚧', rock: '낙석 🪨', light: '사람이 건너요 🚶',
-    crosswalk: '사람이 건너요 🚶', animal: '고라니 🦌', ducks: '오리 가족 🦆'
+    crosswalk: '사람이 건너요 🚶', bike: '자전거 🚲', rail: '기차 🚂', animal: '고라니 🦌', ducks: '오리 가족 🦆'
   };
   var TALK_COOLDOWN = 25;       // 같은 말을 다시 하기까지 최소 시간
 
@@ -116,6 +116,8 @@
         if (TURN_SPEED < target) { target = TURN_SPEED; reason = Dash.road.TURN_WORDS[s.nav.turn] + ' 준비'; }
       }
     }
+    // 목적지 없이 가다 막다른 삼거리를 만나면 천천히 돈다
+    if (!s.nav.on && remainM < 200 && (s.road.cur.turn === 'left' || s.road.cur.turn === 'right') && TURN_SPEED < target) { target = TURN_SPEED; reason = '갈림길'; }
     if (ap(s).parking) { target = 0; reason = '주차'; }
     if (s.restDue) { target = 0; reason = '쉬는 시간 😴'; }
 
@@ -129,7 +131,11 @@
         var canStop = v * v / (2 * 3) < d; // 노란불은 멈출 수 있을 때만 선다
         if (o.phase === 'red' || (o.phase === 'yellow' && canStop)) limitTo(stopAt(d - STOP_BEFORE), o.phase === 'red' ? '빨간불 🔴' : '노란불 🟡');
       }
-      if ((o.type === 'light' || o.type === 'crosswalk') && d > 0 && d < 90 && Dash.roadside.moversOnRoad(o)) {
+      if (o.type === 'rail' && o.phase === 'closed' && d > 0) limitTo(stopAt(d - STOP_BEFORE), '기차가 와요 🚂');
+      if (o.type === 'stop' && d > 0 && (!o.stopped || o.flow.length)) limitTo(stopAt(d - STOP_BEFORE), '멈춤 🛑');
+      if (o.type === 'toll' && d > -3 && d < 160) limitTo(30, '요금소 🎫');
+      if (o.type === 'wind' && d < 60 && d > -o.length) limitTo(70, '옆바람 🌬️');
+      if ((o.type === 'light' || o.type === 'crosswalk' || o.type === 'bike') && d > 0 && d < 90 && Dash.roadside.moversOnRoad(o)) {
         limitTo(stopAt(d - STOP_BEFORE), '사람이 건너요 🚶');
       }
       if ((o.type === 'animal' || o.type === 'ducks') && d < 150 && Dash.roadside.moversOnRoad(o)) {

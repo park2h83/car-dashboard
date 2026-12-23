@@ -8,12 +8,23 @@
   // 구간: name, limit(km/h), km(길이), lanes(차선 수), turn(구간 끝에서: left|right|straight|arrive),
   //       school(어린이 보호구역), camera(구간 시작부터 단속 카메라까지 km), tunnel(터널·지하차도)
   //       scene(길가 풍경 종류, 안 주면 제한속도로 정한다 — sceneOf), side('L'|'R' 강·바다가 있는 쪽),
+  //       jct(구간 끝 갈림길 모양: cross 사거리 | tee 막다른 삼거리 | sideL·sideR 옆길이 하나 있는 삼거리.
+  //           도는 구간은 안 주면 풍경에 맞춰 저절로. 내비 없이 달릴 땐 여기서 아이가 깜빡이로 길을 고른다 — chooseWay)
   //       far(먼 배경에 더 보이는 것: 'ferris' 대관람차), gate(도착하는 곳에 서 있는 문의 그림: scenery.js GATE_ART)
   function seg(name, limit, km, lanes, turn, extra) {
     var o = { name: name, limit: limit, km: km, lanes: lanes, turn: turn };
     for (var k in extra) o[k] = extra[k];
     o.scene = sceneOf(o);
+    if (!o.jct && (turn === 'left' || turn === 'right')) {
+      o.jct = CROSS_IN[o.scene] ? 'cross' : TEE_IN[o.scene] ? 'tee' : turn === 'left' ? 'sideL' : 'sideR';
+    }
     return o;
+  }
+  var CROSS_IN = { village: 1, school: 1, city: 1, apt: 1, airport: 1 };
+  var TEE_IN = { country: 1, forest: 1, zoo: 1, amuse: 1 };
+  // 갈림길에서 갈 수 있는 쪽 { L, R, end(앞이 막힘) }
+  function armsOf(jct) {
+    return jct === 'cross' ? { L: 1, R: 1 } : jct === 'tee' ? { L: 1, R: 1, end: 1 } : jct === 'sideL' ? { L: 1 } : jct === 'sideR' ? { R: 1 } : null;
   }
 
   // 길가 풍경 종류 (js/core/scenery.js 가 종류마다 건물·나무·강·바다를 그린다)
@@ -44,32 +55,43 @@
   // 터널·지하차도: 들어갈 때도 나올 때도 곧게 (멀리서 입구가 다가오고, 안에서는 밝은 출구가 보인다)
   function tunnel(name, limit, km, lanes) { return seg(name, limit, km, lanes, 'straight', { tunnel: true }); }
 
-  // 목적지 없이 달릴 때 도는 길: 동네 → 시내 → 강변 → 한강 다리 → 터널 → 숲길 → 시내
+  // 목적지 없이 달릴 때 도는 길: 동네 → 시내 → 강변 → 한강 다리 → 터널 → 숲길 → 시골 → 시내.
+  // 갈림길(jct)이 많다: 사거리에서는 그냥 가면 직진, 깜빡이를 켜면 그쪽으로. 막다른 삼거리는 왼쪽이나 오른쪽으로 (어느 쪽이든 다음 구간으로 이어진다)
   var FREE = [
-    seg('우리 동네 골목', 30, 0.4, 2, 'right'),
-    seg(DAYCARE + ' 앞 (어린이 보호구역)', 30, 0.5, 2, 'straight', { school: true, camera: 0.3 }),
-    seg('시내 도로', 50, 0.9, 3, 'straight', { camera: 0.5 }),
+    seg('우리 동네 골목', 30, 0.35, 2, 'straight', { jct: 'cross' }),
+    seg('우리 동네 골목', 30, 0.3, 2, 'right', { jct: 'tee' }),
+    seg(DAYCARE + ' 앞 (어린이 보호구역)', 30, 0.5, 2, 'straight', { school: true, camera: 0.3, jct: 'cross' }),
+    seg('시내 도로', 50, 0.6, 3, 'straight', { camera: 0.35, jct: 'cross' }),
+    seg('시내 도로', 50, 0.4, 3, 'straight'),
     tunnel('시내 지하차도', 50, 0.3, 3),
-    seg('시내 도로', 50, 0.5, 3, 'left'),
-    seg('큰길', 60, 1.5, 4, 'right', { scene: 'apt' }),
-    seg('강변북로', 80, 3.0, 4, 'straight', { scene: 'river', side: 'R', camera: 2.0 }),
+    seg('시내 도로', 50, 0.5, 3, 'left', { jct: 'tee' }),
+    seg('큰길', 60, 0.7, 4, 'straight', { scene: 'apt', jct: 'cross' }),
+    seg('큰길', 60, 0.7, 4, 'straight', { scene: 'apt', jct: 'sideR' }),
+    seg('큰길', 60, 0.6, 4, 'right', { scene: 'apt', jct: 'tee' }),
+    seg('강변북로', 80, 2.4, 4, 'straight', { scene: 'river', side: 'R', camera: 1.6 }),
     seg('한강 다리', 80, 1.2, 4, 'straight', { scene: 'bridge' }),
     tunnel('남산 터널', 80, 1.2, 4),
-    seg('숲길', 60, 1.5, 2, 'right', { scene: 'forest' }),
-    seg('시내 도로', 50, 1.2, 3, 'right', { camera: 0.8 })
+    seg('숲길', 60, 1.0, 2, 'straight', { scene: 'forest', jct: 'sideL' }),
+    seg('숲길', 60, 0.7, 2, 'right', { scene: 'forest', jct: 'tee' }),
+    seg('시골길', 60, 0.9, 2, 'straight', { scene: 'country', jct: 'cross' }),
+    seg('시골길', 60, 0.9, 2, 'left', { scene: 'country', jct: 'tee' }),
+    seg('시내 도로', 50, 0.7, 3, 'straight', { camera: 0.4, jct: 'cross' }),
+    seg('시내 도로', 50, 0.6, 3, 'right', { jct: 'tee' })
   ];
 
   // 목적지별 경로 (모든 길이 터널을 한 번은 지난다)
   var DESTINATIONS = [
     { id: 'daycare', name: DAYCARE, route: [
-      seg('동네 길', 40, 0.6, 2, 'right'),
+      seg('동네 길', 40, 0.35, 2, 'straight', { jct: 'cross' }),
+      seg('동네 길', 40, 0.3, 2, 'right', { jct: 'tee' }),
       seg('시내 도로', 50, 0.6, 3, 'straight', { camera: 0.4 }),
       tunnel('시내 지하차도', 50, 0.3, 3),
       seg('시내 도로', 50, 0.4, 3, 'right', { scene: 'apt' }),
       seg(DAYCARE + ' 앞 (어린이 보호구역)', 30, 0.5, 2, 'arrive', { school: true, camera: 0.25, gate: 'school' })
     ] },
     { id: 'yeouido', name: '여의도 한강공원', route: [
-      seg('시내 도로', 50, 1.2, 3, 'right'),
+      seg('시내 도로', 50, 0.6, 3, 'straight', { jct: 'cross' }),
+      seg('시내 도로', 50, 0.6, 3, 'right'),
       seg('큰길', 60, 1.0, 4, 'straight', { scene: 'apt' }),
       tunnel('큰길 지하차도', 60, 0.4, 4),
       seg('큰길', 60, 0.6, 4, 'left', { scene: 'apt' }),
@@ -79,7 +101,8 @@
       seg('여의도 한강공원 주차장', 20, 0.3, 1, 'arrive', { scene: 'park', side: 'R', parked: true, gate: 'tree' })
     ] },
     { id: 'guri', name: '구리 한강공원', route: [
-      seg('시내 도로', 50, 1.2, 3, 'right'),
+      seg('시내 도로', 50, 0.6, 3, 'straight', { jct: 'cross' }),
+      seg('시내 도로', 50, 0.6, 3, 'right'),
       seg('큰길', 60, 2.0, 4, 'left', { scene: 'apt' }),
       seg('강변북로', 80, 4.0, 4, 'straight', { scene: 'river', side: 'R', camera: 2.5 }),
       tunnel('아차산 터널', 80, 1.0, 4),
@@ -91,7 +114,8 @@
       seg('시내 도로', 50, 0.7, 3, 'straight'),
       tunnel('시내 지하차도', 50, 0.3, 3),
       seg('시내 도로', 50, 0.4, 3, 'right', { scene: 'apt' }),
-      seg('우리 동네 골목', 30, 0.5, 2, 'left'),
+      seg('우리 동네 골목', 30, 0.3, 2, 'straight', { jct: 'cross' }),
+      seg('우리 동네 골목', 30, 0.3, 2, 'left', { jct: 'tee' }),
       seg('우리 아파트 주차장', 20, 0.2, 1, 'arrive', { scene: 'apt', parked: true, gate: 'house' })
     ] },
     { id: 'mart', name: '마트', route: [
@@ -102,18 +126,22 @@
       seg('마트 주차장', 20, 0.2, 1, 'arrive', { scene: 'city', parked: true, gate: 'cart' })
     ] },
     { id: 'grandma', name: '할머니 댁', route: [
-      seg('시내 도로', 50, 1.2, 3, 'right'),
+      seg('시내 도로', 50, 0.6, 3, 'straight', { jct: 'cross' }),
+      seg('시내 도로', 50, 0.6, 3, 'right'),
       seg('큰길', 60, 2.0, 4, 'right', { scene: 'apt' }),
       seg('고속도로', 100, 6.0, 4, 'straight', { camera: 4.0 }),
       tunnel('고속도로 터널', 100, 1.5, 4),
       seg('고속도로', 110, 5.0, 4, 'straight', { camera: 3.0 }),
       tunnel('고속도로 터널', 100, 1.0, 4),
       seg('고속도로', 110, 2.5, 4, 'right'),
-      seg('국도', 70, 4.0, 3, 'left', { scene: 'country', camera: 2.0 }),
-      seg('할머니 댁 동네', 30, 0.6, 2, 'arrive', { scene: 'country', gate: 'grandma' })
+      seg('국도', 70, 1.8, 3, 'straight', { scene: 'country', camera: 1.0, jct: 'cross' }),
+      seg('국도', 70, 2.0, 3, 'left', { scene: 'country' }),
+      seg('할머니 댁 동네', 30, 0.4, 2, 'straight', { scene: 'country', jct: 'cross' }),
+      seg('할머니 댁 동네', 30, 0.4, 2, 'arrive', { scene: 'country', gate: 'grandma' })
     ] },
     { id: 'sea', name: '바다', route: [
-      seg('시내 도로', 50, 1.0, 3, 'right'),
+      seg('시내 도로', 50, 0.5, 3, 'straight', { jct: 'cross' }),
+      seg('시내 도로', 50, 0.5, 3, 'right', { jct: 'tee' }),
       seg('큰길', 60, 1.5, 4, 'left', { scene: 'apt' }),
       seg('고속도로', 100, 5.0, 4, 'straight', { camera: 3.0 }),
       tunnel('대관령 터널', 100, 1.5, 4),
@@ -123,7 +151,8 @@
       seg('해수욕장 주차장', 20, 0.3, 1, 'arrive', { scene: 'sea', side: 'R', parked: true, gate: 'beach' })
     ] },
     { id: 'zoo', name: '동물원', route: [
-      seg('시내 도로', 50, 1.0, 3, 'right'),
+      seg('시내 도로', 50, 0.5, 3, 'straight', { jct: 'cross' }),
+      seg('시내 도로', 50, 0.5, 3, 'right', { jct: 'tee' }),
       seg('큰길', 60, 1.5, 4, 'straight', { scene: 'apt' }),
       tunnel('우면산 터널', 70, 1.2, 4),
       seg('숲길', 60, 2.0, 2, 'left', { scene: 'forest' }),
@@ -131,7 +160,8 @@
       seg('동물원 주차장', 20, 0.3, 1, 'arrive', { scene: 'zoo', parked: true, gate: 'lion' })
     ] },
     { id: 'amuse', name: '놀이공원', route: [
-      seg('시내 도로', 50, 1.2, 3, 'left'),
+      seg('시내 도로', 50, 0.6, 3, 'straight', { jct: 'cross' }),
+      seg('시내 도로', 50, 0.6, 3, 'left'),
       seg('큰길', 60, 1.5, 4, 'straight', { scene: 'apt' }),
       seg('잠실대교', 60, 1.2, 4, 'straight', { scene: 'bridge', far: 'ferris' }),
       tunnel('큰길 지하차도', 60, 0.4, 4),
@@ -140,7 +170,8 @@
       seg('놀이공원 주차장', 20, 0.3, 1, 'arrive', { scene: 'amuse', parked: true, gate: 'ferris' })
     ] },
     { id: 'airport', name: '공항', route: [
-      seg('시내 도로', 50, 1.0, 3, 'right'),
+      seg('시내 도로', 50, 0.5, 3, 'straight', { jct: 'cross' }),
+      seg('시내 도로', 50, 0.5, 3, 'right', { jct: 'tee' }),
       seg('큰길', 60, 1.5, 4, 'left', { scene: 'apt' }),
       seg('공항 고속도로', 100, 4.0, 4, 'straight', { camera: 2.5 }),
       tunnel('공항 고속도로 터널', 100, 1.0, 4),
@@ -243,6 +274,10 @@
         U.say(s, TURN_WORDS[done.turn] + '할 땐 깜빡이를 켜요!');
       }
     }
+    if (!s.nav.on && !s.autopilot.on && done.choice) {
+      U.say(s, (done.choice < 0 ? '⬅️ ' : '➡️ ') + '좋아! ' + (done.choice < 0 ? '왼쪽' : '오른쪽') + ' 길로 가요');
+      U.emit(s, 'good');
+    }
     s.nav.signaled = false;
     if (turning) s.turnAnim = { dir: done.turn === 'left' ? -1 : 1, t: 0 }; // 화면 속 차가 그쪽으로 꺾어 들어간다
     if (turning) {
@@ -312,6 +347,18 @@
     s.sway = Math.sin(x / 211 + 2.1) * Math.sin(x / 587 + 0.7) * shape[1] * edge;
   }
 
+  // 내비 없이 달릴 때: 갈림길 앞에서 깜빡이를 켜면 그 길로 간다. 한 번 고르면 (차선을 옮기며 깜빡이가 꺼져도) 기억한다.
+  // 막다른 삼거리인데 안 고르면 지금 차선에서 가까운 쪽으로 — 틀린 길은 없다.
+  var CHOOSE_KM = 0.16;
+  function chooseWay(s) {
+    var g = s.road.cur, arms = armsOf(g.jct);
+    if (!arms || s.nav.on || g.turn === 'arrive' || g.km - s.road.pos > CHOOSE_KM) return;
+    var dir = s.hazard || s.autopilot.on ? 0 : s.turnLeft ? -1 : s.turnRight ? 1 : 0;
+    if (dir && (dir < 0 ? arms.L : arms.R)) g.choice = dir;
+    if (g.choice) g.turn = g.choice < 0 ? 'left' : 'right';
+    else if (arms.end && s.lanes > 1) g.turn = s.lane < s.lanes / 2 ? 'left' : 'right';
+  }
+
   // 지금 구간이 곧게 이어지면 그다음 구간 (멀리 터널 입구·다리가 미리 보이게). 갈림길·도착이면 null
   function nextStraight(s) {
     var r = s.road;
@@ -323,9 +370,12 @@
     DESTINATIONS: DESTINATIONS,
     TURN_WORDS: TURN_WORDS,
     upcoming: upcoming,
+    armsOf: armsOf,
+    CHOOSE_KM: CHOOSE_KM,
 
     init: function (s) {
-      s.road = { cur: FREE[0], pos: 0, freeIdx: 0, queue: [] };
+      // cur 는 늘 복사본: 갈림길에서 고른 쪽(turn·choice)을 적어 둔다
+      s.road = { cur: Object.assign({}, FREE[0]), pos: 0, freeIdx: 0, queue: [] };
       applySegment(s);
     },
 
@@ -343,12 +393,12 @@
         var done = r.cur;
         if (done.turn === 'arrive') {
           // 도착한 곳(주차장 등)에 조금 더 머물렀다가 동네 길로 나간다
-          r.cur = Object.assign({}, done, { km: 0.3, turn: 'right', school: false, station: false, camera: null, gate: null });
+          r.cur = Object.assign({}, done, { km: 0.3, turn: 'right', jct: 'sideR', school: false, station: false, camera: null, gate: null });
         } else if (r.queue.length) {
-          r.cur = r.queue.shift();
+          r.cur = Object.assign({}, r.queue.shift());
         } else {
           r.freeIdx = (r.freeIdx + 1) % FREE.length;
-          r.cur = FREE[r.freeIdx];
+          r.cur = Object.assign({}, FREE[r.freeIdx]);
         }
         applySegment(s);
         finishSegment(s, done, r.cur);
@@ -371,6 +421,7 @@
         }
         announceTurn(s);
       }
+      chooseWay(s);
       updateShape(s);
     },
 
@@ -385,7 +436,7 @@
       var r = s.road;
       var route = d.makeRoute ? d.makeRoute() : d.route.slice();
       // 지금 달리는 구간을 마저 가면 경로가 시작된다. 지금 구간 끝은 직진으로 바꾼다.
-      r.cur = Object.assign({}, r.cur, { turn: 'straight' });
+      r.cur = Object.assign({}, r.cur, { turn: 'straight', choice: 0, jct: r.cur.jct === 'tee' ? 'cross' : r.cur.jct });
       r.queue = route;
       s.nav.on = true;
       s.nav.destId = d.id;

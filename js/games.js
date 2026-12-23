@@ -67,6 +67,7 @@
 
   function startGame() {
     var s = state;
+    if (Dash.play) Dash.play.stop();
     if (s.follow.on) Dash.follow.stop();
     s.game = { target: nextTarget(null), holdT: 0, stars: 0, round: 1, doneT: 0 };
     if (!s.engineOn) Dash.vehicle.pressStart(s, { brake: true });
@@ -134,7 +135,7 @@
 
   function startShow(s) {
     // 글씨 대신 그림, 말은 소리로
-    show.textContent = s.easy ? '✨ 🚗 ✨' : '✨ ' + U.kidCall() + ', 출발 준비 끝! ✨';
+    show.textContent = s.easy ? '✨' : '✨ ' + U.kidCall() + ', 출발 준비 끝! ✨';
     if (s.easy) U.emit(s, 'speak', { text: U.kidCall() + ', 출발 준비 끝!', queue: true });
     show.className = '';
     void show.offsetWidth; // 애니메이션을 처음부터
@@ -205,7 +206,7 @@
         infoT += dt;
         if (infoT >= INFO_AUTO) { autoTurn = true; s.infoPage++; }
       }
-      if (s.game) {
+      if (s.game && !s.game.kind) { // kind 가 있으면 js/play.js 의 놀이
         if (s.parking.on || s.follow.on) stopGame();
         else updateGame(s, dt);
       }

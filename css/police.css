@@ -1,5 +1,5 @@
 /* 과속하면 오는 경찰차 (js/police.js): 그림 카드 + 화면 가장자리 경광등 빛.
-   카드 자리는 코치 카드와 같다 (js/coach.js placeEl): 테마가 내준 칸(.in-slot) → 도로 바로 아래 띠(.strip) → 화면 위쪽 */
+   카드 자리는 코치 카드와 같다 (js/coach.js placeEl): 테마가 내준 칸(.in-slot) → 화면 위쪽 */
 #police-card {
   position: absolute;
   left: 50%;
@@ -64,9 +64,10 @@
   padding: 6px 8px;
   overflow: hidden;
 }
-#police-card.in-slot .pc-row { gap: 10px; flex-wrap: wrap; }
-/* 위 도로 화면 바로 아래 얇은 띠 */
-#police-card.strip { transform: translateX(-50%) scale(0.78); transform-origin: 50% 0; }
+#police-card.in-slot .pc-row { gap: 10px; flex-wrap: nowrap; }
+#police-card.in-slot .pc-car { width: 110px; height: 84px; }
+#police-card.in-slot .pc-sign { width: 78px; height: 78px; }
+#police-card.in-slot .pc-pedal { width: 72px; height: 58px; }
 
 /* 화면 가장자리에 빨강·파랑 빛이 번갈아 (은은하게, 1초에 한 번씩 — 눈이 아프지 않게 투명도만 바꾼다) */
 #police-flash { position: absolute; inset: 0; z-index: 18; pointer-events: none; }

@@ -17,7 +17,6 @@
 #parkview[hidden] { display: none; }
 /* 주차하는 동안 계기판(속도·RPM)은 숨긴다: 주차 화면만 */
 body.parking #cluster,
-body.parking #windshield { visibility: hidden; }
 
 .pv-main {
   position: relative;
@@ -213,3 +212,5 @@ body.parking #windshield { visibility: hidden; }
 /* 쉬운 모드: 아이가 글씨를 못 읽으니 핸들 옆 설명 글은 숨긴다 (버튼에 그림이 있다) */
 body.easy .st-side .st-hint { display: none; }
 .st-side .st-btn { white-space: nowrap; font-size: 17px; padding: 0 14px; }
+body.easy .st-side .st-btn span { display: none; } /* 쉬운 모드: 그림만 크게 */
+body.easy .st-side .st-btn { min-width: 92px; min-height: 72px; font-size: 40px; line-height: 1; }

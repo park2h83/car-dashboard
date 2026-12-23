@@ -84,15 +84,29 @@
       openSheet('🧭 어디로 갈까?', items);
     },
 
+    // 🎮 놀이 고르기 (js/play.js, js/games.js)
+    openPlay: function () {
+      var s = state;
+      openSheet('🎮 뭐 하고 놀까?', [
+        { emoji: '🎈', name: '숫자 풍선', act: function () { Dash.play.startBalloons(); } },
+        { emoji: '🐰', name: '친구 태우기', act: function () { Dash.play.startFriends(); } },
+        { emoji: '🏁', name: '빨리 달리기', act: function () { Dash.play.startSprint(); } },
+        { emoji: '🎯', name: '바늘 맞추기', act: function () { Dash.games.startGame(); } },
+        { emoji: '🎵', name: '노래', on: Dash.play.musicOn(), act: function () { Dash.play.openMusic(); } },
+        { emoji: '<span class="dex-icon sign">' + Dash.signs.svg('stop') + '</span>', name: '표지판 도감', act: function () { Dash.signbook.open(); } },
+        { emoji: '🔍', name: '경고등 도감', act: function () { Dash.games.openDex(); } },
+        s.game ? { emoji: '❌', name: '놀이 그만', act: function () { Dash.games.stopGame(); Dash.play.stop(); } } : null
+      ].filter(Boolean));
+    },
+
     openMore: function () {
       var s = state;
       openSheet('⚙ 더보기', [
-        { emoji: '🎯', name: '바늘 맞추기', sub: '속도를 숫자에 맞춰 봐요', act: function () { Dash.games.startGame(); } },
         { emoji: '🚗', name: '아빠 차 따라가기', sub: s.follow.on ? '켜져 있어요 (누르면 끝)' : '진짜 차 속도로 움직여요', on: s.follow.on,
           act: function () { Dash.follow.toggle(); } },
-        { emoji: '🔍', name: '경고등 도감', act: function () { Dash.games.openDex(); } },
         Dash.progress && Dash.progress.openStamps ? { emoji: '📍', name: '도장판', sub: Dash.progress.summary ? Dash.progress.summary() : '', act: function () { Dash.progress.openStamps(); } } : null,
         Dash.sound.ENGINE_PROFILES ? { emoji: '🎶', name: '엔진 소리 고르기', act: function () { Dash.easy.openEngineSounds(); } } : null,
+        { emoji: '🔧', name: '정비소', act: function () { Dash.garage.open(); } },
         { emoji: '💡', name: '무드등 색', act: function () { Dash.games.openAmbient(); } },
         { emoji: '🪪', name: '운전면허증', act: function () { Dash.license.open(); } },
         { emoji: '👮', name: '운전자 확인', act: function () { Dash.license.driverCheck(); } },

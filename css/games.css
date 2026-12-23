@@ -105,3 +105,5 @@
 .dex-icon.green { color: #39d353; }
 .dex-icon.blue { color: #4d98ff; }
 .dex-icon.white { color: #f2f4f6; }
+.dex-icon.sign { background: none; padding: 0; }
+.dex-icon.sign.unseen svg { filter: grayscale(1) brightness(0.55); opacity: 0.35; }

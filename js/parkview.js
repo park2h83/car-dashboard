@@ -29,7 +29,7 @@
       // 앞유리·뒷유리·지붕
       '<path d="M' + f(hl - 1.25) + ' ' + f(-hw + 0.2) + 'L' + f(hl - 0.75) + ' ' + f(-hw + 0.12) + 'L' + f(hl - 0.75) + ' ' + f(hw - 0.12) + 'L' + f(hl - 1.25) + ' ' + f(hw - 0.2) + 'Z" fill="#26313d"/>' +
       '<path d="M' + f(-hl + 1.05) + ' ' + f(-hw + 0.22) + 'L' + f(-hl + 0.6) + ' ' + f(-hw + 0.16) + 'L' + f(-hl + 0.6) + ' ' + f(hw - 0.16) + 'L' + f(-hl + 1.05) + ' ' + f(hw - 0.22) + 'Z" fill="#26313d"/>' +
-      '<rect x="' + f(-hl + 1.1) + '" y="' + f(-hw + 0.25) + '" width="' + f(L - 2.4) + '" height="' + f(W - 0.5) + '" rx="0.2" fill="' + (mine ? '#f4f6f8' : 'rgba(255,255,255,0.12)') + '"/>' +
+      '<rect x="' + f(-hl + 1.1) + '" y="' + f(-hw + 0.25) + '" width="' + f(L - 2.4) + '" height="' + f(W - 0.5) + '" rx="0.2" fill="' + (mine ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.12)') + '"/>' +
       // 사이드미러, 전조등, 미등
       '<rect x="' + f(hl - 1.45) + '" y="' + f(-hw - 0.14) + '" width="0.18" height="0.16" fill="' + color + '"/>' +
       '<rect x="' + f(hl - 1.45) + '" y="' + f(hw - 0.02) + '" width="0.18" height="0.16" fill="' + color + '"/>' +
@@ -106,7 +106,7 @@
   // 오른쪽 큰 센서 화면: 위에서 본 내 차(앞이 위) + 띠 + 큰 숫자(cm)
   function sensorPanelSvg() {
     return '<svg class="pv-pdc" viewBox="-2.7 -5.6 5.4 11.2" preserveAspectRatio="xMidYMid meet">' +
-      '<g transform="rotate(-90)">' + fan(true, 0.92) + fan(false, 0.92) + carShape('#ffffff', true) + '</g>' +
+      '<g transform="rotate(-90)">' + fan(true, 0.92) + fan(false, 0.92) + carShape(Dash.mycar.colorHex(), true) + '</g>' +
       '<text class="pv-num front" data-pv="txtF" x="0" y="-4.35" text-anchor="middle"><tspan data-pv="numF"></tspan><tspan class="pv-unit" dx="0.08">cm</tspan></text>' +
       '<text class="pv-num rear" data-pv="txtR" x="0" y="5.25" text-anchor="middle"><tspan data-pv="numR"></tspan><tspan class="pv-unit" dx="0.08">cm</tspan></text>' +
       '</svg>';
@@ -118,7 +118,7 @@
       '  <svg class="pv-svg" data-pv="svg" viewBox="0 0 10 10" preserveAspectRatio="xMidYMid meet">' +
       '    <g>' + lotSvg(lot) + '</g>' +
       '    <path class="pv-guide" data-pv="guide" d=""/>' +
-      '    <g data-pv="car">' + fan(true) + fan(false) + wheels() + carShape('#ffffff', true) + '</g>' +
+      '    <g data-pv="car">' + fan(true) + fan(false) + wheels() + carShape(Dash.mycar.colorHex(), true) + '</g>' +
       '  </svg>' +
       '  <div class="pv-done" data-pv="done"></div>' +
       '</div>' +
@@ -280,9 +280,9 @@
     return '<div class="st-wheel"></div>' +
       '<div class="st-side">' +
       '  <div class="st-hint">' + (mode === 'free' ? '🔙 R 뒤로 · D 앞으로<br>핸들을 돌려 봐요' : mode === 'ai' ? '🤖 AI 가<br>핸들을 돌려요' : '핸들을 돌리고<br>엑셀을 살살') + '</div>' +
-      (mode === 'mission' || mode === 'free' ? '  <button type="button" class="st-btn ai" data-st="ai">🤖 AI 주차</button>' +
-        '  <button type="button" class="st-btn" data-st="quit">🅿️ 여기 세우기</button>' : '') +
-      (mode === 'free' ? '  <button type="button" class="st-btn go" data-st="leave">🛣️ 다시 출발</button>' : '') +
+      (mode === 'mission' || mode === 'free' ? '  <button type="button" class="st-btn ai" data-st="ai">🤖<span> AI 주차</span></button>' +
+        '  <button type="button" class="st-btn" data-st="quit">🅿️<span> 여기 세우기</span></button>' : '') +
+      (mode === 'free' ? '  <button type="button" class="st-btn go" data-st="leave">🛣️<span> 다시 출발</span></button>' : '') +
       '</div>';
   }
 

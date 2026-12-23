@@ -1,0 +1,78 @@
+/* 🎮 놀이 카드 (js/play.js): 코치 카드와 같은 자리(정보 화면)에 뜬다. 그림·숫자만 */
+#play-card {
+  position: absolute;
+  left: 50%;
+  top: max(8px, env(safe-area-inset-top));
+  z-index: 21;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 320px;
+  height: 170px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 4px 8px;
+  padding: 8px 10px 10px;
+  border-radius: 22px;
+  border: 5px solid #ffb020;
+  background: #fffaf0;
+  color: #1d2430;
+  overflow: hidden;
+}
+#play-card[hidden] { display: none; }
+#play-card.in-slot { transform: none; }
+.pl-art, .pl-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pl-art svg { width: 100%; height: 100%; }
+.pl-side.wide:first-child:nth-last-child(2) { grid-column: 1 / -1; grid-row: 1 / -1; }
+.pl-arrow { font-size: 74px; line-height: 1; color: #ff8a1f; animation: pl-nudge 0.7s ease-in-out infinite alternate; }
+.pl-arrow.go { color: #22c55e; }
+@keyframes pl-nudge { from { transform: scale(0.86); } to { transform: scale(1.08); } }
+.pl-big { font-size: 70px; line-height: 1; }
+.pl-num { font-size: 72px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.pl-goal { font-size: 34px; }
+.pl-goal b { font-size: 44px; margin-left: 6px; }
+.pl-best { font-size: 24px; font-weight: 800; color: #8a6a10; }
+.pl-pedal {
+  width: 96px;
+  height: 72px;
+  border-radius: 12px;
+  border: 4px solid #ff5a4f;
+  background: repeating-linear-gradient(0deg, transparent 0 8px, rgba(0, 0, 0, 0.35) 8px 11px), linear-gradient(#5a636e, #2a3038);
+  box-shadow: inset 0 -10px 0 rgba(255, 90, 79, 0.85);
+  animation: police-press 0.9s ease-in-out infinite;
+}
+.pl-dots, .pl-bar { grid-column: 1 / -1; }
+.pl-dots { display: flex; justify-content: center; gap: 6px; }
+.pl-dots i { width: 20px; height: 20px; border-radius: 50%; background: #e4dccb; }
+.pl-dots i.on { background: #ffb020; }
+.pl-bar { height: 22px; border-radius: 11px; background: #e4dccb; overflow: hidden; }
+.pl-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #ffb020, #ff4b4b); }
+.pl-stop {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 58px;
+  height: 58px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #a79c88;
+  font-size: 24px;
+}
+
+#play-boom {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 130px;
+  pointer-events: none;
+  opacity: 0;
+}
+#play-boom.go { animation: gr-shine 2.2s ease-out; }
+
+/* 노래가 나오는 동안 🎮 버튼이 춤춘다 */
+.dancing { animation: pl-dance 0.5s ease-in-out infinite alternate; }
+@keyframes pl-dance { from { transform: rotate(-7deg) scale(1); } to { transform: rotate(7deg) scale(1.1); } }

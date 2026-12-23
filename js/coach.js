@@ -49,6 +49,18 @@
       '<rect x="-5" y="-7" width="10" height="5" rx="1.5" fill="#26313d"/></g>' +
       '</svg>';
   }
+  // 갈림길 고르기: 위에서 본 사거리·삼거리에 갈 수 있는 쪽마다 초록 화살표
+  function chooseArt(arms) {
+    var a = '';
+    if (arms.L) a += '<path d="M40 40H16M24 31L14 40L24 49"/>';
+    if (arms.R) a += '<path d="M80 40H104M96 31L106 40L96 49"/>';
+    if (!arms.end) a += '<path d="M60 26V8M52 14L60 5L68 14"/>';
+    return '<svg class="coach-art-svg" viewBox="0 0 120 100"><rect width="120" height="100" rx="12" fill="#5f8f4e"/>' +
+      '<rect x="44" y="' + (arms.end ? 24 : 0) + '" width="32" height="' + (arms.end ? 76 : 100) + '" fill="#3a4048"/>' +
+      '<rect x="' + (arms.L ? 0 : 44) + '" y="24" width="' + ((arms.L ? 44 : 0) + 32 + (arms.R ? 44 : 0)) + '" height="32" fill="#3a4048"/>' +
+      '<g fill="none" stroke="#5dff8a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">' + a + '</g>' +
+      '<rect x="53" y="66" width="14" height="22" rx="4" fill="#fff"/><rect x="55" y="70" width="10" height="5" rx="1.5" fill="#26313d"/></svg>';
+  }
   // 두 차선: 내 앞에 공사 고깔, 옆 차선으로 화살표
   function laneArt(dir) {
     var x = dir < 0 ? 40 : 80;
@@ -128,6 +140,33 @@
       praise: '동물 조심 구간에서 천천히 갔어요'
     },
     {
+      id: 'rail', urgent: true,
+      check: function (s) { var a = aheadOf(s, 'rail', 170); return a && a.d > 2 && a.obj.phase === 'closed' && s.speed > 3 ? a.obj : null; },
+      still: function (s, o) { return s.objects.indexOf(o) >= 0 && o.phase === 'closed'; },
+      title: function () { return '🚂 기차가 와요!'; },
+      art: function () { return sign('rail'); },
+      steps: [{ text: '멈춰서 기다려요', done: function (s) { return s.speed < 1; }, glow: ['brake'] }],
+      praise: '철길 앞에서 잘 멈췄어요'
+    },
+    {
+      id: 'stop', urgent: true,
+      check: function (s) { var a = aheadOf(s, 'stop', 60); return a && a.d > 3 && !a.obj.stopped && s.speed > 3 ? a.obj : null; },
+      still: function (s, o) { return s.objects.indexOf(o) >= 0 && Dash.roadside.ahead(s, 80).some(function (a) { return a.obj === o && a.d > -1; }); },
+      title: function () { return '🛑 멈춤 표지판이에요'; },
+      art: function () { return sign('stop'); },
+      steps: [{ text: '브레이크를 밟아 멈춰요', done: function (s, o) { return o.stopped || s.speed < 1; }, glow: ['brake'] }],
+      praise: '멈춤 표지판에서 잘 멈췄어요'
+    },
+    {
+      id: 'bike', urgent: true,
+      check: function (s) { var a = aheadOf(s, 'bike', 80); return a && a.d > 0 && a.obj.movers.length && s.speed > 3 ? a.obj : null; },
+      still: function (s, o) { return s.objects.indexOf(o) >= 0 && o.movers.length > 0; },
+      title: function () { return '🚲 자전거가 건너요!'; },
+      art: function () { return sign('bike'); },
+      steps: [{ text: '브레이크를 밟아 멈춰요', done: function (s) { return s.speed < 1; }, glow: ['brake'] }],
+      praise: '자전거를 잘 기다렸어요'
+    },
+    {
       id: 'close', urgent: true,
       check: function (s) { return s.fcw && s.speed > 5 ? {} : null; },
       still: function (s) { return s.fcw || s.speed > 5; },
@@ -164,6 +203,20 @@
       missed: '🧭 이번엔 내비가 도와줬어요. 다음엔 핸들을 돌려 봐요!'
     },
     {
+      // 내비 없이 달리다 갈림길: 깜빡이로 가고 싶은 길을 고른다 (안 골라도 그냥 간다)
+      id: 'choose',
+      check: function (s) {
+        var g = s.road.cur, arms = Dash.road.armsOf(g.jct), left = Dash.road.remaining(s);
+        return !s.nav.on && arms && g.turn !== 'arrive' && !g.choice && left < Dash.road.CHOOSE_KM && left > 0.03 && s.speed > 3 ? { seg: g, arms: arms } : null;
+      },
+      still: function (s, c) { return s.road.cur === c.seg && !s.nav.on; },
+      title: function () { return '🔀 어느 길로 갈까?'; },
+      art: function (s, c) { return chooseArt(c.arms); },
+      steps: [{ text: '깜빡이로 길을 골라요', done: function (s, c) { return !!c.seg.choice; },
+        glow: function (c) { return [].concat(c.arms.L ? '◀' : [], c.arms.R ? '▶' : []); } }],
+      praise: function (c) { return (c.seg.choice < 0 ? '왼쪽' : '오른쪽') + ' 길을 골랐어요'; }
+    },
+    {
       id: 'lane',
       check: function (s) {
         if (s.lanes < 2 || !Dash.roadside.laneBlocked(s, s.lane, 0, 160)) return null;
@@ -178,7 +231,7 @@
         { text: function (c) { return (c.dir < 0 ? '◀' : '▶') + ' 깜빡이를 켜요'; },
           done: function (s, c) { return (c.dir < 0 ? s.turnLeft : s.turnRight) || s.lane !== c.from; },
           glow: function (c) { return [c.dir < 0 ? '◀' : '▶']; } },
-        { text: function (c) { return state.driveView ? '핸들을 ' + dirWord(c.dir) + '으로 돌려요' : '옆 차선으로 옮겨 가요 (기다려요)'; },
+        { text: function (c) { return '옆 차선으로 옮겨 가요 (기다려요)'; },
           done: function (s, c) { return s.lane !== c.from; } }
       ],
       praise: '공사 구간을 잘 피했어요'
@@ -357,37 +410,26 @@
 
   // 카드 자리 (사용자 요청: 주행 화면을 가리지 않게):
   //  - 'slot'  테마가 `data-coach-slot` 으로 내준 칸(계기판+도로의 가운데 정보 화면)을 그대로 덮는다
-  //  - 'strip' 위 도로 화면(운전 게임)이 있으면 도로 바로 아래, 계기판 위쪽에 얇은 띠
-  //  - 'top'   둘 다 없으면 예전처럼 화면 위쪽
+  //  - 'top'   그런 칸이 없으면 화면 위쪽
   var placed = '', placeT = 0;
   function place() { placed = placeEl(root, placed); }
   // 다른 카드(경찰차 카드, js/police.js)도 같은 자리에 놓는다: el 을 놓고 자리 열쇠를 돌려준다 (prev 와 같으면 그대로 둔다)
   function placeEl(el, prev) {
     var app = document.getElementById('app');
     var slot = document.querySelector('#cluster [data-coach-slot]');
-    var ws = document.getElementById('windshield');
     var mode = 'top', st = el.style, r, a = app.getBoundingClientRect(), key;
     if (slot && slot.offsetParent) {
       r = slot.getBoundingClientRect();
       if (r.width > 120 && r.height > 100) mode = 'slot';
     }
-    if (mode === 'top' && ws && !ws.hidden && app.classList.contains('road-game')) {
-      r = ws.getBoundingClientRect();
-      mode = 'strip';
-    }
     key = mode + (r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(',') : '');
     if (key === prev) return key;
     el.classList.toggle('in-slot', mode === 'slot');
-    el.classList.toggle('strip', mode === 'strip');
     if (mode === 'slot') {
       st.left = (r.left - a.left) + 'px';
       st.top = (r.top - a.top) + 'px';
       st.width = r.width + 'px';
       st.height = r.height + 'px';
-    } else if (mode === 'strip') {
-      st.left = '';
-      st.top = (r.bottom - a.top + 4) + 'px';
-      st.width = st.height = '';
     } else {
       st.left = st.top = st.width = st.height = '';
     }
@@ -429,7 +471,7 @@
   function blocked(s) {
     return !enabled() || s.parking.on || s.follow.on || !!s.game || s.autopilot.on || s.restDue ||
       (s.police && s.police.on) || // 경찰차가 와 있는 동안은 그 카드만 (js/police.js)
-      (Dash.rest && Dash.rest.isOpen()) || ['license', 'theme-picker', 'setup', 'scorecard', 'sheet'].some(function (id) {
+      (Dash.rest && Dash.rest.isOpen()) || ['license', 'theme-picker', 'setup', 'scorecard', 'sheet', 'garage'].some(function (id) {
         var el = document.getElementById(id); return el && !el.hidden;
       });
   }
@@ -463,7 +505,7 @@
     placeEl: placeEl,
     // 카드가 화면 맨 위에 떠 있는지 (그럴 때만 노란 알림을 카드 아래로 내린다)
     atTop: function () {
-      return (!!card && !root.classList.contains('in-slot') && !root.classList.contains('strip')) || !!(Dash.police && Dash.police.atTop());
+      return (!!card && !root.classList.contains('in-slot')) || !!(Dash.police && Dash.police.atTop());
     },
     // 지금 할 일을 보여 주는 카드의 상황 id (칭찬이 겹치지 않게 다른 곳에서 본다)
     currentId: function () { return card && !card.finished ? card.sit.id : null; },
@@ -540,6 +582,7 @@
       if (c.wheelEl) {
         var showWheel = sitNow.wheel(s, c.ctx);
         if (c.wheelEl.hidden === showWheel) c.wheelEl.hidden = !showWheel;
+        root.classList.toggle('wheeling', showWheel);
       }
       setGlow(glow || []);
     }

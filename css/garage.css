@@ -1,0 +1,106 @@
+/* 🔧 정비소 (js/garage.js): 위 = 리프트 위의 내 차, 가운데 = 고르는 것 탭, 아래 = 큰 그림 카드 */
+#garage {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(#3b4a5e, #222c3a);
+}
+#garage[hidden] { display: none; }
+.gr-room {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background:
+    linear-gradient(transparent 80%, rgba(0, 0, 0, 0.25)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 3px, transparent 3px 130px),
+    linear-gradient(#7fb6d9 0 79%, #59636f 79%);
+  touch-action: none;
+}
+.gr-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gr-lights { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-around; }
+.gr-lights i { width: 20%; height: 12px; border-radius: 0 0 10px 10px; background: #fffbe0; box-shadow: 0 0 40px 14px rgba(255, 250, 210, 0.55); }
+.gr-done {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 92px;
+  height: 92px;
+  border-radius: 28px;
+  border: 5px solid #22c55e;
+  background: #fff;
+  font-size: 50px;
+  line-height: 1;
+}
+.gr-shine .gr-room::after {
+  content: '✨ 🌟 ✨';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 110px;
+  pointer-events: none;
+  opacity: 0;
+  animation: gr-shine 1.8s ease-out;
+}
+@keyframes gr-shine { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.3); } }
+.mc-spin { animation: mc-spin 2.4s linear infinite; }
+@keyframes mc-spin { to { transform: rotate(360deg); } }
+
+.gr-tabs { flex: 0 0 auto; display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
+.gr-tabs button {
+  height: 66px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 16px;
+  border: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 34px;
+  line-height: 1;
+}
+.gr-tabs button.on { background: #fff; border-color: #ffd23f; }
+
+.gr-cards { flex: 0 0 218px; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; gap: 10px; }
+.gr-cards.tab-kind { grid-template-columns: repeat(5, 1fr); }
+.gr-cards.tab-blink { grid-template-columns: repeat(3, 1fr); }
+.gr-cards.tab-turnIcon, .gr-cards.tab-blinkSound, .gr-cards.tab-smoke { grid-template-columns: repeat(4, 1fr); }
+.gr-cards.tab-sticker, .gr-cards.tab-roof { grid-template-columns: repeat(4, 1fr); }
+.gr-card {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  border: 5px solid transparent;
+  background: #fffaf0;
+  color: #1d2430;
+  font: inherit;
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+}
+.gr-card.on { border-color: #22c55e; background: #e7fbe9; }
+.gr-card:active { transform: scale(0.95); }
+.gr-emoji { font-size: 62px; }
+.gr-swatch { width: 74px; height: 74px; border-radius: 50%; border: 3px solid rgba(0, 0, 0, 0.18); box-shadow: inset 0 -10px 16px rgba(0, 0, 0, 0.18), inset 0 8px 12px rgba(255, 255, 255, 0.5); }
+.gr-lamps { display: flex; gap: 6px; padding: 12px; border-radius: 14px; background: #1d232b; }
+.gr-lamps i { width: 30px; height: 44px; border-radius: 7px; background: #5b3a10; }
+.gr-lamps i.lit { background: #ffb41f; box-shadow: 0 0 14px #ffb41f; }
+
+.gr-pad { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr repeat(5, 1fr); grid-auto-rows: 1fr; gap: 10px; }
+.gr-num { color: #1d2430; }
+.gr-pad .gr-num { grid-row: span 2; display: flex; align-items: center; justify-content: center; border-radius: 20px; background: #fff; border: 5px solid #8a939e; font-size: 100px; }
+.gr-help { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; font-size: 90px; letter-spacing: 20px; }
+.gr-cards.tab-pump { grid-template-columns: 1fr 1.4fr; }
+.gr-pump { font-size: 100px; gap: 24px; }
+.gr-pump .gr-num { font-size: 100px; }
+.gr-gauge { align-self: center; height: 70px; border-radius: 35px; background: #101722; border: 5px solid #fff; overflow: hidden; }
+.gr-gauge i { display: block; height: 100%; background: linear-gradient(90deg, #ffb020, #22c55e); transition: width 0.2s; }

@@ -166,9 +166,9 @@ html, body {
 }
 .tp-group { margin-top: 14px; }
 .tp-group-name { font-size: 16px; font-weight: 700; color: var(--muted); margin-bottom: 10px; letter-spacing: 1px; }
-.tp-cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.tp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 .tp-card {
-  width: 220px;
+  min-width: 0;
   padding: 10px;
   display: flex;
   flex-direction: column;

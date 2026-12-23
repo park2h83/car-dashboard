@@ -1,0 +1,56 @@
+/* 표로 만든 계기 모양들의 공통 규칙 (themes/cockpit/skins.js). 색은 모양마다 CSS 변수로 온다 */
+.ck.skin .tick-major { stroke: var(--sk-tick); stroke-width: 6; }
+.ck.skin .tick-minor { stroke: var(--sk-tick); stroke-width: 3; opacity: 0.6; }
+.ck.skin .tick-label, .ck.skin.night .tick-label { fill: var(--sk-num); font-size: 42px; font-weight: 900; font-family: var(--sk-font); font-style: var(--sk-style); }
+.ck.skin .sk-r .tick-label { fill: var(--sk-num-r); }
+.ck.skin .sk-r .tick-major, .ck.skin .sk-r .tick-minor { stroke: var(--sk-tick-r); }
+.ck.skin .tick-major.hot, .ck.skin .tick-minor.hot { stroke: var(--sk-hot); }
+.ck.skin .tick-label.hot { fill: var(--sk-hot); }
+.ck.skin .ck-zone-red { stroke: var(--sk-hot); opacity: 0.9; }
+.ck.skin .ck-trail-wide { stroke: var(--sk-ndl); opacity: 0.25; }
+.ck.skin .ck-trail { stroke: var(--sk-ndl); }
+.ck.skin .ck-track { stroke: rgba(255, 255, 255, 0.12); stroke-width: 14; }
+.ck.skin .ck-needle path, .ck.skin.night .ck-needle path { fill: var(--sk-ndl); stroke: var(--sk-ndl2); stroke-width: 5; }
+.ck.skin .sk-cw { fill: var(--sk-ndl); }
+.ck.skin .ck-head { fill: #fff; }
+.ck.skin .ck-head-glow { fill: var(--sk-ndl); opacity: 0.5; }
+.ck.skin .ck-dial-gear, .ck.skin .ck-dial-gear[class] { fill: var(--sk-big); stroke: var(--sk-big2); stroke-opacity: 0.9; stroke-width: 9px; font-family: var(--sk-font); font-style: var(--sk-style); }
+.ck.skin .ck-digital { fill: var(--sk-bigr); stroke: var(--sk-bigr2); stroke-opacity: 0.9; stroke-width: 9px; font-family: var(--sk-font); font-style: var(--sk-style); }
+.ck.skin .ck-digital.over { fill: #ff3b30; stroke: #fff; }
+.ck.skin .ck-oil-face { fill: var(--sk-mini); stroke: var(--sk-rim); stroke-width: 6; }
+.ck.skin .ck-mini-arc, .ck.skin .ck-mini-tick, .ck.skin .ck-mini-tick.major { stroke: var(--sk-tick); }
+.ck.skin .ck-mini-tick.hot { stroke: var(--sk-hot); }
+.ck.skin .ck-mini-label { fill: var(--sk-num); }
+.ck.skin .ck-mneedle path { fill: var(--sk-ndl); stroke: var(--sk-ndl2); stroke-width: 2.5; }
+.ck.skin .ck-corner-icon { color: var(--sk-num); }
+
+/* 움직이는 장식: 투명도·회전만 바꾼다 (가볍게) */
+.sk-lamp.a { fill: #ff3b30; animation: sk-blink 0.9s steps(1) infinite; }
+.sk-lamp.b { fill: #3d8bff; animation: sk-blink 0.9s steps(1) -0.45s infinite; }
+@keyframes sk-blink { 0% { opacity: 1; } 50% { opacity: 0.25; } }
+.sk-bulb { animation: sk-blink 1.6s steps(1) infinite; }
+.sk-bulb.b1 { animation-delay: -0.4s; }
+.sk-bulb.b2 { animation-delay: -0.8s; }
+.sk-bulb.b3 { animation-delay: -1.2s; }
+.sk-horizon { animation: sk-tilt 9s ease-in-out infinite alternate; }
+@keyframes sk-tilt { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.sk-gear { animation: mc-spin 14s linear infinite; }
+.sk-swim { animation: sk-swim 6s ease-in-out infinite alternate; }
+@keyframes sk-swim { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+.sk-bubbles { animation: sk-rise 4s linear infinite; }
+@keyframes sk-rise { from { transform: translateY(24px); opacity: 0; } 30% { opacity: 0.8; } to { transform: translateY(-40px); opacity: 0; } }
+.sk-eyes { animation: sk-wink 4.5s steps(1) infinite; }
+@keyframes sk-wink { 0% { opacity: 1; } 95% { opacity: 0; } }
+.sk-flame { animation: sk-flame 0.8s ease-in-out infinite alternate; }
+@keyframes sk-flame { from { opacity: 0.28; } to { opacity: 0.5; } }
+#theme-picker .sk-lamp, #theme-picker .sk-bulb, #theme-picker .sk-horizon, #theme-picker .sk-gear, #theme-picker .sk-swim,
+#theme-picker .sk-bubbles, #theme-picker .sk-eyes, #theme-picker .sk-flame { animation: none; }
+
+/* 변속등 (하얀 스포츠) */
+.ck.skin .ck-shift-box { fill: none; stroke: #0b1a33; stroke-width: 36; stroke-linecap: round; }
+.ck.skin .ck-shift { fill: #33435c; }
+.ck.skin .ck-shift.on.g { fill: #39ff6a; }
+.ck.skin .ck-shift.on.y { fill: #ffe14a; }
+.ck.skin .ck-shift.on.r { fill: #ff3b30; }
+/* 가운데 화면이 있는 모양: 숫자가 동그라미 안에 들어가게 */
+.ck.v-supercar .ck-digital, .ck.v-supercar .ck-dial-gear, .ck.v-hyper .ck-digital, .ck.v-hyper .ck-dial-gear { font-size: 88px; }

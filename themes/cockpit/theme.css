@@ -1,9 +1,9 @@
-/* 계기판 + 도로 테마. 이 테마 전용 루트 클래스 .ck 아래에만 규칙을 둔다.
+/* 계기판 테마 (모든 계기판이 이 배치 하나를 쓴다). 이 테마 전용 루트 클래스 .ck 아래에만 규칙을 둔다.
    .ck-stage 안의 좌표는 1600x940 기준이고, JS 가 화면 크기에 맞게 통째로 확대·축소한다.
-   가운데 위 큰 도로 화면 x 346~1254, y 10~556, 지평선 y = 180.
-   양쪽: 깜빡이·경고등(y 8~126), 큰 바늘 계기(왼쪽 RPM 중심 224,356 / 오른쪽 속도 1376,356, 반지름 204 + 테두리 14 —
-   도로 화면 가장자리를 100쯤 덮는다), 작은 계기 4개(y ≈ 584~704), 기어·연료 칸(y 714~798), 별·바깥 온도(y 808~932).
-   가운데 아래 정보 콘솔 x 340~1260, y 566~934: 내비/시계 · 정보창 · 주행 모드/점수 + 큰 버튼 🧭 📄 🎨 ⚙.
+   위쪽 넓은 도로 화면 x 170~1430, y 8~556, 지평선 y = 180.
+   아주 큰 바늘 계기: 왼쪽 RPM 중심 268,552 / 오른쪽 속도 1332,552, 반지름 약 245 + 테두리 (도로 화면 아래 구석을 덮는다).
+   위 구석(x < 170, x > 1430): 깜빡이 화살표 · 경고등. 도로 화면 왼쪽 위: 내비/시계, 오른쪽 위: 제한속도.
+   가운데 아래 정보창 x 548~1052, y 566~820. 맨 아래 줄 y 830~934: 작은 계기 · 별 · 버튼 🧭 📄 🎨 🎮 ⚙ · 기름.
    작은 글씨는 두지 않는다 (아이는 숫자·그림·색만 읽는다). */
 .ck {
   --accent: #4fc3ff;
@@ -125,8 +125,8 @@
 .ck .ck-cloud { fill: #fff; will-change: transform; animation: ck-cloud 70s linear infinite; }
 .ck .ck-cloud.c2 { animation-duration: 95s; animation-delay: -50s; }
 @keyframes ck-cloud {
-  from { transform: translateX(-420px); }
-  to { transform: translateX(960px); }
+  from { transform: translateX(-480px); }
+  to { transform: translateX(1150px); }
 }
 .ck .ck-dark { display: none; }
 .ck .ck-flash { fill: #fff; opacity: 0; pointer-events: none; }
@@ -141,6 +141,8 @@
   --hill-near: #0f2416;
   --haze: #1b2a52;
   --road: #1f242c;
+  --road-mid: #1a1f29;
+  --road-far: #1b2438;
   --mark: #c9d0d9;
   --face1: #07090c;
 }
@@ -162,10 +164,12 @@
   --hill-near: #5e8a5a;
   --haze: #b7c1cb;
   --road: #3a4049;
+  --road-mid: #596069;
+  --road-far: #929ca6;
 }
 .ck.wet .ck-sun { display: none; }
 .ck.wet .ck-cloud { fill: #d5dbe1; }
-.ck.night.wet { --sky-top: #05080f; --sky-bot: #1a2233; --road: #1a1f26; }
+.ck.night.wet { --sky-top: #05080f; --sky-bot: #1a2233; --road: #1a1f26; --road-mid: #151a22; --road-far: #161d2b; }
 
 /* 터널: 하늘 대신 어두운 천장, 땅 대신 벽 */
 .ck.tunnel {
@@ -175,13 +179,18 @@
   --grass-near: #2a251d;
   --haze: #241e15;
   --road: #2f2b25;
+  --road-mid: #2a2620;
+  --road-far: #1f1b15;
 }
 .ck.tunnel .ck-sun, .ck.tunnel .ck-moon, .ck.tunnel .ck-cloud,
 .ck.tunnel .ck-hill-far, .ck.tunnel .ck-hill-near, .ck.tunnel .ck-stars { display: none; }
 .ck.tunnel .ck-dark { display: none; }
 
 /* 도로 (scene.js 가 그리는 것들) */
-.ck .rd-surface { fill: var(--road); }
+.ck .rd-surface { fill: url(#ck-asphalt); }
+.ck .ck-road0 { stop-color: var(--road-far, #a3adb8); }
+.ck .ck-road1 { stop-color: var(--road-mid, #6b737d); }
+.ck .ck-road2 { stop-color: var(--road); }
 .ck .rd-surface.school { fill: var(--road-school); }
 .ck .rd-center { fill: var(--center); }
 .ck .rd-edge, .ck .rd-dash { fill: var(--mark); opacity: 0.9; }
@@ -255,19 +264,19 @@
 .ck-turn svg { display: block; width: 100%; height: 100%; fill: rgba(255, 255, 255, 0.13); }
 .ck-turn.armed svg { fill: rgba(34, 197, 94, 0.3); }
 .ck-turn.on { background: rgba(10, 40, 20, 0.7); box-shadow: 0 0 0 9px var(--turn-ring), 0 0 46px 12px var(--turn-glow); }
-.ck-turn.on svg { fill: var(--turn); filter: drop-shadow(0 0 10px var(--turn)); }
+.ck-turn .lit { fill: var(--turn); }
 .ck.hazard .ck-turn.on { box-shadow: 0 0 0 7px rgba(255, 59, 48, 0.55); }
 
 .ck-warns {
   position: absolute;
-  top: 8px;
-  width: 200px;
+  top: 152px;
+  width: 158px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 5px;
+  gap: 3px 4px;
 }
-.ck-warns.left { left: 140px; }
-.ck-warns.right { right: 140px; justify-content: flex-end; }
+.ck-warns.left { left: 4px; }
+.ck-warns.right { right: 4px; justify-content: flex-end; }
 .ck-ind {
   display: inline-flex;
   width: 36px;
@@ -286,7 +295,7 @@
 /* ---------- 도로 화면 위쪽: 신호등·표지판·제한속도 ---------- */
 .ck-signs {
   position: absolute;
-  left: 364px;
+  left: 404px;
   top: 24px;
   display: flex;
   align-items: flex-start;
@@ -310,7 +319,7 @@
 
 .ck-limit {
   position: absolute;
-  left: 1124px;
+  left: 1296px;
   top: 22px;
   width: 112px;
   height: 112px;
@@ -334,7 +343,7 @@
 }
 .ck-camera {
   position: absolute;
-  left: 1146px; /* 오른쪽 큰 계기 테두리에 닿지 않게 조금 안쪽 */
+  left: 1352px;
   top: 144px;
   transform: translateX(-50%);
   padding: 2px 12px;
@@ -390,39 +399,28 @@
 .ck-ap.show { display: block; }
 .ck-ap b { font-size: 46px; font-weight: 900; vertical-align: -3px; }
 
-/* ---------- 양쪽 아래: 기어 · 연료 칸, 별 · 바깥 온도 ---------- */
-.ck-gears, .ck-fuel, .ck-side-tile {
+/* ---------- 맨 아래 줄: 별 · 기름 (양 끝의 작은 바늘 계기는 SVG) ---------- */
+.ck-star-tile, .ck-fuel {
   position: absolute;
-  width: 310px;
+  top: 830px;
+  width: 160px;
+  height: 104px;
   box-sizing: border-box;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   border-radius: 22px;
   background: var(--panel);
   border: 2px solid #232a33;
 }
-.ck-gears { left: 14px; top: 714px; height: 84px; gap: 8px; }
-.ck-gears span {
-  width: 52px;
-  text-align: center;
-  font-size: 52px;
-  font-weight: 900;
-  line-height: 1;
-  color: #3b444f;
-}
-.ck-gears span.on { color: #fff; }
-.ck-gears span[data-g="P"].on { color: #ff5a4f; }
-.ck-gears span[data-g="R"].on { color: #ffb020; }
-.ck-gears span[data-g="D"].on { color: var(--accent); }
-.ck-gears b { width: 32px; margin-left: -10px; align-self: flex-end; padding-bottom: 10px; font-size: 32px; font-weight: 800; color: var(--accent); }
-
-.ck-fuel { left: 1276px; top: 714px; height: 84px; gap: 10px; padding: 0 12px; }
-.ck-fuel-icon { font-size: 32px; line-height: 1; }
-.ck-fuel-l { min-width: 56px; font-size: 44px; font-weight: 900; line-height: 1; text-align: right; }
+.ck-fuel { left: 1199px; }
+.ck-fuel-n { display: flex; align-items: center; gap: 6px; font-size: 26px; line-height: 1; }
+.ck-fuel-l { font-size: 42px; font-weight: 900; line-height: 1; }
 /* 연료 막대 게이지: 칸이 줄어드는 게 보이게 (2칸 이하면 주황). 칸이 오른쪽으로 갈수록 높아진다 */
-.ck-fuel-bars { display: flex; gap: 4px; align-items: flex-end; height: 52px; }
-.ck-fuel-bars i { width: 13px; height: 100%; border-radius: 4px; background: #252c35; }
+.ck-fuel-bars { display: flex; gap: 4px; align-items: flex-end; height: 38px; }
+.ck-fuel-bars i { width: 10px; height: 100%; border-radius: 4px; background: #252c35; }
 .ck-fuel-bars i:nth-child(1) { height: 46%; }
 .ck-fuel-bars i:nth-child(2) { height: 52%; }
 .ck-fuel-bars i:nth-child(3) { height: 58%; }
@@ -437,86 +435,52 @@
 .ck-fuel.low { border-color: #ffa000; }
 .ck-fuel.low .ck-fuel-l { color: #ffb020; }
 
-/* 별(모은 별 수 + 면허 등급 그림), 바깥 온도(날씨 그림 + 숫자) */
-.ck-side-tile { top: 808px; height: 124px; gap: 18px; border-radius: 26px; }
-.ck-star-tile { left: 14px; }
+/* 별: 면허 등급 그림 + 모은 별 수 */
+.ck-star-tile { left: 241px; }
 .ck-star-tile.hide { visibility: hidden; }
-.ck-temp-tile { left: 1276px; }
-.ck-side-tile span { font-size: 60px; line-height: 1; }
-.ck-side-tile b { font-size: 66px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
-.ck-star-tile b::before { content: '⭐'; font-size: 0.7em; margin-right: 6px; vertical-align: 0.12em; letter-spacing: 0; }
+.ck-star-tile span { font-size: 40px; line-height: 1; }
+.ck-star-tile b { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+.ck-star-tile b::before { content: '⭐'; font-size: 0.7em; margin-right: 5px; vertical-align: 0.12em; letter-spacing: 0; }
 
-/* ---------- 가운데 아래: 정보 콘솔 ---------- */
-.ck-console {
+/* ---------- 도로 화면 왼쪽 위: 내비 / 시계·온도 ---------- */
+.ck-nav {
   position: absolute;
-  left: 340px;
-  top: 566px;
-  width: 920px;
-  height: 368px;
-  box-sizing: border-box;
-  border-radius: 32px;
-  background: linear-gradient(#0c1118, #040609);
-  border: 2px solid #1e252e;
-  box-shadow: 0 0 0 3px #030405, 0 0 26px -10px var(--accent);
-}
-.ck-tile {
-  position: absolute;
-  top: 578px;
-  width: 210px;
-  height: 232px;
+  left: 186px;
+  top: 22px;
+  min-width: 196px;
+  height: 124px;
+  padding: 0 14px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   border-radius: 24px;
-  background: linear-gradient(#18212c, #0b1017);
-  border: 3px solid #2a323d;
-  overflow: hidden;
+  background: var(--panel);
+  border: 3px solid rgba(255, 255, 255, 0.14);
 }
-.ck-nav { left: 352px; }
-.ck-mode-tile { left: 1038px; }
 /* 내비: 큰 화살표 + 남은 거리 */
-.ck-nav.guide { border-color: var(--accent); box-shadow: 0 0 18px -2px var(--accent); }
-.ck-nav .nav-arrow { flex: 0 0 auto; width: 104px; height: 104px; fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
-.ck-nav-dist { font-size: 50px; font-weight: 900; white-space: nowrap; line-height: 1; }
-.ck-nav-flag { position: absolute; right: 12px; top: 10px; font-size: 44px; line-height: 1; }
-/* 내비가 꺼져 있을 때: 큰 시계 */
-.ck-clock-icon { font-size: 54px; line-height: 1; }
-.ck-clock { font-size: 66px; font-weight: 900; line-height: 1; letter-spacing: -2px; white-space: nowrap; }
+.ck-nav.guide { height: 168px; border-color: var(--accent); box-shadow: 0 0 18px -2px var(--accent); }
+.ck-nav .nav-arrow { flex: 0 0 auto; width: 96px; height: 96px; fill: none; stroke: #fff; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.ck-nav-dist { font-size: 46px; font-weight: 900; white-space: nowrap; line-height: 1; }
+.ck-nav-flag { position: absolute; right: 10px; top: 8px; font-size: 40px; line-height: 1; }
+.ck-clock { font-size: 62px; font-weight: 900; line-height: 1; letter-spacing: -2px; white-space: nowrap; }
 .ck-clock i { font-style: normal; display: inline-block; margin: 0 2px; animation: ck-colon 2s steps(1) infinite; }
 @keyframes ck-colon { 50% { opacity: 0.25; } }
-/* 주행 모드 그림 (🍃 😊 🔥 🤖) + 운전 점수 */
-.ck-mode-badge {
-  width: 118px;
-  height: 118px;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  font-size: 68px;
-  line-height: 1;
-  background: var(--panel);
-  border: 4px solid var(--accent);
-  box-shadow: 0 0 22px -2px var(--accent);
-}
-.ck-score { display: flex; align-items: center; gap: 6px; font-size: 50px; font-weight: 900; line-height: 1; }
-.ck-score i { font-style: normal; font-size: 38px; }
-.ck-score span:empty { display: none; }
+.ck-wx { font-size: 32px; line-height: 1; white-space: nowrap; }
+.ck-wx b { font-size: 36px; font-weight: 900; }
 
-/* 콘솔 안의 큰 버튼 (js/core/controls.js 가 data-console 이름으로 연결한다) */
+/* 맨 아래 가운데 큰 버튼 5개 (js/core/controls.js 가 data-console 이름으로 연결한다) */
 .ck-cbtns {
   position: absolute;
-  top: 820px;
-  width: 210px;
+  left: 412px;
+  top: 830px;
+  width: 776px;
   height: 104px;
   display: flex;
   gap: 10px;
 }
-.ck-cbtns.left { left: 352px; }
-.ck-cbtns.right { left: 1038px; }
 .ck-cbtn {
   flex: 1;
   min-width: 0;
@@ -562,14 +526,14 @@
 .ck .ck-halo { transition: opacity 0.6s; }
 .ck.off .ck-bezel-glow, .ck.off .ck-halo { opacity: 0; }
 .ck.off .ck-world { opacity: 0.4; }
-.ck.off .ck-limit, .ck.off .ck-gears, .ck.off .ck-fuel, .ck.off .ck-side-tile, .ck.off .ck-mode-tile { opacity: 0.35; }
+.ck.off .ck-limit, .ck.off .ck-fuel, .ck.off .ck-star-tile { opacity: 0.35; }
 .ck-offcard {
   position: absolute;
-  left: 574px;
-  top: 578px;
-  width: 452px;
-  min-height: 344px;
-  padding: 18px;
+  left: 548px;
+  top: 566px;
+  width: 504px;
+  height: 254px;
+  padding: 10px;
   box-sizing: border-box;
   border-radius: 28px;
   background: var(--panel);
@@ -581,11 +545,11 @@
   justify-content: center;
 }
 /* 반짝이는 시동 버튼 그림 + 누르는 손가락 */
-.ck-startbtn { width: 170px; height: 170px; animation: ck-pulse 1.2s ease-in-out infinite; }
+.ck-startbtn { width: 180px; height: 180px; animation: ck-pulse 1.2s ease-in-out infinite; }
 .ck-startbtn .ring { fill: #1a1206; stroke: #ff9a1f; stroke-width: 8; }
 .ck-startbtn .face { fill: #2a2f36; stroke: #0b0d10; stroke-width: 3; }
 .ck-startbtn .pw { fill: none; stroke: #ffb020; stroke-width: 8; stroke-linecap: round; }
-.ck-off-hand { position: absolute; left: 300px; top: 130px; font-size: 76px; line-height: 1; animation: ck-tap 1.2s ease-in-out infinite; }
+.ck-off-hand { position: absolute; left: 320px; top: 90px; font-size: 80px; line-height: 1; animation: ck-tap 1.2s ease-in-out infinite; }
 @keyframes ck-tap {
   0%, 100% { transform: translate(0, 0); }
   50% { transform: translate(-14px, -14px); }
@@ -593,8 +557,8 @@
 .ck-off-txt b { display: block; font-size: 40px; font-weight: 900; white-space: nowrap; }
 .ck-off-txt span { display: block; margin-top: 4px; font-size: 28px; font-weight: 700; color: #ffe066; }
 .ck.easy .ck-off-txt { display: none; }
-.ck:not(.easy) .ck-off-hand { top: 70px; }
-.ck:not(.easy) .ck-startbtn { width: 120px; height: 120px; }
+.ck:not(.easy) .ck-off-hand { top: 40px; }
+.ck:not(.easy) .ck-startbtn { width: 110px; height: 110px; }
 .ck.off .ck-offcard { display: flex; }
 .ck.off.info-on .ck-offcard { display: none; } /* 주유 중엔 정보창에 '주유 중' 막대가 보인다 */
 .ck.off .ck-cloud { animation-play-state: paused; }
@@ -610,12 +574,12 @@
    info-car(car-body, car-glass, tire, tire-psi, door), nav-arrow, nav-dist, nav-word, road-name, ap-state, clim-temps */
 .ck-info {
   position: absolute;
-  left: 574px;
-  top: 578px;
-  width: 452px;
-  height: 346px;
+  left: 548px;
+  top: 566px;
+  width: 504px;
+  height: 254px;
   box-sizing: border-box;
-  padding: 12px 18px 34px;
+  padding: 8px 18px 28px;
   display: flex;
   flex-direction: column;
   border-radius: 26px;
@@ -632,8 +596,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 10px;
-  height: 20px;
+  bottom: 6px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -672,8 +636,8 @@
 .ck .nav-word { font-size: 24px; font-weight: 700; text-align: center; color: #ffe066; }
 
 /* 위에서 본 내 차 (흰색): 타이어 공기압 · 문 열림 */
-.ck .info-car { flex: 0 0 auto; height: 224px; align-self: center; overflow: visible; }
-.ck .info-car .car-body { fill: #f5f7fa; stroke: var(--accent); stroke-width: 2.5; }
+.ck .info-car { flex: 0 0 auto; height: 206px; align-self: center; overflow: visible; }
+.ck .info-car .car-body { fill: var(--mycar, #f5f7fa); stroke: var(--accent); stroke-width: 2.5; }
 .ck .info-car .car-glass { fill: #1b2230; }
 .ck .tire { fill: #59606b; stroke: #0b0e12; stroke-width: 1; }
 .ck .tire.bad { fill: #ffb020; }
@@ -722,14 +686,20 @@
 .ck .info-title.icon ~ .info-big { font-size: 96px; text-shadow: 0 0 22px rgba(57, 211, 83, 0.5); padding: 0; }
 .ck .info-title.icon ~ .nav-arrow { width: 110px; height: 110px; }
 .ck .info-title.icon ~ .nav-dist { font-size: 64px; font-weight: 900; }
-.ck .info-title.icon ~ .info-bar.big { margin-top: 12px; height: 26px; border-radius: 13px; }
+.ck .info-title.icon ~ .info-bar.big { margin: 8px 34px 0 62px; height: 24px; border-radius: 13px; }
 .ck .info-title.icon ~ .off-hint { margin-top: 18px; font-size: 64px; color: #fff; }
 /* 점수 쪽: 큰 점수 아래 타일은 한 줄로 작게 */
 .ck .info-title.icon ~ .info-big + .info-tiles .info-tile { flex-direction: row; gap: 8px; padding: 4px 14px; max-width: 170px; }
 .ck .info-title.icon ~ .info-big + .info-tiles .info-tile i { font-size: 34px; }
 .ck .info-title.icon ~ .info-big + .info-tiles .info-tile b { font-size: 44px; }
 .ck .ck-info[data-page="score"] .info-title.icon ~ .info-big { font-size: 84px; }
-.ck-info[data-page="car"] .info-car { height: 236px; }
+/* 정보창이 낮고 넓다: 그림 제목은 왼쪽 위 구석에, 내용은 가운데 크게 */
+.ck .info-title.icon { position: absolute; left: 14px; top: 10px; }
+.ck .info-title.icon ~ .info-tiles { padding: 0 34px 0 62px; }
+.ck .info-title.icon ~ .nav-dist { margin-top: -6px; }
+.ck:not(.easy) .info-row { font-size: 21px; line-height: 1.05; }
+.ck:not(.easy) .info-row b { font-size: 25px; }
+.ck:not(.easy) .ck-info-page { gap: 5px; }
 
 /* ====================================================================================
    계기 모양들 (themes/cockpit/theme.js VARIANTS). 배치는 같고 큰 계기 두 개의 모양·부품·색만 다르다.
@@ -961,3 +931,9 @@
 .ck.v-space .ck-mneedle path { fill: #2af5ff; stroke: rgba(42, 245, 255, 0.3); }
 .ck.v-space .ck-mini-tick.major { stroke: #a36bff; }
 .ck.v-space .ck-mini-arc { stroke: #2a3a80; }
+
+/* 표지판: 가까워지면 크게, 처음 보는 표지판은 반짝 (js/signbook.js) */
+.ck-sign { transition: transform 0.35s; transform-origin: 50% 0; }
+.ck-sign.near { transform: scale(1.3); }
+.ck-sign.near + span { margin-top: 28px; }
+.ck-sign.new svg { filter: drop-shadow(0 0 10px #ffe14a) drop-shadow(0 0 4px #fff); }

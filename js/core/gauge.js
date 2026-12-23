@@ -44,9 +44,11 @@
       out += '<line class="' + (isMajor ? 'tick-major' : 'tick-minor') + (hot ? ' hot' : '') +
         '" x1="' + f(p0.x) + '" y1="' + f(p0.y) + '" x2="' + f(p1.x) + '" y2="' + f(p1.y) + '"/>';
       if (Math.abs(v / labelEvery - Math.round(v / labelEvery)) < 1e-6) {
-        var lp = polar(o.cx, o.cy, o.labelR, a);
+        // 옆쪽의 긴 숫자(200 …)는 눈금에 닿지 않게 안으로 조금
+        var txt = String(o.label ? o.label(v) : v);
+        var lp = polar(o.cx, o.cy, o.labelR - (o.tuck || 0) * (txt.length - 1) * Math.abs(Math.sin(rad(a))), a);
         out += '<text class="tick-label' + (hot ? ' hot' : '') + '" x="' + f(lp.x) + '" y="' + f(lp.y) +
-          '" text-anchor="middle" dominant-baseline="central">' + (o.label ? o.label(v) : v) + '</text>';
+          '" text-anchor="middle" dominant-baseline="central">' + txt + '</text>';
       }
     }
     return out;

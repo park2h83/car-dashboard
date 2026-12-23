@@ -1,5 +1,5 @@
 /* 길가 풍경·먼 배경·하늘·계절 (js/core/scenery.js 모양, js/core/scene.js 그리기). 도로 화면을 그리는 곳이 다 같이 쓴다:
-   위 도로 화면(#windshield), 운전 게임(.pg), 계기판 + 도로(.ck).
+   지금은 계기판 테마(.ck) 하나.
    - 색 변수는 세 곳이 같은 이름을 쓴다: --sky-top --sky-bot --grass-far --grass-near --hill-far --hill-near --haze
    - 뿌리의 data-sky="계절 계절-day|night|wet 하늘" (Dash.scene.skyClass) 에 따라 아래 규칙이 그 변수를 바꾼다.
      밤·비·터널 색은 각 테마의 .night .wet .tunnel 규칙이 그대로 이긴다 (이 파일은 테마 CSS 뒤에 불러온다). */
@@ -14,6 +14,16 @@
 .fl { stroke: var(--fl, #ff6fa5); stroke-width: 0.36; stroke-linecap: round; fill: none; }
 .wn { stroke: var(--wn, #e3f0f9); fill: none; }
 .wn2 { fill: var(--wn, #e3f0f9); }
+.wn3 { fill: var(--wn, #e3f0f9); opacity: 0.55; } /* 건물 옆면 창문 */
+/* 아스팔트 질감·연석 */
+.rd-tracks { fill: rgba(0, 0, 0, 0.09); }
+.rd-patch { fill: rgba(0, 0, 0, 0.13); }
+.rd-speck { fill: rgba(255, 255, 255, 0.2); }
+.rd-curb { fill: var(--curb, #e3e6ea); }
+.rd-curb-face { fill: #8e959e; }
+.night .rd-curb { fill: #474e58; }
+.night .rd-curb-face { fill: #23282f; }
+.night .wn3 { fill: #ffd76a; }
 .sc-num { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- 땅 띠 ---------- */
@@ -133,9 +143,7 @@
   --hill-far: #b592bd; --bd-city: #b99ab8; --bd-city2: #8f7fa8;
 }
 /* 구름 많은 날·눈 오는 날·노을엔 테마가 그린 해를 숨긴다 */
-[data-sky~="cloudy"] .pg-sun, [data-sky~="snow"] .pg-sun, [data-sky~="sunset"] .pg-sun,
-[data-sky~="cloudy"] .ck-sun, [data-sky~="snow"] .ck-sun, [data-sky~="sunset"] .ck-sun,
-[data-sky~="cloudy"] .ws-sun, [data-sky~="snow"] .ws-sun, [data-sky~="sunset"] .ws-sun { display: none; }
+[data-sky~="cloudy"] .ck-sun, [data-sky~="snow"] .ck-sun, [data-sky~="sunset"] .ck-sun { display: none; }
 
 /* ---------- 계절 ---------- */
 /* 잎·꽃 색 (낮·밤·비·터널 안 모두) */

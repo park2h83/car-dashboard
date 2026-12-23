@@ -39,16 +39,13 @@
   var emergencyTimer = 0;
   var cancelAfterChange = false; // 차선 변경이 끝나면 깜빡이를 끈다
   var blockedTimer = 0;
-  var WHEEL_TURN = 0.2;          // 핸들을 이만큼(약 90°) 돌리면 그쪽 차선으로 한 칸 (5살도 쉽게)
-  var wheelLatched = false;      // 한 칸 옮긴 뒤 핸들이 가운데로 돌아와야 다음 칸
-  var hintTimer = 0;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   function maxCars(lanes) { return lanes === 1 ? 1 : lanes === 2 ? 3 : lanes === 3 ? 4 : 5; }
 
   // 그 차가 그 차선에 (걸쳐) 있는지: 차선을 옮기는 중이면 떠나는 차선과 들어가는 차선 둘 다
-  function inLane(c, lane) { return Math.abs(c.lane - lane) < 0.95 || c.toLane === lane; }
+  function inLane(c, lane) { if (c.off) return false; return Math.abs(c.lane - lane) < 0.95 || c.toLane === lane; }
 
   function laneFree(s, lane, from, to) {
     for (var i = 0; i < s.cars.length; i++) {
@@ -183,7 +180,11 @@
 
   function updateCars(s, dt) {
     var mine = s.gear === 'R' ? -s.speed : s.speed;
+    // 막다른 삼거리: 앞차들은 그 앞에서 천천히 옆길로 꺾어 나간다 (c.off = 이미 꺾은 차, scene.js 가 옆모습으로 그린다)
+    var end = null;
+    s.objects.forEach(function (o) { if (o.cross && o.cross.end) end = o.at - s.roadDist + 5.5; });
     s.cars.forEach(function (c) {
+      c.off = end != null && !c.scripted && c.gap > end + 2 ? c.gap - end : 0;
       if (c.toLane == null) c.toLane = Math.round(c.lane);
       // 차선은 천천히 옮겨 간다
       if (c.lane !== c.toLane) c.lane = U.moveToward(c.lane, c.toLane, CAR_LANE_RATE * dt);
@@ -210,7 +211,8 @@
       var behindMe = inLane(c, s.lane) && c.gap < 0 && c.gap > -20 - (c.len || CAR_LEN);
       if (behindMe) desired = Math.min(desired, s.speed);
       // 빨간불·건너는 사람·동물 앞에서는 정지선에 선다
-      if (line != null) desired = Math.min(desired, Math.max(0, line * 1.6));
+      if (line != null && !c.off) desired = Math.min(desired, Math.max(0, line * 1.6));
+      if (end != null && c.gap > end - 45) desired = Math.min(desired, 28);
       // 공사·낙석으로 막힌 차선이면 옆 차선으로 비킨다
       if (settled && Dash.roadside.laneBlocked(s, c.lane, c.gap, 70)) sidestep(s, c);
       if (c.emergency) {
@@ -230,7 +232,7 @@
       }
     });
     s.cars = s.cars.filter(function (c) {
-      return c.scripted || (c.gap < DESPAWN_AHEAD && c.gap > DESPAWN_BEHIND && Math.ceil(c.lane) < s.lanes && c.toLane < s.lanes);
+      return c.scripted || (!(c.off > 40) && c.gap < DESPAWN_AHEAD && c.gap > DESPAWN_BEHIND && Math.ceil(c.lane) < s.lanes && c.toLane < s.lanes);
     });
 
     spawnTimer -= dt;
@@ -288,56 +290,7 @@
     s.blindSpot.right = s.lane < s.lanes - 1 && !besideFree(s, s.lane + 1);
   }
 
-  // 앞유리 화면에서 핸들로 차선 바꾸기: 돌리면 한 칸 쏙, 놓으면 차선 가운데로.
-  // 옆에 차가 있거나 공사 중이면 옮기지 않고 알려 준다. 깜빡이 없이 바꿔도 점수는 빼지 않는다.
-  function wheelLaneChange(s, dt) {
-    hintTimer = Math.max(0, hintTimer - dt);
-    var steer = s.steer;
-    if (Math.abs(steer) < WHEEL_TURN * 0.5) wheelLatched = false;
-    if (!s.driveView || s.parking.on || wheelLatched || Math.abs(steer) < WHEEL_TURN) return;
-    // 갈림길 바로 앞에서는 핸들이 '돌기'용이다 (운전 코치)
-    var n = s.nav;
-    if (n.on && (n.turn === 'left' || n.turn === 'right') && n.turnDist < 0.15) { wheelLatched = true; return; }
-    wheelLatched = true;
-    if (s.autopilot.on) {
-      if (hintTimer <= 0) { hintTimer = 4; U.say(s, '🤖 지금은 AI 가 운전해요. 자율주행을 끄면 핸들로 운전해요'); }
-      return;
-    }
-    var dir = steer < 0 ? -1 : 1;
-    var target = s.lane + dir;
-    if (s.speed < 2 && !Dash.roadside.laneBlocked(s, s.lane, 0, 40)) {
-      if (hintTimer <= 0) { hintTimer = 3; U.say(s, '엑셀을 밟고 달리면서 핸들을 돌려요'); }
-      return;
-    }
-    if (target < 0 || target >= s.lanes) {
-      U.emit(s, 'bump', { hard: false });
-      if (hintTimer <= 0) { hintTimer = 3; U.say(s, (dir < 0 ? '왼쪽' : '오른쪽') + '에는 차선이 없어요'); }
-      return;
-    }
-    if (Dash.roadside.laneBlocked(s, target, 0, 40)) {
-      if (hintTimer <= 0) { hintTimer = 3; U.say(s, '🚧 그 차선은 공사 중이라 못 가요'); }
-      return;
-    }
-    if (dir < 0 ? s.blindSpot.left : s.blindSpot.right) {
-      // 안전장치: 옆 차가 있으면 핸들을 돌려도 옮기지 않는다
-      U.emit(s, 'chime');
-      U.say(s, '🚗 ' + (dir < 0 ? '왼쪽' : '오른쪽') + '에 차가 있어요! 지나가면 다시 해요');
-      return;
-    }
-    var signaled = dir < 0 ? s.turnLeft : s.turnRight;
-    s.lane = target;
-    cancelAfterChange = signaled;
-    if (signaled) {
-      U.say(s, '👍 깜빡이 켜고 차선 바꾸기, 최고!');
-      U.emit(s, 'good'); // 칭찬 소리 + 운전 점수 (score.js)
-    } else if (hintTimer <= 0) {
-      hintTimer = 8;
-      U.say(s, '차선을 바꿨어요! 다음엔 깜빡이도 켜 볼까? 😊');
-    }
-  }
-
   function updateLaneChange(s, dt) {
-    wheelLaneChange(s, dt);
     var dir = s.hazard ? 0 : s.turnLeft ? -1 : s.turnRight ? 1 : 0;
     s.signalTimer = dir ? s.signalTimer + dt : 0;
     blockedTimer = Math.max(0, blockedTimer - dt);
@@ -347,18 +300,16 @@
     var myLaneBlocked = Dash.roadside.laneBlocked(s, s.lane, 0, 40);
     if (myLaneBlocked && !dir && s.speed < 1 && s.gear === 'D' && !s.autopilot.on && blockedTimer <= 0) {
       blockedTimer = 6;
-      U.say(s, s.driveView ? '🚧 길이 막혔어요! 핸들을 돌려 옆 차선으로 가요' : '🚧 길이 막혔어요! 깜빡이를 켜서 옆 차선으로 가요');
+      U.say(s, '🚧 길이 막혔어요! 깜빡이를 켜서 옆 차선으로 가요');
     }
-    // 앞유리 화면에서는 아이가 핸들로 바꾼다 (깜빡이만으로는 자율주행일 때만)
-    var bySignal = !s.driveView || s.autopilot.on;
     // 쉬운 모드는 깜빡이를 켜면 더 빨리 옮겨 간다. 그쪽에 차선이 없으면 알려 준다
     var waitSignal = s.easy ? SIGNAL_TO_CHANGE / 2 : SIGNAL_TO_CHANGE;
-    if (bySignal && dir && settled && s.signalTimer > waitSignal && s.easy && !s.autopilot.on &&
+    if (dir && settled && s.signalTimer > waitSignal && s.easy && !s.autopilot.on &&
         (s.lane + dir < 0 || s.lane + dir >= s.lanes) && blockedTimer <= 0 && !(s.nav.on && s.nav.turn === (dir < 0 ? 'left' : 'right'))) {
       blockedTimer = 4;
       U.say(s, (dir < 0 ? '왼쪽' : '오른쪽') + '에는 차선이 없어요');
     }
-    if (bySignal && dir && settled && s.signalTimer > waitSignal && (s.speed > 2 || s.autopilot.on || myLaneBlocked)) {
+    if (dir && settled && s.signalTimer > waitSignal && (s.speed > 2 || s.autopilot.on || myLaneBlocked)) {
       var target = s.lane + dir;
       if (target >= 0 && target < s.lanes) {
         if (Dash.roadside.laneBlocked(s, target, 0, 40)) {
@@ -381,7 +332,7 @@
       // 그쪽에 차선이 없으면 깜빡이는 다음 갈림길에서 돌 때까지 켜 둔다
     }
 
-    s.laneX = U.moveToward(s.laneX, s.lane, LANE_CHANGE_RATE * (s.speed > 5 ? 1 : 0.5) * dt);
+    s.laneX = U.moveToward(s.laneX, s.lane, LANE_CHANGE_RATE * (s.laneX > s.lanes - 1 ? 2.2 : s.speed > 5 ? 1 : 0.5) * dt); // 차선이 줄어든 곳에서는 얼른 합류
     if (cancelAfterChange && Math.abs(s.laneX - s.lane) < 0.01) {
       s.laneX = s.lane;
       cancelAfterChange = false;

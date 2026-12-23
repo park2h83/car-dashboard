@@ -30,9 +30,10 @@
   var BLINK_PERIOD = 0.4;
 
   var FUEL_TANK_L = 50;
-  // 놀이용: 연료가 실제보다 빨리 줄어서 게이지 움직임이 보이게 한다
-  var GAME_DRAIN = 15;
-  var REFUEL_PER_SEC = 0.01;   // 주유 속도 (가득 = 약 100초)
+  // 놀이용: 실제보다 조금만 빨리 줄어든다. 가득 채우면 엑셀을 내내 꾹 밟아도 50분쯤, 살살 달리면 두세 시간
+  // (예전 15배는 꾹 밟으면 10분 만에 떨어져서 너무 빨랐다 — 사용자 요청)
+  var GAME_DRAIN = 3;
+  var REFUEL_PER_SEC = 0.02;   // 주유 속도 (가득 = 약 50초)
 
   var LOW_FUEL = 0.12;
   var LOW_TIRE_PSI = 28;

@@ -2,8 +2,9 @@
 // 사람·고라니·오리, 라바콘·돌, 터널, 앞유리의 빗방울과 와이퍼.
 // 1600x680 좌표 기준으로 그린다. 테마가 create() 로 하나 만들어 매 프레임 render() 한다.
 //
-//   var scene = Dash.scene.create({ egoColor: '#f5f7fa' });
-//   var out = scene.render(state, dt);  // { road, beam, sprites, glass, backdrop } 각각 <g> 안에 넣는다
+//   var scene = Dash.scene.create({ scenery: true });
+//   var out = scene.render(state, dt);  // { road, beam, sprites, glass, backdrop }. sprites 말고는 문자열이라 <g> 안에 넣고,
+//   Dash.scene.painter(<g>)(out.sprites);  // sprites 는 물건 목록: 이름표(key)로 같은 것을 찾아 움직인 값만 고친다 (훨씬 부드럽다)
 //   (밤에는 road 위에 어둠을 덮고 그 위에 beam(전조등 불빛)을 그린다)
 //   opts.scenery 를 주면 길 종류마다 다른 풍경을 그린다 (js/core/scenery.js): 길가의 집·건물·나무, 강·바다·모래밭 같은 땅 띠,
 //   가드레일·방음벽·다리 난간, 다리 주탑, 터널 입구·출구, 도착 문. backdrop 은 먼 배경(산·스카이라인·섬 …)으로
@@ -33,7 +34,7 @@
   var WALL_CUTS = [26, 80]; // 담은 가까운 것·중간·먼 것 세 토막으로 나눠 그린다 (뒤의 건물을 가리는 순서)
   var TUNNEL_LIGHT_EVERY = 12;
   var STREETLIGHT_EVERY = 40; // 시내 길 가로등 간격
-  var SIGN_BEFORE = { light: 80, crosswalk: 0 }; // 표지판이 물건보다 얼마나 앞에 서 있는지 (기본 50m)
+  var SIGN_BEFORE = { light: 70, crosswalk: 0, stop: 3, bike: 0, toll: 110, rail: 70 }; // 표지판이 물건보다 얼마나 앞에 서 있는지 (기본 50m)
 
   // ---- 앞유리 (빗방울·와이퍼) ----
   var GLASS0 = { x0: 470, x1: 1130, y0: 110, y1: 640 };
@@ -51,6 +52,7 @@
   }
 
   function f1(n) { return Math.round(n * 10) / 10; }
+  function f2(n) { return Math.round(n * 100) / 100; }
   function f1h(n) { return Math.round(n * 1000) / 1000; } // 차 모양(m 단위)은 더 촘촘하게
   function rand(a, b) { return a + Math.random() * (b - a); }
 
@@ -157,7 +159,6 @@
   //   glass, wipers  빗방울이 맺히는 영역 {x0,x1,y0,y1}, 와이퍼 [{px,py,len}]
   function create(opts) {
     opts = opts || {};
-    var egoColor = opts.egoColor || '#f5f7fa';
     var fp = !!opts.firstPerson;
     var cam = !fp && (opts.zoom != null || opts.camH != null || opts.egoDist != null || opts.horizon != null || opts.bottom != null);
     // 시점마다 카메라 값을 따로 쓴다 (아래 함수들은 이 값들을 본다)
@@ -177,6 +178,10 @@
     var GLASS = fp ? FP.GLASS : GLASS0, WIPERS = fp ? FP.WIPERS : WIPERS0;
     if (opts.glass) GLASS = opts.glass;
     if (opts.wipers) WIPERS = opts.wipers;
+    var EGO_BASE = Z_EGO, CAM_BASE = CAM_H;
+    var dolly = 0;       // 엑셀을 밟으면 내 차가 살짝 앞으로, 브레이크엔 뒤로 (m). 카메라가 그만큼 처지는 느낌
+    var bounce = 0;
+    var visX = null, visV = 0; // 화면 속 내 차의 가로 위치(차선)와 옮겨 가는 빠르기: 용수철처럼 부드럽게 따라간다
     var Z_SAMPLES = zSamples(Z_NEAR);
     var Z_COARSE = zSamples(Z_NEAR, 1.34); // 땅 띠·담처럼 넓은 것은 듬성듬성
     var TUN_H = Math.max(6.5, CAM_H + 2.5); // 터널 천장 높이 (카메라보다 높게)
@@ -250,41 +255,24 @@
     function place(x, z, inner, flip, cls, h, grow) {
       var p = proj(x, z, h || 0);
       var k = F / z;
-      return '<g' + (cls ? ' class="' + cls + '"' : '') + ' transform="translate(' + f1(p[0]) + ' ' + f1(p[1]) + ') scale(' + f1(flip ? -k : k) + ' ' + f1h(grow != null ? k * grow : k) + ')">' + inner + '</g>';
+      return '<g' + (cls ? ' class="' + cls + '"' : '') + ' transform="translate(' + f1(p[0]) + ' ' + f1(p[1]) + ') scale(' + f1h(flip ? -k : k) + ' ' + f1h(grow != null ? k * grow : k) + ')">' + inner + '</g>';
     }
+    // 같은 물건은 이름표(key)로 이어서 자리만 옮긴다 (painter)
+    function item(list, key, x, z, art, flip, cls, h, grow, dz) {
+      var p = proj(x, z, h || 0), k = F / z;
+      list.push({ z: z + (dz || 0), key: key, art: art, cls: cls || '',
+        t: 'translate(' + f2(p[0]) + ' ' + f2(p[1]) + ') scale(' + f1h(flip ? -k : k) + ' ' + f1h(grow != null ? k * grow : k) + ')' });
+    }
+    function shape(list, key, z, cls, d, fill) { list.push({ z: z, key: key, cls: cls, d: d, fill: fill || '' }); }
 
     function zOf(s, d) { return FRONT + d; }
 
     // (x, z) 땅 위의 점들로 다각형
     function groundPath(pts) { return pathOf(pts.map(function (p) { return proj(p[0], Math.max(Z_NEAR, p[1]), 0); })); }
 
-    // 갈림길: 앞에 옆길이 보이고, 그 전에 내 차선 바닥에 꺾인 화살표 (아이가 '저기서 도는구나'를 알게)
-    var SIDE_W = 12;
-    function junctionSvg(s, width) {
-      var r = s.road;
-      if (!r || s.inTunnel || (r.cur.turn !== 'left' && r.cur.turn !== 'right')) return '';
-      var zj = FRONT + (r.cur.km - r.pos) * 1000;
-      if (zj > 230 || zj + SIDE_W < Z_NEAR) return '';
-      var dir = r.cur.turn === 'left' ? -1 : 1;
-      var xa = dir < 0 ? -0.6 : width + 0.6, xb = dir < 0 ? -70 : width + 70;
-      var out = '<path class="rd-surface" d="' + groundPath([[xa, zj], [xb, zj], [xb, zj + SIDE_W], [xa, zj + SIDE_W]]) + '"/>';
-      // 옆길 가운데 점선
-      var dash = '', zm = zj + SIDE_W / 2;
-      for (var x = 2; x < 60; x += 6) {
-        var x0 = xa + dir * x, x1 = xa + dir * (x + 3);
-        dash += groundPath([[x0, zm - 0.08], [x1, zm - 0.08], [x1, zm + 0.08], [x0, zm + 0.08]]);
-      }
-      out += '<path class="rd-dash" d="' + dash + '"/>';
-      // 바닥 화살표: 갈림길 15~60m 앞, 내 차선에
-      // 멀리서는 갈림길 22m 앞 바닥에, 가까워지면 내 차 바로 앞에 붙어서 따라온다
-      var za = Math.max(FRONT + 2, zj - 22);
-      if (za + 10 < zj + SIDE_W && za < 120) {
-        var cx = (s.lane + 0.5) * LANE_W;
-        var shape = [[-0.3, 0], [0.3, 0], [0.3, 7], [0.8, 7], [0.8, 5.6], [1.6, 8], [0.8, 10.4], [0.8, 9], [-0.3, 9]];
-        out += '<path d="' + groundPath(shape.map(function (p) { return [cx + dir * p[0], za + p[1]]; })) + '" fill="rgba(255,255,255,0.88)"/>';
-      }
-      return out;
-    }
+    // 갈림길·철길·요금소 그림은 js/core/crossart.js. 거기에 주는 도구 모음
+    var X = Dash.crossart, SIDE_W = X.SIDE_W;
+    var kit = { proj: proj, strip: strip, ground: groundPath, path: pathOf, item: item, shape: shape, F: F, NEAR: Z_NEAR, LANE_W: LANE_W, FRONT: 0, w: 0, z: null, end: null };
 
     // 깜빡이를 켜면 옮겨 갈 차선으로 주황 화살표 (깜빡임에 맞춰 밝아졌다 어두워졌다)
     function laneArrowSvg(s) {
@@ -310,7 +298,7 @@
     var SC = Dash.scenery;
     // 이번 프레임에 보이는 구간들: cur 지금 구간, nxt 곧게 이어지는 다음 구간(없으면 null),
     // zEnd 지금 구간 끝까지(m, 카메라 기준), zB 풍경이 바뀌는 곳(nxt 가 없으면 아주 멀리), parts [[구간, z0, z1]]
-    var view = { cur: null, nxt: null, zEnd: 1e9, zB: 1e9, width: 0, jside: -1, jz: -1e9, parts: [], portal: false, night: false, cls: 'scn' };
+    var view = { cur: null, nxt: null, zEnd: 1e9, zB: 1e9, width: 0, streets: [], roadEnd: 1e9, parts: [], portal: false, night: false, cls: 'scn' };
 
     function prepare(s) {
       var r = s.road, cur = r ? r.cur : null;
@@ -320,15 +308,21 @@
       v.zEnd = cur ? (cur.km - r.pos) * 1000 : 1e9;
       v.nxt = cur && Dash.road.nextStraight ? Dash.road.nextStraight(s) : null;
       v.zB = v.nxt ? v.zEnd : 1e9;
-      v.jside = cur && cur.turn === 'left' ? 0 : cur && cur.turn === 'right' ? 1 : -1;
-      v.jz = cur ? FRONT + v.zEnd : -1e9;
+      kit.FRONT = FRONT;
+      kit.w = v.width;
+      kit.z = function (o) { return FRONT + o.at - s.roadDist; };
+      v.streets = s.inTunnel || !cur ? [] : X.streets(kit, s);
+      // 막다른 삼거리: 도로와 길가 풍경은 거기까지만
+      kit.end = null;
+      v.streets.forEach(function (t) { if (t.end) kit.end = t; });
+      v.roadEnd = kit.end ? kit.end.z1 : 1e9;
       // 밤에는 길가 것들을 어두운 색으로 그린다 (scenery.js nightOf, 클래스도 scd 로 — 테마의 '.night .scn 흐리게' 규칙을 피한다)
       v.night = !!s.night && !s.inTunnel;
       v.cls = v.night ? 'scd' : 'scn';
       v.portal = !!(ANY && v.nxt && v.nxt.tunnel && !s.inTunnel && v.zB < 420);
       v.parts = [];
       if (!FULL || !cur || !SC || cur.tunnel) return;
-      if (v.zB > Z_NEAR + 0.5) v.parts.push([cur, Z_NEAR, v.zB]);
+      if (v.zB > Z_NEAR + 0.5) v.parts.push([cur, Z_NEAR, Math.min(v.zB, Math.max(Z_NEAR + 0.6, v.roadEnd))]);
       if (v.nxt && !v.nxt.tunnel && v.zB < Z_FAR) v.parts.push([v.nxt, Math.max(Z_NEAR, v.zB), 1e9]);
     }
 
@@ -369,7 +363,15 @@
           var z0 = pt[1], z1 = Math.min(pt[2], Z_FAR);
           var ranges = [[z0, z1]];
           // 갈림길 옆길 자리는 비운다
-          if (side === view.jside && view.jz < z1 && view.jz + SIDE_W > z0) ranges = [[z0, view.jz - 1], [view.jz + SIDE_W + 1, z1]];
+          view.streets.forEach(function (t) {
+            if (!(side ? t.R : t.L)) return;
+            var cut = [];
+            ranges.forEach(function (r) {
+              if (t.z0 > r[1] || t.z1 < r[0]) return cut.push(r);
+              cut.push([r[0], t.z0 - 1], [t.z1 + 1, r[1]]);
+            });
+            ranges = cut;
+          });
           for (var i = 0; i < walls.length; i++) {
             var x = side ? w + 0.6 + walls[i][0] : -0.6 - walls[i][0];
             for (var j = 0; j < ranges.length; j++) {
@@ -377,7 +379,7 @@
               for (var c = 0; c <= WALL_CUTS.length && a < end - 0.5; c++) {
                 var b = c < WALL_CUTS.length ? Math.min(end, WALL_CUTS[c]) : end;
                 if (b <= a + 0.5) continue;
-                list.push({ z: a, svg: '<path class="' + view.cls + ' ' + walls[i][2] + '" d="' + wall(x, coarse(a, b), walls[i][1], walls[i][3]) + '"/>' });
+                shape(list, 'w' + pt[0].scene + side + i + j + c, a, view.cls + ' ' + walls[i][2], wall(x, coarse(a, b), walls[i][1], walls[i][3]));
                 a = b;
               }
             }
@@ -387,6 +389,13 @@
     }
 
     // 길 옆에 줄지어 선 것들. 같은 자리(달린 거리 기준 격자)에는 늘 같은 것이 선다
+    function inStreet(side, z, keep) {
+      for (var i = 0; i < view.streets.length; i++) {
+        var t = view.streets[i];
+        if ((side ? t.R : t.L) && z > t.z0 - keep * 1.6 && z < t.z1 + keep) return true;
+      }
+      return false;
+    }
     function addRow(list, row, ri, side, z0, z1, dist) {
       var e = row.e, w = view.width;
       var far = Math.min(z1, row.z || SCENERY_FAR);
@@ -394,12 +403,33 @@
       for (var tz = Math.ceil((dist + Math.max(z0, Z_NEAR)) / e) * e - dist; tz < far; tz += e) {
         var h = Math.imul(Math.round((dist + tz) / e) * 2 + side + ri * 7919 + 7, 2654435761) >>> 0;
         if (row.skip && h % row.skip === 0) continue;
-        if (side === view.jside && tz > view.jz - keep && tz < view.jz + SIDE_W + keep) continue;
+        if (inStreet(side, tz, keep)) continue;
         var off = row.o + (row.j ? (h >>> 4) % 97 / 97 * row.j : 0);
         // 멀리서 불쑥 나타나지 않게 끝 30m 에서는 땅에서 쑥 자라난다 (흐리게 하는 것보다 그리기가 싸다)
         var art = row.it[(h >>> 11) % row.it.length];
-        list.push({ z: tz + 0.02, svg: place(side ? w + 0.6 + off : -0.6 - off, tz, view.night ? SC.nightOf(art) : art, false, view.cls, 0,
-          tz > far - 30 ? (far - tz) / 30 : 1) });
+        var grow = tz > far - 30 ? (far - tz) / 30 : 1, cx = side ? w + 0.6 + off : -0.6 - off;
+        var key = 'o' + view.scene + side + ri + '_' + Math.round((dist + tz) / e);
+        item(list, key, cx, tz, view.night ? SC.nightOf(art) : art, false, view.cls, 0, grow, 0.02);
+        if (SC.BOX[art] && tz < 190) boxSides(list, key, SC.BOX[art], cx, tz, side, grow);
+      }
+    }
+
+    // 집·건물의 옆면과 비탈 지붕: 상자처럼 입체로 보인다. b = { w 반너비, h 높이, d 깊이, c 색, ridge·roof 지붕, floors 창문 줄 }
+    function boxSides(list, key, b, cx, z, side, grow) {
+      var dir = side ? -1 : 1, x = cx + dir * b.w, z1 = z + b.d, h = b.h * grow;
+      function q(xa, ha, xb, hb) { return pathOf([proj(xa, z, ha), proj(xb, z, hb), proj(xb, z1, hb), proj(xa, z1, ha)]); }
+      shape(list, key + 's', z + 0.05, view.cls, q(x, 0, x, h), SC.sideColor(b.c, side, view.night));
+      if (b.ridge) shape(list, key + 'r', z + 0.04, view.cls, q(cx + dir * (b.w + 0.6), h, cx, b.ridge * grow), SC.sideColor(b.roof, side, view.night));
+      if (b.floors && z < 95 && grow === 1) {
+        var d = '', n = Math.min(b.floors, 8), cuts = b.d > 9 ? 3 : 2, part = b.d / cuts;
+        for (var i = 0; i < n; i++) {
+          var y0 = b.sill + i * b.step, y1 = y0 + b.step * 0.5;
+          for (var j = 0; j < cuts; j++) {
+            var za = z + part * (j + 0.2), zb = z + part * (j + 0.8);
+            d += pathOf([proj(x, za, y0), proj(x, za, y1), proj(x, zb, y1), proj(x, zb, y0)]);
+          }
+        }
+        shape(list, key + 'w', z + 0.03, view.cls + ' wn3', d);
       }
     }
 
@@ -470,7 +500,7 @@
 
     // 종류마다 하나씩 있는 큰 것들: 다리 주탑, 가로지르는 다리, 안내판, 대관람차, 날아오르는 비행기
     function addFeatures(list, s) {
-      var dist = s.roadDist, w = view.width;
+      var dist = s.roadDist - dolly, w = view.width;
       view.parts.forEach(function (pt) {
         var seg = pt[0], kind = seg.scene;
         var z0 = Math.max(pt[1], Z_NEAR + 0.5), z1 = Math.min(pt[2], 300);
@@ -557,10 +587,10 @@
       var g = view.cur;
       if (!ANY || !g || !SC || s.inTunnel) return '';
       var sky = !FULL || s.night || s.rainLevel > 0.2 ? '' : s.sky;
-      var key = g.scene + '|' + (g.side || '') + '|' + (g.far || '') + '|' + sky;
+      var key = g.scene + '|' + (g.side || '') + '|' + (g.far || '') + '|' + sky + (sky && s.rainbow > 0 ? 'R' : '');
       if (key !== bdKey) {
         bdKey = key;
-        var inner = SC.backdrop(g.scene, g.side, g.far, sky);
+        var inner = (sky && s.rainbow > 0 ? SC.RAINBOW : '') + SC.backdrop(g.scene, g.side, g.far, sky);
         bdSvg = inner ? '<g class="sc-bd" transform="translate(' + CX + ' ' + H0 + ') scale(' + f1h(BD_K) + ')">' + inner + '</g>' : '';
       }
       return bdSvg;
@@ -582,12 +612,55 @@
       return '<path class="sc-flake ' + kind + '" d="' + d + '" stroke-width="' + f1(FLAKES[kind][1] * BD_K) + '"/>';
     }
 
+    // 아스팔트 질감: 바퀴 자국 두 줄, 고친 자국, 잔돌 (달리면 흘러가서 빠르기가 느껴진다)
+    function textureSvg(s, dist, width) {
+      var tracks = '', patch = '', speck = '', i, z;
+      var tz = Math.max(Z_NEAR + 0.6, Math.min(120, view.roadEnd));
+      var zs = coarse(Z_NEAR, tz);
+      for (i = 0; i < s.lanes; i++) {
+        var c = (i + 0.5) * LANE_W;
+        tracks += strip(c - 1.05, c - 0.55, zs) + strip(c + 0.55, c + 1.05, zs);
+      }
+      for (z = Math.ceil((dist + Z_NEAR) / 11) * 11 - dist; z < Math.min(95, tz - 6); z += 11) {
+        var h = Math.imul(Math.round((dist + z) / 11), 2654435761) >>> 0;
+        if (h % 5 > 1) continue;
+        var x = (h >>> 8) % 100 / 100 * (width - 2), len = 2 + (h >>> 16) % 5;
+        patch += strip(x, x + 0.9 + (h >>> 20) % 3 * 0.5, [z, z + len]);
+      }
+      for (z = Math.ceil((dist + Z_NEAR) / 1.6) * 1.6 - dist; z < Math.min(26, tz); z += 1.6) {
+        var g = Math.imul(Math.round((dist + z) / 1.6), 2246822519) >>> 0;
+        for (i = 0; i < 3; i++) {
+          var sx = (g >>> (i * 9)) % 509 / 509 * width;
+          speck += strip(sx, sx + 0.07, [z + i * 0.4, z + i * 0.4 + 0.22]);
+        }
+      }
+      return '<path class="rd-tracks" d="' + tracks + '"/><path class="rd-patch" d="' + patch + '"/><path class="rd-speck" d="' + speck + '"/>';
+    }
+
+    // 인도가 있는 길의 연석 (윗면 + 길 쪽 옆면)
+    function curbSvg(width) {
+      var top = '', face = '';
+      view.parts.forEach(function (pt) {
+        for (var side = 0; side < 2; side++) {
+          var bands = SC.sideOf(pt[0], side).bands;
+          if (!bands || bands[0][2] !== 'gr-walk') continue;
+          var zs = coarse(pt[1], Math.min(pt[2], 130));
+          if (zs[zs.length - 1] <= zs[0]) continue;
+          var x = side ? width + 0.6 : -0.6, o = side ? 0.22 : -0.22;
+          top += strip(Math.min(x, x + o), Math.max(x, x + o), zs, 0.14);
+          face += wall(x, zs, 0.14);
+        }
+      });
+      return '<path class="rd-curb-face" d="' + face + '"/><path class="rd-curb" d="' + top + '"/>';
+    }
+
     // ---- 바닥: 도로, 차선, 횡단보도, 방지턱, 터널 벽 ----
     function roadSvg(s) {
       var width = s.lanes * LANE_W;
-      var dist = s.roadDist;
+      var dist = s.roadDist - dolly; // 카메라 기준 거리 (땅에 그린 무늬)
       var out = '';
       var school = s.road && s.road.cur.school;
+      var rz = view.roadEnd < Z_FAR ? samples(Z_NEAR, Math.max(Z_NEAR + 0.3, view.roadEnd)) : Z_SAMPLES;
 
       // 가까운 것이 먼 것을 가리게: 터널 입구가 있으면 그 뒤로는 그리지 않는다
       var zLimit = view.portal ? view.zB : 1e9;
@@ -603,22 +676,24 @@
         if (hillK > 0) out += '<rect class="rd-land" x="' + (CX - 2400) + '" y="' + f1(H0 - F * hillK - 1) + '" width="4800" height="' + f1(F * hillK + 3) + '"/>';
         out += bandsSvg();
       }
-      out += '<path class="rd-surface' + (school ? ' school' : '') + '" d="' + strip(-0.6, width + 0.6, Z_SAMPLES) + '"/>';
-      out += '<path class="rd-center" d="' + strip(-0.32, -0.18, Z_SAMPLES) + strip(-0.12, 0.02, Z_SAMPLES) + '"/>';
-      out += '<path class="rd-edge" d="' + strip(width - 0.1, width + 0.05, Z_SAMPLES) + '"/>';
+      out += '<path class="rd-surface' + (school ? ' school' : '') + '" d="' + strip(-0.6, width + 0.6, rz) + '"/>';
+      if (!s.inTunnel) out += curbSvg(width);
+      out += textureSvg(s, dist, width);
+      out += '<path class="rd-center" d="' + strip(-0.32, -0.18, rz) + strip(-0.12, 0.02, rz) + '"/>';
+      out += '<path class="rd-edge" d="' + strip(width - 0.1, width + 0.05, rz) + '"/>';
       var marks = '';
       var phase = dist % (DASH_LEN + DASH_GAP);
-      for (var i = 1; i < s.lanes; i++) marks += dashes(i * LANE_W, phase, 220);
+      for (var i = 1; i < s.lanes; i++) marks += dashes(i * LANE_W, phase, Math.min(220, view.roadEnd - 4));
       out += '<path class="rd-dash" d="' + marks + '"/>';
-      out += junctionSvg(s, width) + laneArrowSvg(s);
+      out += X.groundSvg(kit, s) + laneArrowSvg(s);
 
       // 바닥에 그려진 것들
       var zebra = '', stop = '', bumpY = '', bumpW = '', closed = '';
       s.objects.forEach(function (o) {
-        var z = zOf(s, o.at - dist);
+        var z = zOf(s, o.at - s.roadDist);
         if (z < Z_NEAR - 4 || z > 230) return;
         var w = o.lanes * LANE_W;
-        if (o.type === 'crosswalk' || o.type === 'light') {
+        if (o.type === 'crosswalk' || o.type === 'light' || o.type === 'bike' || o.type === 'stop') {
           for (var x = 0.3; x < w - 0.2; x += 1.0) zebra += strip(x, x + 0.5, [Math.max(Z_NEAR, z), z + 3]);
           if (z - 2.5 > Z_NEAR) stop += strip(0, w, [z - 2.5, z - 2.1]);
         } else if (o.type === 'bump' && z > Z_NEAR) {
@@ -690,7 +765,7 @@
     // ---- 전조등 불빛 (밤 어둠 위에 그린다) ----
     function beamSvg(s) {
       if (!s.lightsOn) return '';
-      var ex = (s.laneX + 0.5) * LANE_W;
+      var ex = (visX + 0.5) * LANE_W;
       var front = Math.max(Z_NEAR, FRONT);
       var reach = s.highBeam ? 90 : 45;
       var cls = 'rd-beam' + (s.inTunnel || s.night ? ' strong' : '') + (s.highBeam ? ' high' : '');
@@ -716,7 +791,7 @@
 
       s.cars.forEach(function (c) {
         var z = zOf(s, c.gap);
-        if (z < Z_NEAR + 0.3 || z > Z_FAR) return;
+        if (z < Z_NEAR + 0.3 || z > Z_FAR || c.off) return;
         var cls = '';
         if (c.id === leadId) cls = s.fcw || s.aeb ? 'danger' : s.autopilot.on ? 'lead' : '';
         if (Math.abs(c.lane - s.lane) === 1 && c.gap > -14 && c.gap < 6) cls = 'beside';
@@ -725,7 +800,7 @@
         var inner = Dash.carShapes && Dash.carShapes.svg
           ? Dash.carShapes.svg(c, { cls: cls, brake: braking, blink: s.blinkOn, time: time })
           : carSvg(c.color, { cls: cls, brake: braking });
-        list.push({ z: z, svg: place((c.lane + 0.5) * LANE_W, z, inner) });
+        item(list, 'c' + c.id, (c.lane + 0.5) * LANE_W, z, inner);
       });
 
       s.objects.forEach(function (o) {
@@ -735,7 +810,7 @@
         // 길가 표지판
         var signZ = z - (SIGN_BEFORE[o.type] != null ? SIGN_BEFORE[o.type] : 50);
         if (signZ > Z_NEAR + 1 && signZ < 220) {
-          var signType = o.type;
+          var signType = o.sign || o.type;
           var sp = proj(width + 1.4, signZ, 0);
           var top = proj(width + 1.4, signZ, 2.2);
           var k = F / signZ;
@@ -782,34 +857,47 @@
             '<text class="st-name" x="' + f1(mid[0]) + '" y="' + f1(mid[1]) + '" font-size="' + f1(0.6 * k2) + '" text-anchor="middle" dominant-baseline="central">⛽ 주유소</text>' });
         }
         o.movers.forEach(function (m, i) {
-          var mz = o.type === 'light' || o.type === 'crosswalk' ? z + 1 + (i % 2) * 1.2 : z;
+          var mz = o.type === 'light' || o.type === 'crosswalk' || o.type === 'bike' ? z + 1 + (i % 2) * 1.2 : z;
           if (mz < Z_NEAR + 0.3) return;
           var step = time * 9 + i;
           // 아이 눈에 잘 띄게 동물은 실제보다 조금 크게 그린다
           var inner = m.kind === 'person' ? personSvg(SHIRTS[(o.id + i) % SHIRTS.length], step)
+            : m.kind === 'bike' ? '<g transform="scale(1.25)">' + X.bike(SHIRTS[(o.id + i) % SHIRTS.length], step) + '</g>'
             : m.kind === 'deer' ? '<g transform="scale(1.3)">' + deerSvg(step) + '</g>'
             : '<g transform="scale(1.9)">' + duckSvg(m.baby) + '</g>';
           list.push({ z: mz, svg: place(m.x, mz, inner, m.vx < 0 && m.kind !== 'person') });
         });
       });
 
-      // 내 차 (운전석 시점에서는 안 보인다)
-      var blink = s.blinkOn;
-      if (!fp) list.push({ z: Z_EGO, svg: '<g transform="rotate(' + f1((s.lane - s.laneX) * 5 + turnSwing(s) * 16) + ' ' + f1(proj((s.laneX + 0.5) * LANE_W, Z_EGO)[0]) + ' ' + f1(proj(0, Z_EGO)[1]) + ')">' +
-        place((s.laneX + 0.5) * LANE_W, Z_EGO, carSvg(egoColor, {
-          cls: 'ego', brake: s.brake > 0.05 || s.aeb, big: true,
-          blinkL: blink && (s.turnLeft || s.hazard), blinkR: blink && (s.turnRight || s.hazard),
-          reverse: s.gear === 'R',
-          // 엑셀을 밟으면 뒤가 살짝 내려앉고, 브레이크를 밟으면 뒤가 들린다
-          pitch: Math.max(-0.12, Math.min(0.07, (s.accelFeel || 0) * ((s.accelFeel || 0) > 0 ? 0.007 : 0.004))),
-          extra: exhaustSvg()
-        })) + '</g>' });
+      X.sprites(kit, s, list, time);
+
+      // 놀이 물건: 숫자 풍선, 태워 줄 친구 (js/play.js)
+      if (Dash.play) Dash.play.sprites(s, function (key, x, gap, art, h) {
+        var z = zOf(s, gap);
+        if (z > Z_NEAR + 0.3 && z < 240) item(list, key, x, z, art, false, '', h);
+      });
+
+      // 내 차: 색·종류·깜빡이는 정비소에서 고른 대로 (js/core/mycar.js). 운전석 시점에서는 안 보인다
+      if (!fp) {
+        var ex = (visX + 0.5 + (s.gust || 0) * 0.13) * LANE_W, ep = proj(ex, Z_EGO, bounce), ek = F / Z_EGO;
+        var lean = Math.max(-5, Math.min(5, visV * 7)) + turnSwing(s) * 16 + (s.gust || 0) * 1.6;
+        list.push({ z: Z_EGO, key: 'ego', cls: 'ego-wrap',
+          t: 'translate(' + f2(ep[0]) + ' ' + f2(ep[1]) + ') rotate(' + f2(lean) + ') scale(' + f1h(ek) + ')',
+          art: Dash.mycar.rear({
+            s: s, uid: 'road', time: time, brake: s.brake > 0.05 || s.aeb,
+            blinkL: s.turnLeft || s.hazard, blinkR: s.turnRight || s.hazard, reverse: s.gear === 'R',
+            // 엑셀을 밟으면 뒤가 살짝 내려앉고, 브레이크를 밟으면 뒤가 들린다
+            pitch: Math.max(-0.12, Math.min(0.07, (s.accelFeel || 0) * ((s.accelFeel || 0) > 0 ? 0.007 : 0.004)))
+          }) });
+        if (puffs.length) list.push({ z: Z_EGO - 0.01, key: 'puffs', t: 'translate(' + f2(ep[0]) + ' ' + f2(ep[1]) + ') scale(' + f1h(ek) + ')', art: exhaustSvg() });
+      }
 
       // 길가 풍경: 달리면 휙휙 지나간다 (opts.scenery, 운전 게임·앞유리·계기판+도로). 길 종류마다 다르다
       if (view.parts.length) {
-        var dist = s.roadDist;
+        var dist = s.roadDist - dolly;
         view.parts.forEach(function (pt) {
           var seg = pt[0];
+          view.scene = seg.scene;
           for (var side = 0; side < 2; side++) {
             var rows = SC.sideOf(seg, side).rows || [];
             // 주차장 구간: 큰 것(첫 줄)만 두고 길 양옆에 주차된 차들
@@ -824,7 +912,7 @@
       }
 
       list.sort(function (a, b) { return b.z - a.z; });
-      return list.map(function (o) { return o.svg; }).join('');
+      return list;
     }
 
     // ---- 앞유리: 빗줄기, 맺힌 빗방울, 와이퍼 ----
@@ -886,7 +974,7 @@
     }
 
     // 배기 연기: 엑셀을 밟으면 뽀글뽀글 (내 차 뒤에서 카메라 쪽으로 커지며 흐려진다)
-    var puffs = [], puffDebt = 0, PUFF_LIFE = 0.9;
+    var puffs = [], puffDebt = 0, puffN = 0, PUFF_LIFE = 0.9;
     function updatePuffs(s, dt) {
       puffs.forEach(function (p) { p.age += dt; });
       puffs = puffs.filter(function (p) { return p.age < PUFF_LIFE; });
@@ -894,16 +982,20 @@
       puffDebt += dt * (0.8 + s.throttle * 12);
       while (puffDebt >= 1 && puffs.length < 24) {
         puffDebt -= 1;
-        puffs.push({ age: 0, drift: rand(-0.15, 0.15), strength: 0.12 + s.throttle * 0.38 });
+        puffs.push({ n: puffN++, age: 0, drift: rand(-0.15, 0.15), strength: 0.12 + s.throttle * 0.38 });
       }
       if (puffDebt > 1) puffDebt = 0;
     }
+    var HEART = 'M0 0.85C-1.5 -0.15 -0.9 -1.05 -0.4 -0.95Q-0.1 -0.9 0 -0.5Q0.1 -0.9 0.4 -0.95C0.9 -1.05 1.5 -0.15 0 0.85Z';
     function exhaustSvg() {
-      var out = '<rect x="-0.66" y="-0.25" width="0.16" height="0.08" rx="0.03" fill="#3a3f46"/>';
-      puffs.forEach(function (p) {
-        var k = p.age / PUFF_LIFE;
-        out += '<circle cx="' + f1h(-0.58 + p.drift * k - k * 0.25) + '" cy="' + f1h(-0.21 + k * 0.3) + '" r="' + f1h(0.06 + k * 0.42) +
-          '" fill="rgba(215,218,224,' + f1h(p.strength * (1 - k)) + ')"/>';
+      var kind = Dash.mycar.cfg.smoke, out = '';
+      puffs.forEach(function (p, i) {
+        var k = p.age / PUFF_LIFE, a = f2((1 - k) * p.strength * (kind === 'white' ? 1 : 2.1));
+        var x = f1h(-0.56 + p.drift * k - k * 0.25), y = f1h(-0.21 + k * 0.3 - (kind === 'white' ? 0 : k * 0.35)), r = f1h(0.06 + k * (kind === 'white' ? 0.42 : 0.2));
+        var c = Dash.mycar.RAINBOW[p.n % 6];
+        out += kind === 'heart' ? '<path transform="translate(' + x + ' ' + y + ') scale(' + r + ')" d="' + HEART + '" fill="#ff5c92" fill-opacity="' + Math.min(1, a * 1.6) + '"/>'
+          : kind === 'bubble' ? '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#bfe8ff" fill-opacity="' + f2(a * 0.4) + '" stroke="#fff" stroke-opacity="' + a + '" stroke-width="0.02"/>'
+            : '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (kind === 'rainbow' ? c : '#e8ecf1') + '" fill-opacity="' + a + '"/>';
       });
       return out;
     }
@@ -918,9 +1010,24 @@
       render: function (s, dt) {
         time += dt;
         updatePuffs(s, dt);
+        // 내 차의 가로 위치: 차선을 옮기기 시작하고 끝날 때 부드럽게 (갈림길을 돌아 새 길에 들어서면 바로 그 자리)
+        if (visX == null || Math.abs(s.laneX - visX) > 1.3) { visX = s.laneX; visV = 0; }
+        for (var left = Math.min(dt, 0.1); left > 0; left -= 0.02) {
+          var h = Math.min(left, 0.02);
+          visV += ((s.laneX - visX) * 42 - visV * 13) * h;
+          visX += visV * h;
+        }
+        var want = fp || s.parking.on ? 0 : Math.max(-0.7, Math.min(0.75, (s.accelFeel || 0) * ((s.accelFeel || 0) > 0 ? 0.045 : 0.02)));
+        dolly += (want - dolly) * Math.min(1, dt * 2.2);
+        Z_EGO = EGO_BASE + dolly;
+        FRONT = fp ? FP.FRONT : Z_EGO + CAR_LEN;
+        // 길의 잔떨림: 빠를수록 아주 살짝 (서 있으면 0)
+        var road = Math.min(1, s.speed / 70);
+        CAM_H = CAM_BASE + (fp ? 0 : road * (Math.sin(s.roadDist * 0.31) * 0.012 + Math.sin(s.roadDist * 0.83) * 0.006));
+        bounce = road * (Math.sin(s.roadDist * 0.47 + 1) * 0.011 + Math.sin(s.roadDist * 1.13) * 0.006);
         // 카메라는 내 차를 따라가되 도로 가운데 쪽으로 조금 당겨서 모든 차선이 보이게 한다
         // 운전석 시점: 내 차선 가운데에서 운전석(왼쪽) 쪽으로 조금
-        camX = fp ? (s.laneX + 0.5) * LANE_W - 0.35 : (s.laneX + 0.5) * LANE_W * FOLLOW + s.lanes * LANE_W / 2 * (1 - FOLLOW);
+        camX = fp ? (s.laneX + 0.5) * LANE_W - 0.35 : (visX + 0.5) * LANE_W * FOLLOW + s.lanes * LANE_W / 2 * (1 - FOLLOW);
         curve = (s.sway || 0) * 0.00055 + s.curve * 0.0012 + turnSwing(s) * (fp ? 0.004 : 0.005);
         var hill = s.inTunnel ? 0 : s.hill || 0;
         hillK = hill > 0 ? hill * HILL_MAX : hill * HILL_DOWN;
@@ -930,8 +1037,51 @@
     };
   }
 
+  // 물건 목록을 <g> 에 그린다: 이름표(key)가 같은 것은 바뀐 값만 고치고, 새것만 만들고, 사라진 것만 지운다.
+  // (예전엔 매 프레임 SVG 전체를 새로 만들어서 아이패드가 바빴다)
+  var NS = 'http://www.w3.org/2000/svg';
+  function painter(root) {
+    var nodes = {}, gen = 0;
+    root.innerHTML = '';
+    return function (list) {
+      gen++;
+      var i, o, n, raw = 0, use = [];
+      for (i = 0; i < list.length; i++) {
+        o = list[i];
+        var key = o.key || '_' + raw++;
+        n = nodes[key];
+        if (!n) n = nodes[key] = { el: document.createElementNS(NS, o.d != null ? 'path' : 'g'), html: '', t: '', cls: '', d: '', fill: '' };
+        n.gen = gen;
+        if (o.d != null) {
+          if (n.d !== o.d) { n.d = o.d; n.el.setAttribute('d', o.d); }
+          if (n.fill !== o.fill) { n.fill = o.fill; n.el.setAttribute('fill', o.fill); }
+        } else {
+          var html = o.svg != null ? o.svg : o.art;
+          if (n.html !== html) { n.html = html; n.el.innerHTML = html; }
+          var t = o.t || '';
+          if (n.t !== t) { n.t = t; if (t) n.el.setAttribute('transform', t); else n.el.removeAttribute('transform'); }
+        }
+        var cls = o.cls || '';
+        if (n.cls !== cls) { n.cls = cls; n.el.setAttribute('class', cls); }
+        use.push(n);
+      }
+      for (var k in nodes) {
+        if (nodes[k].gen !== gen) {
+          if (nodes[k].el.parentNode) root.removeChild(nodes[k].el);
+          delete nodes[k];
+        }
+      }
+      // 먼 것부터 순서대로: 자리가 바뀐 것만 옮긴다
+      var ref = root.firstChild;
+      for (i = 0; i < use.length; i++) {
+        if (use[i].el === ref) ref = ref.nextSibling;
+        else root.insertBefore(use[i].el, ref);
+      }
+    };
+  }
+
   Dash.scene = {
-    create: create, GLASS: GLASS0, FP: FP,
+    create: create, painter: painter, GLASS: GLASS0, FP: FP,
     carSvg: carSvg, // 기본 승용차 모양 (js/core/carshapes.js 가 다시 쓴다)
     // 테마 뿌리의 data-sky 에 넣을 낱말들: 계절·하늘 (css/scene.css 가 색을 바꾼다)
     skyClass: function (s) { return Dash.scenery ? Dash.scenery.skyClass(s) : ''; }

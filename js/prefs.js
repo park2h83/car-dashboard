@@ -44,10 +44,6 @@
       options: [[true, '켬'], [false, '끔']] },
 
     // ---- 화면 ----
-    { tab: 'screen', key: 'roadView', label: '위 도로 화면',
-      options: [['game', '운전 게임 (뒤에서 본 내 차)'], ['first', '앞유리 (운전석, 핸들)'], ['off', '계기판만']],
-      get: function () { return Dash.windshield.getMode(); },
-      set: function (v) { Dash.windshield.setMode(v); } },
     // 기본은 늘 낮 (사용자 요청 "주행은 저녁보다 낮이 좋아"). 밤은 터널 안과 부모님이 여기서 골랐을 때만
     { tab: 'screen', key: 'lightMode', label: '낮 / 밤',
       options: [['day', '늘 낮 (기본)'], ['auto', '시계대로 (저녁엔 밤)'], ['night', '늘 밤']],

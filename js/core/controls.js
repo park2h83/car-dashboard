@@ -146,7 +146,7 @@
         { label: '🎨 테마 고르기', act: function () { app.openThemePicker(); } },
         { label: '🪪 운전면허증', act: function () { Dash.license.open(); } },
         { label: '🧑‍🏫 운전 코치', act: function () { Dash.coach.toggle(); }, on: function () { return Dash.coach.isOn(); } },
-        { label: '🚗 앞유리 화면', act: function () { Dash.windshield.toggle(); }, on: function () { return Dash.windshield.isOn(); } },
+        { label: '🔧 정비소', act: function () { Dash.garage.open(); } },
         { label: '👨‍👩‍👦 부모님 설정', value: function () { return '시간 제한'; }, act: function () { Dash.rest.openParent(); } },
         { label: '길 이벤트', act: function (s) {
             s.eventRate = { few: 'normal', normal: 'many', many: 'few' }[s.eventRate];
@@ -326,13 +326,15 @@
 
   function words(t) { return function () { return t; }; }
 
-  // 쉬운 모드 아래 조작부에도 있고, 테마 콘솔로 옮겨 갈 수도 있는 버튼들 (🧭 내비 · 📄 정보 넘기기 · 🎨 테마 · ⚙ 더보기)
+  // 쉬운 모드 아래 조작부에도 있고, 테마 콘솔로 옮겨 갈 수도 있는 버튼들 (🧭 내비 · 📄 정보 넘기기 · 🎨 테마 · 🎮 놀이 · ⚙ 더보기)
   function movableItems() {
     return [
       { label: '🧭', cls: 'nav', act: function () { Dash.easy.openNav(); }, on: function (s) { return s.nav.on; },
         value: function (s) { return s.nav.on ? s.nav.destination.replace('⛽ ', '') : '내비'; } },
       { label: '📄', act: v.infoNext, value: function (s) { return INFO_NAMES[Dash.info.currentId(s)] || '정보'; } },
       { label: '🎨', act: function () { app.openThemePicker(); }, value: words('테마') },
+      { label: '🔧', act: function () { Dash.garage.open(); }, value: words('정비소') },
+      { label: '🎮', act: function () { Dash.easy.openPlay(); }, value: words('놀이') },
       { label: '⚙', act: function () { Dash.easy.openMore(); }, value: words('더보기') }
     ];
   }
@@ -456,7 +458,7 @@
   var wasOverlayOpen = false;
   function overlayOpen() {
     return (Dash.rest && Dash.rest.isOpen()) ||
-      ['license', 'theme-picker', 'setup', 'scorecard', 'sheet'].some(function (id) { var el = document.getElementById(id); return el && !el.hidden; });
+      ['license', 'theme-picker', 'setup', 'scorecard', 'sheet', 'garage'].some(function (id) { var el = document.getElementById(id); return el && !el.hidden; });
   }
 
   function releaseAll() {

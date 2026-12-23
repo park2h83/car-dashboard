@@ -47,7 +47,7 @@
   function licenseOpen() { var el = licenseEl(); return !!el && !el.hidden; }
   // 면허증 창 말고 다른 덮개 창이 떠 있는지 (면허증 확인 중에 쓴다)
   function otherOverlay() {
-    return (Dash.rest && Dash.rest.isOpen()) || ['theme-picker', 'setup', 'scorecard', 'sheet'].some(function (id) {
+    return (Dash.rest && Dash.rest.isOpen()) || ['theme-picker', 'setup', 'scorecard', 'sheet', 'garage'].some(function (id) {
       var el = document.getElementById(id); return el && !el.hidden;
     });
   }
@@ -391,7 +391,7 @@
 
     isOn: function () { return !!(state && P(state).on); },
     // 카드가 화면 맨 위에 떠 있는지 (노란 알림을 그 아래로 내린다, js/coach.js atTop)
-    atTop: function () { return !!cardKind && !card.classList.contains('in-slot') && !card.classList.contains('strip'); },
+    atTop: function () { return !!cardKind && !card.classList.contains('in-slot'); },
 
     // 확인용
     _debug: function () {

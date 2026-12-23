@@ -33,7 +33,7 @@
   function wheels(xin, w, h) {
     return rect(-xin - w, -h, w, h, 0.06, 'class="car-wheel"') + rect(xin, -h, w, h, 0.06, 'class="car-wheel"');
   }
-  function shadow(rx) { return '<ellipse class="shadow" cx="0" cy="0" rx="' + rx + '" ry="' + r3(Math.min(0.22, rx * 0.14)) + '"/>'; }
+  function shadow(rx) { return '<ellipse cx="0" cy="0.02" rx="' + r3(rx * 1.16) + '" ry="' + r3(rx * 0.17) + '" fill="rgba(0,0,0,0.18)"/><ellipse class="shadow" cx="0" cy="0" rx="' + rx + '" ry="' + r3(Math.min(0.22, rx * 0.14)) + '"/>'; }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
   // 경광등 색: [켜졌을 때, 꺼졌을 때, 빛 무리]
@@ -68,6 +68,8 @@
     return '<path class="car-cabin" fill="' + col + '" d="M-0.8 -0.86L-0.6 -1.44Q0 -1.5 0.6 -1.44L0.8 -0.86Z"/>' +
       '<path class="car-glass" d="M-0.66 -0.92L-0.5 -1.36Q0 -1.41 0.5 -1.36L0.66 -0.92Z"/>' +
       rect(-0.95, -0.9, 1.9, 0.72, 0.16, cls('car-bodyfill', col)) +
+      '<path d="M-0.84 -0.86H0.84" stroke="#fff" stroke-opacity="0.45" stroke-width="0.035"/><path d="M-0.42 -1.35L-0.16 -1.38L-0.3 -0.95L-0.56 -0.94Z" fill="#fff" fill-opacity="0.16"/>' +
+      rect(-0.94, -0.42, 1.88, 0.22, 0.1, 'fill="rgba(0,0,0,0.16)"') +
       rect(-0.92, -0.3, 1.84, 0.14, 0.06, 'class="car-bumper"');
   }
   var SEDAN = { wheels: [0.65, 0.32, 0.38], shadow: 1.15,
@@ -362,7 +364,7 @@
     var body = cache[key] || (cache[key] = K.body(color, c));
     var t = o.time != null ? o.time : Date.now() / 1000;
     var brake = c.brake != null ? c.brake : !!o.brake;
-    var ph = Math.floor(t / BLINK) % 2 === 0;
+    var ph = o.blinkOn != null ? o.blinkOn : Math.floor(t / BLINK) % 2 === 0; // 내 차(mycar.js)는 자기 깜빡이에 맞춘다
     // 차선을 옮기는 차는 그쪽 깜빡이를 켠다
     var move = c.toLane != null && c.toLane !== c.lane ? (c.toLane > c.lane ? 1 : -1) : 0;
     // 경광등을 켠 차는 '옆에 있는 차' 주황 테두리를 두르지 않는다 (흰 경찰차가 주황으로 보이지 않게)

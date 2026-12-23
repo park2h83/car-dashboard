@@ -77,7 +77,17 @@
     try { localStorage.setItem(key, value); } catch (e) { /* 저장 불가 환경은 무시 */ }
   }
 
+  // 예전 테마들은 '계기판 + 도로' 한 가지 배치의 모양으로 합쳐졌다: 저장된 옛 이름은 가장 비슷한 모양으로 연다
+  var OLD_THEMES = { play: 'cockpit', classic: 'cockpit-classic', basic: 'cockpit', luxury: 'cockpit-luxury', sport: 'cockpit-sport',
+    racing: 'cockpit-race', neon: 'cockpit-neon', space: 'cockpit-space', lcd: 'cockpit-ev', wide: 'cockpit-ev' };
+  function themeId(id) {
+    if (!id || Dash.themes.get(id)) return id;
+    if (Dash.themes.get('cockpit-' + id)) return 'cockpit-' + id;
+    return OLD_THEMES[id] || (/^digital/.test(id) ? 'cockpit-ev' : 'cockpit');
+  }
+
   function useTheme(id) {
+    id = themeId(id);
     var theme = Dash.themes.get(id) || Dash.themes.list[0];
     if (current) {
       current.unmount(cluster);
@@ -87,7 +97,6 @@
     cluster.classList.add('theme-' + theme.id);
     theme.mount(cluster);
     save(THEME_KEY, theme.id);
-    if (Dash.windshield && Dash.windshield.setTheme) Dash.windshield.setTheme(theme); // 도로가 든 테마면 위 도로를 숨긴다
     // 테마 안에 버튼이 있으면(정보 콘솔의 🧭 📄 🎨 ⚙) 거기에 연결하고 아래 조작부의 같은 버튼은 숨긴다
     if (Dash.controls.setTheme) Dash.controls.setTheme(theme, cluster);
   }
@@ -119,7 +128,7 @@
         return '<div class="tp-group"><div class="tp-group-name">' + g.name + '</div><div class="tp-cards">' +
           g.themes.map(function (t) {
             return '<button type="button" class="tp-card' + (current && current.id === t.id ? ' active' : '') + '" data-theme="' + t.id + '">' +
-              (t.preview || '') + '<span>' + t.name + '</span></button>';
+              (typeof t.preview === 'function' ? t.preview() : t.preview || '') + '<span>' + t.name + '</span></button>';
           }).join('') + '</div></div>';
       }).join('') +
       '</div>';
@@ -142,7 +151,6 @@
   Dash.rest.init(state, input);
   Dash.setup.init();
   Dash.wheel.init(input);
-  Dash.windshield.init(state);
   Dash.prefs.init(state);
   Dash.coach.init(state);
   if (Dash.police) Dash.police.init(state);
@@ -161,6 +169,9 @@
   Dash.easy.init(state, hooks);
   Dash.follow.init(state);
   Dash.games.init(state);
+  Dash.play.init(state);
+  Dash.signbook.init(state);
+  Dash.garage.init(state);
   Dash.controls.init(state, input, hooks);
   // 쉬운 모드에는 '계기판 + 도로' 화면을 한 번 보여 준다 (아이가 가장 좋아하는 바늘 계기 + 달리는 차, 그 뒤엔 고른 테마를 기억)
   if (state.easy && load('dash.cockpitIntro') !== '1' && Dash.themes.get('cockpit')) {
@@ -237,15 +248,17 @@
     last = now;
     // 한 곳에서 오류가 나도 나머지(화면·소리·알림)는 계속 돈다
     safely(function () { Dash.rest.update(dt); });
-    safely(function () { Dash.wheel.update(dt, state.parking.on || state.driveView || Dash.coach.wantsWheel()); });
-    safely(function () { Dash.vehicle.step(state, input, dt); });
+    safely(function () { Dash.wheel.update(dt, state.parking.on || Dash.coach.wantsWheel()); });
+    // 정비소에 있는 동안 차는 서 있다
+    if (!Dash.garage.isOpen()) safely(function () { Dash.vehicle.step(state, input, dt); });
+    safely(function () { Dash.garage.update(dt); });
+    if (!Dash.garage.isOpen()) safely(function () { Dash.play.update(state, dt); });
     if (Dash.police) safely(function () { Dash.police.update(state, dt); }); // 과속하면 오는 경찰차 (소리·화면보다 먼저)
     safely(function () { current.update(state); });
     safely(function () { Dash.controls.sync(state); });
     safely(function () { Dash.sound.update(state); });
     safely(renderToast);
     safely(renderModeFlash);
-    safely(function () { Dash.windshield.update(state); });
     safely(function () { Dash.coach.update(state, dt); });
     safely(function () { Dash.easy.update(state); });
     safely(function () { Dash.follow.update(state); });

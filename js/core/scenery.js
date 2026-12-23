@@ -22,7 +22,7 @@
 
   // 숫자: 글자(<text>)는 아이패드에서 그리기 비싸서, 전자시계 같은 선 숫자를 도형 하나로 그린다 (한 글자 1 x 1.6)
   var DIGITS = ['M0 0H1V1.6H0Z', 'M0.2 0.35L0.6 0V1.6', 'M0 0H1V0.8H0V1.6H1', 'M0 0H1V1.6H0M0.2 0.8H1', 'M0 0V0.8H1M1 0V1.6',
-    'M1 0H0V0.8H1V1.6H0', 'M1 0H0V1.6H1V0.8H0', 'M0 0H1V1.6', 'M0 0H1V1.6H0ZM0 0.8H1', 'M1 0.8H0V0H1V1.6H0'];
+    'M1 0H0V0.8H1V1.6H0', 'M1 0H0V1.6H1V0.8H0', 'M0 0H1L0.4 1.6', 'M0 0H1V1.6H0ZM0 0.8H1', 'M1 0.8H0V0H1V1.6H0'];
   // (x, y) 를 가운데로 높이 size 인 숫자의 path d (획 굵기는 호출하는 쪽에서)
   function digitsD(num, x, y, size) {
     var str = String(num), k = size / 1.6, adv = 1.5 * k, d = '';
@@ -51,43 +51,46 @@
   };
 
   // ---------- 집·가게·건물 ----------
+  // 앞모습에 옆면 정보를 붙여 둔다: 원근으로 세울 때 상자처럼 입체가 된다 (scene.js boxSides)
+  var BOX = {};
+  function solid(art, box) { BOX[art] = box; return art; }
   function house(wall, roof) {
-    return '<rect x="-3.4" y="-3.6" width="6.8" height="3.6" fill="' + wall + '"/><path d="M-4 -3.6L0 -6.2L4 -3.6Z" fill="' + roof + '"/>' +
-      '<path class="wn" d="M-2.5 -2.2h1.5M1 -2.2h1.5" stroke-width="1.2"/>';
+    return solid('<rect x="-3.4" y="-3.6" width="6.8" height="3.6" fill="' + wall + '"/><path d="M-4 -3.6L0 -6.2L4 -3.6Z" fill="' + roof + '"/>' +
+      '<path class="wn" d="M-2.5 -2.2h1.5M1 -2.2h1.5" stroke-width="1.2"/>', { w: 3.4, h: 3.6, d: 6.5, c: wall, ridge: 6.2, roof: roof, floors: 1, sill: 1.5, step: 2.4 });
   }
   function villa(wall) {
-    return '<rect x="-4" y="-9" width="8" height="9" fill="' + wall + '"/><rect x="-4.2" y="-9.6" width="8.4" height="0.8" fill="#6b5a4e"/>' +
-      windows(-3, 3, -7.4, -1.8, 2.7, 1.3, '1.4 0.9');
+    return solid('<rect x="-4" y="-9" width="8" height="9" fill="' + wall + '"/><rect x="-4.2" y="-9.6" width="8.4" height="0.8" fill="#6b5a4e"/>' +
+      windows(-3, 3, -7.4, -1.8, 2.7, 1.3, '1.4 0.9'), { w: 4, h: 9, d: 8, c: wall, floors: 3, sill: 1.2, step: 2.7 });
   }
   function shop(wall, awn) {
-    return '<rect x="-3.6" y="-4.4" width="7.2" height="4.4" fill="' + wall + '"/><rect class="wn2" x="-3" y="-2.3" width="6" height="2.3"/>' +
-      '<path d="M-3.9 -2.9H3.9" stroke="' + awn + '" stroke-width="1.1"/><path d="M-3.9 -2.9H3.9" stroke="#fff" stroke-width="1.1" stroke-dasharray="0.7 0.7"/>';
+    return solid('<rect x="-3.6" y="-4.4" width="7.2" height="4.4" fill="' + wall + '"/><rect class="wn2" x="-3" y="-2.3" width="6" height="2.3"/>' +
+      '<path d="M-3.9 -2.9H3.9" stroke="' + awn + '" stroke-width="1.1"/><path d="M-3.9 -2.9H3.9" stroke="#fff" stroke-width="1.1" stroke-dasharray="0.7 0.7"/>', { w: 3.6, h: 4.4, d: 7, c: wall });
   }
   function bld(w, h, color, top) {
     var hw = w / 2;
-    return '<rect x="' + -hw + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + color + '"/>' +
+    return solid('<rect x="' + -hw + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + color + '"/>' +
       (top ? '<rect x="' + r1(-hw * 0.5) + '" y="' + -(h + 1.6) + '" width="' + r1(hw) + '" height="1.6" fill="' + top + '"/>' : '') +
-      windows(r1(-hw + 1), r1(hw - 1), -h + 2.2, -2.4, 3, 1.5, '1.5 1');
+      windows(r1(-hw + 1), r1(hw - 1), -h + 2.2, -2.4, 3, 1.5, '1.5 1'), { w: hw, h: h, d: 11, c: color, floors: Math.floor((h - 2) / 3), sill: 1.8, step: 3 });
   }
   // 1층이 가게인 건물
   function shopBld(w, h, color, awn) {
     var hw = w / 2;
-    return '<rect x="' + -hw + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + color + '"/>' +
+    return solid('<rect x="' + -hw + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + color + '"/>' +
       windows(r1(-hw + 1), r1(hw - 1), -h + 2, -5.6, 3, 1.5, '1.5 1') +
-      '<rect x="' + -hw + '" y="-3.6" width="' + w + '" height="1.1" fill="' + awn + '"/><rect class="wn2" x="' + r1(-hw + 0.8) + '" y="-2.5" width="' + r1(w - 1.6) + '" height="2.5"/>';
+      '<rect x="' + -hw + '" y="-3.6" width="' + w + '" height="1.1" fill="' + awn + '"/><rect class="wn2" x="' + r1(-hw + 0.8) + '" y="-2.5" width="' + r1(w - 1.6) + '" height="2.5"/>', { w: hw, h: h, d: 10, c: color, floors: Math.floor((h - 5) / 3), sill: 4.8, step: 3 });
   }
   // 유리 빌딩
   function tower(w, h, color) {
     var hw = w / 2, d = '';
     for (var x = -hw + 1.6; x < hw - 0.5; x += 1.6) d += 'M' + r1(x) + ' ' + -(h - 1) + 'V-1';
-    return '<rect x="' + -hw + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + color + '"/>' +
-      '<path d="' + d + '" stroke="rgba(255,255,255,0.4)" stroke-width="0.5"/><path d="M0 ' + -h + 'v-4" stroke="#8a939e" stroke-width="0.3"/>';
+    return solid('<rect x="' + -hw + '" y="' + -h + '" width="' + w + '" height="' + h + '" fill="' + color + '"/>' +
+      '<path d="' + d + '" stroke="rgba(255,255,255,0.4)" stroke-width="0.5"/><path d="M0 ' + -h + 'v-4" stroke="#8a939e" stroke-width="0.3"/>', { w: hw, h: h, d: 10, c: color });
   }
   // 아파트: 옆에 큰 숫자 (아이가 숫자를 잘 읽는다)
   function apt(num, accent) {
-    return '<rect x="-8" y="-36" width="16" height="36" fill="#eceff2"/><rect x="-8" y="-36" width="5.4" height="36" fill="' + accent + '"/>' +
+    return solid('<rect x="-8" y="-36" width="16" height="36" fill="#eceff2"/><rect x="-8" y="-36" width="5.4" height="36" fill="' + accent + '"/>' +
       windows(-1.6, 7, -33.4, -3, 3.04, 1.6, '1.7 0.9') +
-      digits(num, -5.3, -7.2, 2.1);
+      digits(num, -5.3, -7.2, 2.1), { w: 8, h: 36, d: 12, c: '#e2e6ea', floors: 8, sill: 1.4, step: 3.04 });
   }
   var SCHOOL = '<rect x="-11" y="-8" width="22" height="8" fill="#f7e6b8"/><path d="M-11.4 -8H11.4V-8.9H2.6L0 -11.8L-2.6 -8.9H-11.4Z" fill="#c8693b"/>' +
     windows(-9.6, 9.6, -6.2, -2.2, 2.2, 1.3, '1.6 1') + '<circle cx="0" cy="-9.4" r="0.85" fill="#fff"/>';
@@ -335,6 +338,11 @@
   };
   BD_SKY.snow = BD_SKY.cloudy;
 
+  // 비가 그친 뒤 하늘에 뜨는 무지개 (js/play.js 가 state.rainbow 를 켠다)
+  var RAINBOW = '<g fill="none" stroke-width="8" opacity="0.72">' + ['#ff5a4f', '#ff9a2e', '#ffe03d', '#4fd66a', '#3d9bff', '#5a5ce0', '#a45cff'].map(function (c, i) {
+    return '<path d="M' + (-240 + i * 8) + ' 0A' + (300 - i * 8) + ' ' + (128 - i * 8) + ' 0 0 1 ' + (360 - i * 8) + ' 0" stroke="' + c + '"/>';
+  }).join('') + '</g>';
+
   // kind 풍경의 먼 배경. side: 물이 있는 쪽, far: 더 보이는 것, sky: 하늘(구름·노을 해)
   function backdrop(kind, side, far, sky) {
     var base = BD_BASE[kind] || '';
@@ -350,6 +358,17 @@
     var n = parseInt(hex.slice(1), 16);
     var r = Math.round((n >> 16 & 255) * 0.26 + 8), g = Math.round((n >> 8 & 255) * 0.28 + 12), b = Math.round((n & 255) * 0.36 + 22);
     return '#' + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1);
+  }
+  // 상자 옆면 색: 왼쪽 건물은 햇빛 받는 쪽(조금만 어둡게), 오른쪽 건물은 그늘
+  var sideCache = {};
+  function sideColor(hex, side, night) {
+    var key = hex + side + (night ? 1 : 0);
+    if (!sideCache[key]) {
+      var n = parseInt(hex.slice(1), 16), k = side ? 0.68 : 0.86;
+      var c = '#' + (1 << 24 | Math.round((n >> 16 & 255) * k) << 16 | Math.round((n >> 8 & 255) * k) << 8 | Math.round((n & 255) * k)).toString(16).slice(1);
+      sideCache[key] = night ? dim(c) : c;
+    }
+    return sideCache[key];
   }
   function nightOf(shape) {
     var v = nightCache[shape];
@@ -375,6 +394,9 @@
     GATE_ART: GATE_ART,
     sideOf: sideOf,
     nightOf: nightOf,
+    BOX: BOX,
+    RAINBOW: RAINBOW,
+    sideColor: sideColor,
     backdrop: backdrop,
     skyClass: skyClass
   };

@@ -1,15 +1,12 @@
-// 계기판 + 도로 테마: 가운데 위에 내 흰색 차가 달리는 큰 도로 화면, 양쪽에 큰 바늘 계기 (왼쪽 RPM, 오른쪽 속도).
-// 도로 화면도 크게, 바늘 계기도 크게 (사용자 요청: "주행 화면을 크게, 가운데에 정보를 풍부하게" →
-// 그 뒤 "계기판이 너무 작아. 속도와 rpm 게이지를 크게": 반지름 146 → 204, 진짜 계기판처럼 테두리가 도로 화면 양쪽 가장자리를 살짝 덮는다.
-// 대신 아래의 작은 계기·기어·연료·별·온도 칸을 조금씩 줄였다).
-// 도로 화면 아래는 진짜 차의 가운데 화면 같은 '정보 콘솔': 내비/시계 · 정보창(Dash.info: 타이어·엔진·기름 …) · 주행 모드·점수,
-// 그리고 콘솔 안의 큰 버튼 4개(🧭 📄 🎨 ⚙). 이 버튼들은 테마 플래그 consoleButtons 로 알리면
-// js/core/controls.js 가 아래 조작부에서 같은 버튼을 숨기고 콘솔 버튼에 연결한다 (코치 반짝임도 콘솔 버튼에).
-// 바늘 계기는 classic 테마, 도로 화면은 play 테마(js/core/scene.js)를 그대로 가져다 쓴다.
+// 계기판 테마 (모든 계기판이 이 배치 하나를 쓴다 — 사용자 요청 "주행화면이 두 가지 형태인데 하나로 통일해줘, 계기판을 더 크게"):
+// 위쪽 가득 넓은 도로 화면(내 흰색 차), 양쪽 아래에 아주 큰 바늘 계기 (왼쪽 RPM, 오른쪽 속도. 도로 화면 아래 구석을 덮는다),
+// 가운데 아래에 정보창(Dash.info: 타이어·엔진·기름 …), 맨 아래 줄에 작은 계기 · 별 · 콘솔 버튼 5개(🧭 📄 🎨 🎮 ⚙) · 기름.
+// 버튼은 테마 플래그 consoleButtons 로 알리면 js/core/controls.js 가 아래 조작부에서 같은 버튼을 숨기고 여기에 연결한다
+// (코치 반짝임도 여기에). 도로 화면은 js/core/scene.js 가 그린다.
 // 1600x940 좌표로 그린 뒤 화면 크기에 맞게 통째로 확대·축소한다 (쉬운 모드 아이패드 계기판 칸이 약 1.7:1).
 // 작은 글씨(단위·길 이름·쪽 번호)는 없다: 바늘·큰 숫자·그림·색으로만 보여 준다.
 // 바늘 뒤에는 바늘을 따라 빛나는 띠(진짜 계기처럼)가 차오른다.
-// 계기 모양은 여러 가지 (VARIANTS: 기본·스포츠·클래식·네온·LED 막대·레이싱·고급·우주선). 배치와 동작은 같고
+// 계기 모양은 여러 가지: 여기 VARIANTS 와 themes/cockpit/skins*.js (Dash.cockpit.add). 배치와 동작은 같고
 // 큰 계기 두 개의 모양·부품과 색만 다르다. 모양마다 테마를 하나씩 등록한다 (id 'cockpit', 'cockpit-sport' …).
 (function (Dash) {
   'use strict';
@@ -17,23 +14,26 @@
   var W = 1600;
   var H = 940;
 
-  // ---- 바늘 계기: 양쪽 (위 구석엔 깜빡이 화살표·경고등, 아래엔 작은 계기·기어·연료) ----
-  // 크롬 테두리(+14)가 화면 끝에 닿을 만큼 크게. 안쪽은 도로 화면(x 346~1254) 가장자리를 100쯤 덮는다
-  // (도로 한가운데와 내 차는 가리지 않는다: 계기가 덮는 곳은 x < 446, x > 1154 의 y 180~530).
+  // ---- 큰 바늘 계기 ----
+  // 모양들은 반지름 R = 204, 중심 LEFT/RIGHT 좌표로 그리고, 화면에는 DIAL 만큼 키워서 옮겨 놓는다 (실제 반지름 약 245).
+  // 도로 화면의 아래 양쪽 구석을 덮는다 (x < 534, x > 1066 의 아래쪽). 가운데 내 차와 위쪽 풍경은 가리지 않는다.
   var R = 204;               // 계기 반지름 (크롬 테두리는 +14, 빛나는 테두리는 +18)
   var LEFT = { cx: 224, cy: 356 };
   var RIGHT = { cx: 1376, cy: 356 };
-  // 큰 계기 아래 작은 바늘 계기: 왼쪽 냉각수·오일 온도, 오른쪽 배터리 전압·연료
+  var DIAL = { k: 1.2, lx: 268, rx: 1332, y: 552 };
+  function dialAt(c, x) { return 'translate(' + x + ' ' + DIAL.y + ') scale(' + DIAL.k + ') translate(' + (-c.cx) + ' ' + (-c.cy) + ')'; }
+  // 맨 아래 줄의 작은 바늘 계기: 왼쪽 냉각수·오일 온도, 오른쪽 배터리 전압·연료
   var MINI_R = 46;
-  var MINI_Y = 648;          // 작은 계기 바늘 축 y (큰 계기 바로 아래)
+  var MINI_Y = 885;          // 작은 계기 바늘 축 y
+  var MINI_K = 0.86;
   var COOLANT = { min: 50, max: 130, hotFrom: 115, ticks: [[50, 'C'], [90, ''], [130, 'H']] };
   var FUEL = { min: 0, max: 1, lowTo: 0.12, ticks: [[0, 'E'], [0.5, '½'], [1, 'F']] };
   var OIL = { min: 50, max: 150, hotFrom: 130, ticks: [[50, ''], [100, ''], [150, '']] };
   var VOLT = { min: 10, max: 16, lowTo: 11.5, ticks: [[10, '−'], [13, ''], [16, '+']] };
-  var TEMP_POS = { px: 86, py: MINI_Y, r: MINI_R, a: 70 };
-  var OIL_POS = { px: 254, py: MINI_Y, r: MINI_R, a: 70 };
-  var VOLT_POS = { px: 1346, py: MINI_Y, r: MINI_R, a: 70 };
-  var FUEL_POS = { px: 1514, py: MINI_Y, r: MINI_R, a: 70 };
+  var TEMP_POS = { px: 62, py: MINI_Y, r: MINI_R, a: 70 };
+  var OIL_POS = { px: 178, py: MINI_Y, r: MINI_R, a: 70 };
+  var VOLT_POS = { px: 1422, py: MINI_Y, r: MINI_R, a: 70 };
+  var FUEL_POS = { px: 1538, py: MINI_Y, r: MINI_R, a: 70 };
   var FUEL_BARS = 10;        // 연료 칸의 막대 수
   var SWEEP_SECONDS = 1.5;   // 시동 때 바늘이 끝까지 갔다 오는 시간
 
@@ -41,22 +41,21 @@
   var TACH = { min: 0, max: 8, major: 1, minor: 0.25, labelEvery: 1, hotFrom: 6.5 };
 
   // ---- 가운데 위: 큰 도로 화면, 가운데 아래: 정보 콘솔 ----
-  var PANEL = { x: 346, y: 10, w: 908, h: 546, r: 34 };
+  var PANEL = { x: 170, y: 8, w: 1260, h: 548, r: 34 };
   var HORIZON = 180;         // 지평선 y (scene 에도 같은 값을 준다)
-  var EGO_COLOR = '#f5f7fa'; // 내 차는 흰색
   // 뒤에서 조금 높이 보는 카메라: 내 차가 화면 아래 가운데에 크고 또렷하게, 차선을 바꾸면 옆으로 움직이는 게 보이게
   var CAMERA = {
-    zoom: 1.22,
-    egoDist: 6.8,
-    camH: 3.0,
+    zoom: 1.16,
+    egoDist: 7.4,
+    camH: 3.3,
     horizon: HORIZON,
     bottom: PANEL.y + PANEL.h + 10,
-    follow: 0.62,
+    follow: 0.74,
     glass: { x0: PANEL.x, x1: PANEL.x + PANEL.w, y0: PANEL.y, y1: PANEL.y + PANEL.h },
-    wipers: [{ px: 610, py: 620, len: 470 }, { px: 980, py: 620, len: 440 }]
+    wipers: [{ px: 560, py: 620, len: 500 }, { px: 1030, py: 620, len: 470 }]
   };
   // 도로 화면에서 버튼 대신 쓰는 콘솔 버튼 (controls.js 가 같은 이름의 아래 버튼을 숨긴다)
-  var CONSOLE_BUTTONS = ['🧭', '📄', '🎨', '⚙'];
+  var CONSOLE_BUTTONS = ['🧭', '📄', '🎨', '🔧', '🎮', '⚙'];
 
   // 경고등: 양쪽 위 구석(깜빡이 화살표 옆)에 자리를 정해 두고, 꺼진 건 희미하게 (진짜 계기판처럼)
   var TOP_LEFT = ['lowBeam', 'highBeam', 'fogFront', 'fogRear', 'blindSpot', 'frost',
@@ -66,8 +65,6 @@
 
   var MODE_ICONS = { eco: '🍃', comfort: '😊', sport: '🔥' };
 
-  var ARROW_LEFT = '<svg viewBox="0 0 100 100"><path d="M8 50 50 10v22h42v36H50v22z"/></svg>';
-  var ARROW_RIGHT = '<svg viewBox="0 0 100 100"><path d="M92 50 50 10v22H8v36h42v22z"/></svg>';
 
   var G = Dash.gauge;
   var r2 = G.round;
@@ -96,6 +93,10 @@
       '</linearGradient>' +
       '<linearGradient id="ck-grass" x1="0" y1="0" x2="0" y2="1">' +
       '  <stop offset="0" class="ck-grass0"/><stop offset="0.4" class="ck-grass1"/>' +
+      '</linearGradient>' +
+      // 아스팔트: 가까울수록 진하고 멀수록 하늘빛으로 옅어진다
+      '<linearGradient id="ck-asphalt" gradientUnits="userSpaceOnUse" x1="0" y1="' + (HORIZON - 20) + '" x2="0" y2="' + (p.y + p.h) + '">' +
+      '  <stop offset="0" class="ck-road0"/><stop offset="0.22" class="ck-road1"/><stop offset="1" class="ck-road2"/>' +
       '</linearGradient>' +
       '<linearGradient id="ck-night" x1="0" y1="0" x2="0" y2="1">' +
       '  <stop offset="0" stop-color="#02040a" stop-opacity="0.8"/><stop offset="0.6" stop-color="#02040a" stop-opacity="0.45"/>' +
@@ -163,24 +164,12 @@
     return out + '</g>';
   }
 
-  // 산 능선: 도로 화면 너비에 맞춰 (u = 0~1 위치, d = 지평선 위 높이)
-  function ridge(cls, pts) {
-    var p = PANEL, hz = HORIZON;
-    var x0 = p.x - 10, x1 = p.x + p.w + 10;
-    var d = 'M' + x0 + ' ' + (hz + 2) + 'V' + (hz - pts[0][1]);
-    for (var i = 1; i < pts.length; i++) {
-      var x = Math.round(x0 + (x1 - x0) * pts[i][0]);
-      d += (i === 1 ? 'Q' : 'T') + (i === 1 ? Math.round(x0 + (x1 - x0) * pts[i][0] / 2) + ' ' + (hz - pts[i][1] - 20) + ' ' : '') + x + ' ' + (hz - pts[i][1]);
-    }
-    return '<path class="' + cls + '" d="' + d + 'V' + (hz + 2) + 'Z"/>';
-  }
-
   // 가운데 화면: 하늘·해·구름·산·땅, 그 위에 scene.js 가 그리는 도로·차·나무
   function screenSvg() {
     var p = PANEL;
     var x0 = p.x - 10, x1 = p.x + p.w + 10, w = x1 - x0;
     var hz = HORIZON;
-    var sx = p.x + 280, sy = p.y + 64; // 해·달 (왼쪽 위 표지판·신호등과 겹치지 않게)
+    var sx = p.x + 960, sy = p.y + 74; // 해·달 (왼쪽 위 시계·신호등, 오른쪽 위 제한속도와 겹치지 않게)
     return '<g clip-path="url(#ck-clip)">' +
       '<g class="ck-world">' +
       '<rect class="ck-skyrect" x="' + x0 + '" y="' + p.y + '" width="' + w + '" height="' + (hz - p.y + 4) + '" fill="url(#ck-sky)"/>' +
@@ -188,7 +177,7 @@
       '<g class="ck-sun"><circle cx="' + sx + '" cy="' + sy + '" r="56" fill="rgba(255,224,102,0.15)"/><circle cx="' + sx + '" cy="' + sy + '" r="42" fill="rgba(255,224,102,0.35)"/>' +
       '<circle cx="' + sx + '" cy="' + sy + '" r="30" fill="#ffe066"/></g>' +
       '<g class="ck-moon"><circle cx="' + sx + '" cy="' + (sy - 4) + '" r="28" fill="#fff3c4"/><circle cx="' + (sx - 11) + '" cy="' + (sy - 12) + '" r="25" class="ck-moon-cut"/></g>' +
-      cloud(p.x + 250, p.y + 64, 0.66, 'c1') + cloud(p.x + 560, p.y + 104, 0.52, 'c2') +
+      cloud(p.x + 250, p.y + 74, 0.8, 'c1') + cloud(p.x + 620, p.y + 112, 0.6, 'c2') +
       '<rect class="ck-groundrect" x="' + x0 + '" y="' + (hz - 2) + '" width="' + w + '" height="' + (p.y + p.h - hz + 12) + '" fill="url(#ck-grass)"/>' +
       '<g class="ck-backdrop"></g>' +
       '<rect x="' + x0 + '" y="' + (hz - 8) + '" width="' + w + '" height="36" fill="url(#ck-haze)"/>' +
@@ -234,7 +223,7 @@
     return G.ticks({
       cx: c.cx, cy: c.cy, r: o.r, min: cfg.min, max: cfg.max, a0: sw.a0, a1: sw.a1,
       major: cfg.major, minor: o.minor || cfg.minor, labelEvery: o.labelEvery || cfg.labelEvery, labelR: o.labelR,
-      majorLen: o.majorLen, minorLen: o.minorLen, hotFrom: cfg.hotFrom
+      majorLen: o.majorLen, minorLen: o.minorLen, hotFrom: cfg.hotFrom, tuck: o.tuck == null ? 8 : o.tuck
     });
   }
 
@@ -611,8 +600,8 @@
     var face = shape === 'hex' ? '<polygon class="ck-oil-face" points="' + hexPoints(o.px, cy, rr + 4) + '"/>' :
       shape === 'square' ? '<rect class="ck-oil-face" x="' + (o.px - rr) + '" y="' + (cy - rr) + '" width="' + (rr * 2) + '" height="' + (rr * 2) + '" rx="20"/>' :
         '<circle class="ck-oil-face" cx="' + o.px + '" cy="' + cy + '" r="' + rr + '"/>';
-    return face + miniDial(id, o.px, o.py, o.r, o.a, cfg) +
-      '<svg class="ck-corner-icon" id="ck-' + id + '-icon" x="' + (o.px - 16) + '" y="' + (o.py + 11) + '" width="32" height="32" viewBox="0 0 24 24">' + Dash.icons.list[icon] + '</svg>';
+    return '<g transform="translate(' + o.px + ' ' + o.py + ') scale(' + MINI_K + ') translate(' + (-o.px) + ' ' + (-o.py) + ')">' + face + miniDial(id, o.px, o.py, o.r, o.a, cfg) +
+      '<svg class="ck-corner-icon" id="ck-' + id + '-icon" x="' + (o.px - 16) + '" y="' + (o.py + 11) + '" width="32" height="32" viewBox="0 0 24 24">' + Dash.icons.list[icon] + '</svg></g>';
   }
 
   // ---------- 테마 고르기 카드 그림: 가운데 위 큰 도로 + 흰 차, 양쪽에 큰 계기(모양마다 다르게), 아래 콘솔 ----------
@@ -653,6 +642,13 @@
     return out;
   }
 
+  // skins.js: 진짜 계기를 작게
+  function liveDials(v) {
+    var d = v.livePreview().split('|');
+    return '<g class="ck v-' + v.key + ' ' + v.cls + '"><g transform="translate(25 36) scale(0.108) translate(' + -LEFT.cx + ' ' + -LEFT.cy + ')">' + d[0] + '</g>' +
+      '<g transform="translate(135 36) scale(0.108) translate(' + -RIGHT.cx + ' ' + -RIGHT.cy + ')">' + d[1] + '</g></g>';
+  }
+
   function previewSvg(v) {
     var p = v.pv, k = v.key;
     var mini = '#59616c';
@@ -671,7 +667,7 @@
       '<rect x="36" y="62" width="88" height="24" rx="5" fill="#0f151d" stroke="#2a323d" stroke-width="1.5"/>' +
       '<rect x="40" y="66" width="16" height="16" rx="3" fill="#1d232b"/><rect x="104" y="66" width="16" height="16" rx="3" fill="#1d232b"/>' +
       '<path d="M66 78h28" stroke="' + p.accent + '" stroke-width="4" stroke-linecap="round"/>' +
-      pvDial(23, 36, p, -52) + pvDial(137, 36, p, 38) +
+      (v.livePreview ? liveDials(v) : pvDial(23, 36, p, -52) + pvDial(137, 36, p, 38)) +
       '<circle cx="10" cy="70" r="6" fill="#12161c" stroke="' + mini + '" stroke-width="1.4"/><circle cx="25" cy="70" r="6" fill="#12161c" stroke="' + mini + '" stroke-width="1.4"/>' +
       '<circle cx="135" cy="70" r="6" fill="#12161c" stroke="' + mini + '" stroke-width="1.4"/><circle cx="150" cy="70" r="6" fill="#12161c" stroke="' + mini + '" stroke-width="1.4"/>' +
       '<path d="M4 9l5-4v2.5h6v3h-6V13zM156 9l-5-4v2.5h-6v3h6V13z" fill="#2ee86a"/></svg>';
@@ -684,7 +680,8 @@
     var lenL = V.trailL ? arcLen(V.trailL, V.L) : 0; // 빛 띠 길이
     var lenR = V.trailR ? arcLen(V.trailR, V.R) : 0;
     var last = {};
-    var scene = null;
+    var scene = null, paintCars = null;
+    var turnKey = '';
     var shown = { left: 0, right: 0, temp: 50, fuel: 0, oil: 50, volt: 10 };
     var lastFrame = 0;
     // 느린 아이패드: 도로 그림을 그리는 데 걸린 시간을 재서, 계속 오래 걸리면 두 프레임에 한 번만 그린다
@@ -734,6 +731,13 @@
       for (var i = Math.min(prev, n); i < Math.max(prev, n); i++) nodes[i].classList.toggle('on', i < n);
     }
 
+    function lightSegs(key, nodes, seg) {
+      var str = seg ? seg.join() : 'x';
+      if (last[key] === str) return;
+      last[key] = str;
+      for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('lit', !!(seg && seg[i]));
+    }
+
     function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
     function miniRotate(key, node, value, cfg, px, py, a) {
@@ -744,7 +748,7 @@
       return '<span class="ck-ind" data-ind="' + id + '">' + Dash.icons.svg(id) + '</span>';
     }
 
-    // 콘솔 왼쪽 칸: 내비가 켜져 있으면 큰 화살표 + 남은 거리 숫자. 아니면 큰 시계 (아이는 숫자를 읽는다)
+    // 도로 화면 왼쪽 위: 내비가 켜져 있으면 큰 화살표 + 남은 거리 숫자. 아니면 큰 시계와 바깥 온도 (아이는 숫자를 읽는다)
     function navHtml(s) {
       if (s.engineOn && s.nav.on) {
         var n = s.nav;
@@ -754,14 +758,14 @@
       var d = new Date();
       var h = d.getHours() % 12 || 12;
       var m = d.getMinutes();
-      return '<span class="ck-clock-icon">' + (s.night ? '🌙' : '☀️') + '</span>' +
-        '<b class="ck-clock">' + h + '<i>:</i>' + (m < 10 ? '0' : '') + m + '</b>';
+      return '<b class="ck-clock">' + h + '<i>:</i>' + (m < 10 ? '0' : '') + m + '</b>' +
+        '<span class="ck-wx">' + weatherIcon(s) + ' <b>' + Math.round(s.outsideTemp) + '°</b></span>';
     }
 
     function signHtml(s) {
       var n = s.nextSign;
       if (!n || !s.engineOn) return '';
-      return Dash.signs.svg(n.type) + '<span>' + Math.round(n.dist / 10) * 10 + 'm</span>';
+      return '<div class="ck-sign' + (Dash.signbook && Dash.signbook.isNew(n.type) ? ' new' : '') + (n.dist < 110 ? ' near' : '') + '">' + Dash.signs.svg(n.type) + '</div><span>' + Math.round(n.dist / 10) * 10 + 'm</span>';
     }
 
     function lightHtml(s) {
@@ -799,29 +803,29 @@
 
     return {
       id: V.id,
-      hasRoad: true, // 가운데에 도로가 있어서 위 도로 화면(js/windshield.js)은 숨긴다
       // 정보 콘솔 안에 있는 버튼 (controls.js 가 아래 조작부의 같은 버튼을 숨기고 이 버튼들에 연결한다)
       consoleButtons: CONSOLE_BUTTONS,
       name: V.name,
-      group: '운전 게임',
-      preview: previewSvg(V),
+      group: V.group || '진짜 차 같은 계기판',
+      preview: function () { return previewSvg(V); }, // 고르기 화면을 열 때 만든다
       showsMessages: true, // 안내 문구를 직접 그린다 (화면 아래 노란 알림 대신)
 
       mount: function (container) {
         root = container;
         root.innerHTML =
-          '<div class="ck' + (V.key === 'base' ? '' : ' v-' + V.key) + '">' +
+          '<div class="ck' + (V.key === 'base' ? '' : ' v-' + V.key) + (V.cls ? ' ' + V.cls : '') + '">' +
           '  <div class="ck-stage">' +
           '    <svg class="ck-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + defs() +
           '      ' + screenSvg() +
-          '      <g class="ck-dial left">' + V.left(LEFT) + '</g><g class="ck-dial right">' + V.right(RIGHT) + '</g>' +
+          '      <g class="ck-dial left" transform="' + dialAt(LEFT, DIAL.lx) + '">' + V.left(LEFT) + '</g>' +
+          '<g class="ck-dial right" transform="' + dialAt(RIGHT, DIAL.rx) + '">' + V.right(RIGHT) + '</g>' +
           '      <g class="ck-dial ck-minis">' + cornerDial('temp', TEMP_POS, COOLANT, 'coolant', V.mini) + cornerDial('oil', OIL_POS, OIL, 'oil', V.mini) +
           cornerDial('volt', VOLT_POS, VOLT, 'battery', V.mini) + cornerDial('fuel', FUEL_POS, FUEL, 'fuel', V.mini) + '</g>' +
           '    </svg>' +
 
           // 위 구석: 깜빡이 화살표 · 경고등
-          '    <div class="ck-turn left">' + ARROW_LEFT + '</div>' +
-          '    <div class="ck-turn right">' + ARROW_RIGHT + '</div>' +
+          '    <div class="ck-turn left"></div>' +
+          '    <div class="ck-turn right"></div>' +
           '    <div class="ck-warns left">' + TOP_LEFT.map(iconSlot).join('') + '</div>' +
           '    <div class="ck-warns right">' + TOP_RIGHT.map(iconSlot).join('') + '</div>' +
           // 도로 화면 위쪽: 신호등·다음 표지판 (왼쪽), 제한속도 (오른쪽)
@@ -830,19 +834,15 @@
           '    <div class="ck-camera">📷 <b></b></div>' +
           // 맨 위 가운데: 안내 문구 · 자율주행
           '    <div class="ck-msgs"><div class="ck-bubble"></div><div class="ck-ap"></div></div>' +
-          // 양쪽 아래: 기어 · 연료 칸, 별 · 바깥 온도
-          '    <div class="ck-gears"><span data-g="P">P</span><span data-g="R">R</span><span data-g="N">N</span><span data-g="D">D</span><b></b></div>' +
-          '    <div class="ck-fuel"><span class="ck-fuel-icon">⛽</span><span class="ck-fuel-bars">' + new Array(FUEL_BARS + 1).join('<i></i>') + '</span>' +
-          '<b class="ck-fuel-l"></b></div>' +
-          '    <div class="ck-side-tile ck-star-tile"><span class="ck-lv"></span><b></b></div>' +
-          '    <div class="ck-side-tile ck-temp-tile"><span class="ck-wx"></span><b></b></div>' +
-          // 가운데 아래: 정보 콘솔 = 내비/시계 · 정보창(📄 로 넘긴다) · 주행 모드/점수 + 큰 버튼 4개
-          '    <div class="ck-console"></div>' +
-          '    <div class="ck-tile ck-nav"></div>' +
-          '    <div class="ck-tile ck-mode-tile"><span class="ck-mode-badge"></span><b class="ck-score"><i>🏆</i><span></span></b></div>' +
+          // 도로 화면 왼쪽 위: 내비 / 시계·온도
+          '    <div class="ck-nav"></div>' +
+          // 가운데 아래: 정보창(📄 로 넘긴다)
           '    <div class="ck-info" data-coach-slot><div class="ck-info-page"></div><div class="ck-info-dots"></div></div>' +
-          '    <div class="ck-cbtns left">' + consoleBtn(CONSOLE_BUTTONS[0]) + consoleBtn(CONSOLE_BUTTONS[1]) + '</div>' +
-          '    <div class="ck-cbtns right">' + consoleBtn(CONSOLE_BUTTONS[2]) + consoleBtn(CONSOLE_BUTTONS[3]) + '</div>' +
+          // 맨 아래 줄: (작은 계기 둘) 별 · 버튼 5개 · 기름 (작은 계기 둘)
+          '    <div class="ck-star-tile"><span class="ck-lv"></span><b></b></div>' +
+          '    <div class="ck-cbtns">' + CONSOLE_BUTTONS.map(consoleBtn).join('') + '</div>' +
+          '    <div class="ck-fuel"><span class="ck-fuel-bars">' + new Array(FUEL_BARS + 1).join('<i></i>') + '</span>' +
+          '<span class="ck-fuel-n">⛽<b class="ck-fuel-l"></b></span></div>' +
           '    <div class="ck-popup"><div class="t"></div><div class="v"></div></div>' +
           // 시동 꺼짐
           '    <div class="ck-offcard">' + START_BTN + '<span class="ck-off-hand">👆</span>' +
@@ -906,17 +906,10 @@
         el.cameraText = q('.ck-camera b');
         el.bubble = q('.ck-bubble');
         el.ap = q('.ck-ap');
-        el.gearBox = q('.ck-gears');
-        el.gears = root.querySelectorAll('.ck-gears span');
-        el.gearNum = q('.ck-gears b');
         el.nav = q('.ck-nav');
-        el.modeBadge = q('.ck-mode-badge');
-        el.score = q('.ck-score span');
         el.starTile = q('.ck-star-tile');
         el.lv = q('.ck-star-tile .ck-lv');
         el.stars = q('.ck-star-tile b');
-        el.wx = q('.ck-temp-tile .ck-wx');
-        el.temp = q('.ck-temp-tile b');
         el.fuelBox = q('.ck-fuel');
         el.popup = q('.ck-popup');
         el.popupT = q('.ck-popup .t');
@@ -931,10 +924,10 @@
         });
         scene = Dash.scene.create({
           scenery: true,
-          egoColor: EGO_COLOR,
           zoom: CAMERA.zoom, egoDist: CAMERA.egoDist, camH: CAMERA.camH, horizon: CAMERA.horizon,
           bottom: CAMERA.bottom, follow: CAMERA.follow, glass: CAMERA.glass, wipers: CAMERA.wipers
         });
+        paintCars = Dash.scene.painter(el.cars);
         last = {};
         lastFrame = 0;
         sceneDt = 0;
@@ -972,12 +965,12 @@
           setHtml('backdrop', el.backdrop, view.backdrop);
           setHtml('road', el.road, view.road);
           setHtml('beam', el.beam, view.beam);
-          setHtml('cars', el.cars, view.sprites);
+          paintCars(view.sprites);
           setHtml('glass', el.glass, view.glass);
           workMs += (performance.now() - t0 - workMs) * 0.05;
           // 왔다 갔다 하지 않게 켜는 기준과 끄는 기준을 다르게 둔다
-          if (!halfRate && workMs > 7) halfRate = true;
-          else if (halfRate && workMs < 3) halfRate = false;
+          if (!halfRate && workMs > 9) halfRate = true;
+          else if (halfRate && workMs < 4) halfRate = false;
         }
         setAttr('flash', el.flash, 'opacity', s.flash > 0 ? (s.flash / 0.35 * 0.7).toFixed(2) : '0');
 
@@ -1109,35 +1102,33 @@
         setCls('apShow', el.ap, 'show', !!ap);
 
         // ---- 깜빡이 화살표 ----
-        setCls('tl', el.turnL, 'on', s.blinkOn && (s.turnLeft || s.hazard));
-        setCls('tr', el.turnR, 'on', s.blinkOn && (s.turnRight || s.hazard));
+        // 그림과 켜지는 모양은 정비소에서 고른 대로 (js/core/mycar.js)
+        if (turnKey !== Dash.mycar.cfg.turnIcon) {
+          turnKey = Dash.mycar.cfg.turnIcon;
+          el.turnL.innerHTML = Dash.mycar.turnIconSvg(-1);
+          el.turnR.innerHTML = Dash.mycar.turnIconSvg(1);
+          el.tsegL = el.turnL.querySelectorAll('[data-tseg]');
+          el.tsegR = el.turnR.querySelectorAll('[data-tseg]');
+          last.tsegL = last.tsegR = '';
+        }
+        var blinking = s.turnLeft || s.turnRight || s.hazard;
+        var seg = blinking ? Dash.mycar.lit(s) : null, anySeg = !!seg && seg.some(Boolean);
+        setCls('tl', el.turnL, 'on', anySeg && (s.turnLeft || s.hazard));
+        setCls('tr', el.turnR, 'on', anySeg && (s.turnRight || s.hazard));
+        lightSegs('tsegL', el.tsegL, s.turnLeft || s.hazard ? seg : null);
+        lightSegs('tsegR', el.tsegR, s.turnRight || s.hazard ? seg : null);
         setCls('tlArm', el.turnL, 'armed', s.turnLeft || s.hazard);
         setCls('trArm', el.turnR, 'armed', s.turnRight || s.hazard);
 
-        // ---- 기어 ----
-        if (last.gear !== s.gear) {
-          last.gear = s.gear;
-          el.gearBox.setAttribute('data-g', s.gear);
-          Array.prototype.forEach.call(el.gears, function (g) {
-            g.classList.toggle('on', g.getAttribute('data-g') === s.gear);
-          });
-        }
-        setText('gearN', el.gearNum, s.gear === 'D' && s.engineOn ? String(s.autoGear) : '');
-
-        // ---- 콘솔: 내비(없으면 시계) · 주행 모드 · 점수 · 별 · 바깥 온도 ----
+        // ---- 내비(없으면 시계·온도) · 별 ----
         setHtml('nav', el.nav, navHtml(s));
         setCls('navOn', el.nav, 'guide', s.engineOn && s.nav.on);
-        setText('modeBadge', el.modeBadge, s.autopilot.on ? '🤖' : MODE_ICONS[s.driveMode] || '');
-        setText('score', el.score, s.score ? String(s.score.points) : '');
         var prog = Dash.progress && Dash.progress.stars;
         setCls('starHide', el.starTile, 'hide', !prog);
         if (prog) {
           setText('stars', el.stars, String(Dash.progress.stars()));
           setText('lv', el.lv, Dash.progress.level().emoji || '⭐');
         }
-        setText('wx', el.wx, weatherIcon(s));
-        setText('temp', el.temp, Math.round(s.outsideTemp) + '°');
-
         // ---- 연료 (바늘은 오른쪽 계기 안, 남은 리터·갈 수 있는 거리는 아래 칸) ----
         setCls('fuelLow', el.fuelBox, 'low', s.fuel < Dash.vehicle.LOW_FUEL);
 
@@ -1185,6 +1176,7 @@
         el = {};
         warnIcons = {};
         scene = null;
+        turnKey = '';
         last = {};
         lastFrame = 0;
       }
@@ -1192,4 +1184,13 @@
   }
 
   VARIANTS.forEach(function (v) { Dash.themes.register(makeTheme(v)); });
+
+  // 다른 파일(themes/cockpit/skins*.js)에서 계기 모양을 더 넣을 때 쓰는 도구. 사용법은 skins 파일 머리글 참고
+  Dash.cockpit = {
+    add: function (v) { Dash.themes.register(makeTheme(v)); },
+    R: R, TACH: TACH, SPEED: SPEED, SW: SW, SW_WIDE: SW_WIDE, LED_N: LED_N,
+    G: G, r2: r2, circ: circ, shade: shadeSvg, halo: haloSvg, trail: trailSvg, scale: scaleSvg, labels: labelsSvg, zone: zoneSvg,
+    track: trackSvg, needle: needleSvg, stub: stubSvg, hub: hubSvg, mode: modeSvg, gear: gearSvg, speed: speedSvg, marks: marksSvg,
+    hexPoints: hexPoints, shiftLights: shiftLights, drum: drumSvg, clock: clockSvg, ledRing: ledRing, seg7: seg7Svg, head: headSvg, pointer: pointerSvg
+  };
 })(window.Dash);

@@ -515,6 +515,34 @@
     o.stop(t + duration + 0.05);
   }
 
+  // 정비소에서 고른 깜빡이 소리 (js/core/mycar.js): 켜질 때(on) 높게, 꺼질 때 낮게
+  var SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
+  function blinkSound(on, d) {
+    var kind = Dash.mycar.cfg.blinkSound;
+    d = d || 0;
+    if (kind === 'xylo') {
+      if (on) [784, 988, 1175].forEach(function (f, i) { tone(f, 0.22, 0.14, 'triangle', d + i * 0.07); });
+      else tone(659, 0.2, 0.1, 'triangle', d);
+    } else if (kind === 'drop') chirp(on ? 500 : 380, on ? 1250 : 850, 0.1, 0.22, d);
+    else if (kind === 'robot') { tone(on ? 880 : 620, 0.06, 0.1, 'square', d); tone(on ? 1175 : 494, 0.06, 0.1, 'square', d + 0.08); }
+    else if (on) { tone(2600, 0.012, 0.35, 'square', d); noise('bandpass', 2400, 0.035, 0.9, d, 2); }  // 실제 차의 릴레이처럼 또렷하게
+    else { tone(1700, 0.012, 0.3, 'square', d); noise('bandpass', 1500, 0.035, 0.8, d, 2); }
+  }
+
+  // 정비소에서 고른 경적. '빵빵'이면 엔진 종류의 경적을 그대로 쓴다 (demo: 고를 때 한 번 들려주기)
+  function myHorn(demo) {
+    var kind = Dash.mycar.cfg.horn;
+    if (kind === 'train') [311, 370, 415, 554].forEach(function (f) { tone(f, 0.35, 0.08, 'triangle'); tone(f, 0.9, 0.09, 'triangle', 0.42); });
+    else if (kind === 'duck') [0, 0.22, 0.44].forEach(function (d) { quack(d); });
+    else if (kind === 'cow') { chirp(210, 150, 0.95, 0.3); chirp(422, 300, 0.95, 0.1); }
+    else if (kind === 'song') [523, 523, 659, 784].forEach(function (f, i) { tone(f, i === 3 ? 0.5 : 0.16, 0.2, 'triangle', [0, 0.16, 0.32, 0.48][i]); });
+    else if (kind === 'bell') for (var i = 0; i < 8; i++) tone(i % 2 ? 1760 : 2093, 0.09, 0.12, 'sine', i * 0.06);
+    else if (Dash.mycar.hasSiren()) [0, 0.3, 0.6].forEach(function (d) { chirp(520, 940, 0.26, 0.16, d); });
+    else if (demo) [0, 0.25].forEach(function (d) { tone(415, 0.18, 0.14, 'triangle', d); tone(494, 0.18, 0.14, 'triangle', d); });
+    else return false;
+    return true;
+  }
+
   var EVENT_SOUNDS = {
     'click': function () { noise('bandpass', 3000, 0.02, 0.3); },
     'engine-start': starter,
@@ -551,6 +579,26 @@
     'whoosh': function () { noise('bandpass', 700, 0.45, 0.35, 0, 1.5); },
     'pop': function () { noise('lowpass', 700, 0.35, 0.9, 0, 0.7); },
     'arrive': function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.4, 0.2, 'triangle', i * 0.13); }); },
+    // ---- 정비소·놀이 (js/garage.js, js/play.js) ----
+    'bubble': function () { chirp(500 + Math.random() * 300, 1100, 0.12, 0.12); },
+    'pump': function () { noise('highpass', 1800, 0.18, 0.25, 0, 0.7); chirp(200, 420, 0.16, 0.12); },
+    'pop-balloon': function (e) { noise('lowpass', 1400, 0.08, 0.6, 0, 0.7); tone(523 * Math.pow(2, SCALE[(e.n - 1) % SCALE.length] / 12), 0.35, 0.22, 'triangle', 0.05); },
+    'count': function (e) { tone(e.n ? 660 : 1320, e.n ? 0.2 : 0.6, 0.22, 'triangle'); },
+    'note': function (e) {
+      tone(e.f, Math.max(0.25, e.d * 1.1), 0.13, 'triangle', e.delay);
+      tone(e.f * 2, 0.18, 0.03, 'sine', e.delay);
+      if (e.low) tone(e.f / 4, 0.3, 0.1, 'triangle', e.delay);
+    },
+    'horn-reply': function () { [0, 0.22].forEach(function (d) { tone(520, 0.15, 0.07, 'triangle', d); tone(655, 0.15, 0.06, 'triangle', d); }); },
+    'myhorn': function () { myHorn(true); },
+    'blink-demo': function () { [0, 0.8].forEach(function (d) { blinkSound(true, d); blinkSound(false, d + 0.4); }); },
+    // 철길 건널목 땡땡, 기차 뿌우·덜컹덜컹, 옆바람 (js/core/roadside.js)
+    'rail-bell': function () { tone(740, 0.4, 0.13, 'triangle'); tone(1480, 0.2, 0.04, 'sine'); },
+    'train': function () {
+      [311, 370, 466].forEach(function (f) { tone(f, 0.3, 0.06, 'triangle'); tone(f, 0.9, 0.07, 'triangle', 0.4); });
+      for (var i = 0; i < 12; i++) { noise('lowpass', 260, 0.09, 0.4, 0.8 + i * 0.5, 1); noise('lowpass', 260, 0.09, 0.32, 0.95 + i * 0.5, 1); }
+    },
+    'wind': function () { noise('bandpass', 420, 1.5, 0.22, 0, 0.9); },
     'speak': function (e) { speak(e.text, e.queue); },
     'coach': function () { [659, 784, 1046].forEach(function (f, i) { tone(f, 0.25, 0.16, 'triangle', i * 0.09); }); },
     // 경찰차가 인사할 때 짧게 "위웅 위웅" (js/police.js)
@@ -622,13 +670,13 @@
     var cutoff = engineFilterFreq(p, s.rpm, s.throttle, modeTone);
     engine.filters.forEach(function (f) { f.frequency.setTargetAtTime(cutoff, t, 0.12); });
     var engineVol = s.engineOn ? engineVolume(p, s.rpm, s.throttle, modeVol) : 0;
-    if (t < duckUntil) engineVol *= 0.35;
+    if (t < duckUntil || (Dash.garage && Dash.garage.isOpen())) engineVol *= 0.35;
     engine.gain.gain.setTargetAtTime(engineVol * engineLevel, t, s.engineOn ? 0.1 : 0.25);
 
     // 경적 (옛날 차는 누르고 있으면 "빵빵" 끊어서)
     var h = loops.horn.def;
-    if (s.horn && !prev.horn) prev.hornAt = t;
-    var hornOn = s.horn && (!h.pulse || ((t - prev.hornAt) % h.pulse[0]) < h.pulse[1]);
+    if (s.horn && !prev.horn) { prev.hornAt = t; prev.myHorn = myHorn(false); }
+    var hornOn = s.horn && !prev.myHorn && (!h.pulse || ((t - prev.hornAt) % h.pulse[0]) < h.pulse[1]);
     loops.horn.gain.gain.setTargetAtTime(hornOn ? h.vol : 0, t, 0.015);
     prev.horn = s.horn;
 
@@ -767,15 +815,8 @@
       });
 
       // 깜빡이 "똑—딱"
-      if (s.blinkOn !== prev.blinkOn && (s.turnLeft || s.turnRight || s.hazard)) {
-        // 실제 차의 릴레이처럼 또렷하게: 짧은 딸깍 + 잡음
-        if (s.blinkOn) {
-          tone(2600, 0.012, 0.35, 'square');
-          noise('bandpass', 2400, 0.035, 0.9, 0, 2);
-        } else {
-          tone(1700, 0.012, 0.3, 'square');
-          noise('bandpass', 1500, 0.035, 0.8, 0, 2);
-        }
+      if (s.blinkOn !== prev.blinkOn && !(Dash.garage && Dash.garage.isOpen()) && (s.turnLeft || s.turnRight || s.hazard)) {
+        blinkSound(s.blinkOn);
       }
       prev.blinkOn = s.blinkOn;
     }
