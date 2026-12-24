@@ -9,6 +9,9 @@
   var values = {};
   var inited = false;
 
+  // '주행에 집중'이 끄는 것: 도착 놀이, 빨간불 셈 문제, 저절로 열리는 선물 상자
+  var STOPPERS = ['visitOn', 'redQuiz', 'giftPop'];
+
   var SCHEMA = [
     // ---- 운전 코치 ----
     { tab: 'coach', key: 'coachOn', label: '운전 코치 (상황별 그림 카드)', def: true,
@@ -36,18 +39,30 @@
     { tab: 'drive', key: 'eventRate', label: '길 이벤트 (신호등·동물 …)',
       options: [['few', '가끔'], ['normal', '보통'], ['many', '자주']],
       get: function () { return state.eventRate; }, set: function (v) { state.eventRate = v; } },
-    { tab: 'drive', key: 'scoreOn', label: '운전 점수', def: true,
+
+    // ---- 놀이: 달리다가 잠깐 멈추게 하는 것들을 한곳에 (사용자 요청 "기존처럼 주행에 집중하는 것으로도") ----
+    // 맨 위 버튼은 새로 넣은 놀이 셋(STOPPERS)을 한 번에 켜고 끈다. 따로 고르면 어느 쪽도 불이 안 들어온다
+    { tab: 'play', key: 'playStyle', label: '한 번에 바꾸기',
+      options: [['play', '🎡 놀이도 함께'], ['drive', '🚗 주행에 집중 (놀이로 멈추지 않아요)']],
+      get: function () {
+        var on = STOPPERS.filter(function (k) { return get(k) !== false; }).length;
+        return on === STOPPERS.length ? 'play' : on === 0 ? 'drive' : 'mixed';
+      },
+      set: function (v) { STOPPERS.forEach(function (k) { values[k] = v === 'play'; }); save(); } },
+    { tab: 'play', key: 'visitOn', label: '도착하면 그곳 놀이 (동물 먹이 주기 …)', def: true,
       options: [[true, '켬'], [false, '끔']] },
-    { tab: 'drive', key: 'parkingMission', label: '도착하면 주차 미션', def: true,
+    { tab: 'play', key: 'redQuiz', label: '빨간불에 기다리는 동안 셈 한 문제', def: true,
+      options: [[true, '켬'], [false, '끔']] },
+    { tab: 'play', key: 'giftPop', label: '별을 모으면 선물 상자가 저절로 열리기 (꺼도 별 칸을 누르면 열려요)', def: true,
+      options: [[true, '켬'], [false, '끔']] },
+    { tab: 'play', key: 'parkingMission', label: '도착하면 주차 미션', def: true,
       options: [[true, '켬'], [false, '끔 (그냥 도착)']] },
-    { tab: 'drive', key: 'visitOn', label: '도착하면 그곳 놀이 (동물 먹이 주기 …)', def: true,
+    { tab: 'play', key: 'scoreOn', label: '운전 점수 (끝나면 성적표)', def: true,
       options: [[true, '켬'], [false, '끔']] },
-    { tab: 'drive', key: 'policeOn', label: '경찰차 (과속하면)', def: true,
+    { tab: 'play', key: 'policeOn', label: '경찰차 (과속하면)', def: true,
       options: [[true, '켬'], [false, '끔']] },
 
     // ---- 숫자 (js/numbers.js 셈, js/write.js 쓰기) ----
-    { tab: 'num', key: 'redQuiz', label: '빨간불에 기다리는 동안 셈 한 문제', def: true,
-      options: [[true, '켬'], [false, '끔']] },
     { tab: 'num', key: 'numPlay', label: '도착 놀이에 셈·숫자 쓰기 섞기', def: true,
       options: [[true, '켬'], [false, '끔']] },
     { tab: 'num', key: 'mathLevel', label: '셈에 나오는 가장 큰 수', def: 'auto',
@@ -70,6 +85,7 @@
     { id: 'coach', name: '🧑‍🏫 코치' },
     { id: 'sound', name: '🔊 소리' },
     { id: 'drive', name: '🚗 운전' },
+    { id: 'play', name: '🎡 놀이' },
     { id: 'num', name: '🔢 숫자' },
     { id: 'screen', name: '🖥 화면' }
   ];

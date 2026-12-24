@@ -6,7 +6,7 @@
 //   3. 다 받으면 js/app.js 가 아직 시동을 안 걸었을 때 새로 연다 (아니면 다음에 열 때)
 // VERSION 은 공개 사이트에 올릴 때 tools/publish.js 가 바꿔 넣는다. 'dev' 면 아무것도 보관하지 않는다.
 // v1/ (예전 버전)은 자기 서비스 워커가 따로 있다: 여기서는 건드리지 않는다. (보관 이름도 'dash-v1' 로 따로)
-var VERSION = "2026.12.24 · 7497039";
+var VERSION = "2026.12.24 · 86a2d53";
 var PREFIX = 'dash-app-';
 var CACHE = PREFIX + VERSION;
 var ROOT = new URL('./', self.location).pathname;

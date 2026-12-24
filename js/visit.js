@@ -463,7 +463,7 @@
     begin: function (s, done) {
       var p = pending;
       pending = null;
-      return !!p && !s.restDue && !s.follow.on && open(p.id, done);
+      return !!p && Dash.prefs.get('visitOn') !== false && !s.restDue && !s.follow.on && open(p.id, done);
     },
 
     // 매 프레임 (js/app.js)

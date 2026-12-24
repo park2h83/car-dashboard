@@ -140,7 +140,7 @@
     // 더보기 메뉴용 한 줄
     summary: function () { return waiting() ? '선물이 왔어요!' : '🎁 ' + data.got.length + ' / ' + ORDER.length; },
     // 놀이·성적표·정비소가 끝났다: 받을 선물이 있으면 (축하 창이 지나간 뒤) 상자를 보여 준다
-    offer: function () { wanted = waiting() > 0; },
+    offer: function () { wanted = waiting() > 0 && Dash.prefs.get('giftPop') !== false; },
     update: function (s) {
       if (isOpen && s.restDue) return close();
       if (!wanted) return;
