@@ -1,6 +1,6 @@
 // 🔢 자연스러운 셈 (사용자 요청 "가벼운 덧셈 뺄셈을 자연스럽게 학습"): 문제집처럼 따로 하지 않고 하던 일 속에 하나씩 섞는다.
 //  - 🚦 빨간불에 멈춰 기다리는 동안 정보 화면 자리에 그림 셈 한 문제 (풀 때까지 신호가 조금 기다려 주고, 안 풀어도 초록불이면 사라진다)
-//  - 🎡 도착 놀이(js/visit.js) 끝: "사과 7개 중에 2개를 드리면?" — sum(el, 문제, 끝나면)
+//  - 🎡 도착 놀이(js/visit.js): 목표 수를 '2 + 3' 으로 보여 준다 — expr(n), 놀이 끝의 셈 — sum(el, 문제, 끝나면)
 //  - 🎮 셈 놀이: 주차장에 차가 들어오고 나가는 다섯 문제 (practice)
 // 틀리면 혼내지 않고 그림을 하나씩 짚으며 같이 세어 준다. 잘하면 수가 커지고(5 → 10 → 15) 어려워하면 다시 작아진다.
 // 저장: localStorage 'dash.learn' { lv 1~3, run, write: { 숫자: 0~3 } } (write 는 js/write.js)
@@ -16,6 +16,7 @@
   var COUNT = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열하나', '열둘', '열셋', '열넷', '열다섯'];
   var CARS = ['🚗', '🚕', '🚙', '🚓', '🚌', '🚚'];
 
+  var demo = false; // 부모님이 설정에서 미리 해 보는 중: 단계·별을 저장하지 않는다
   var state, data, cardEl, root, card = null, gap = 8, placed = '', placeT = 0, open = false;
 
   function rnd(n) { return Math.floor(Math.random() * n); }
@@ -32,12 +33,25 @@
   // 숫자 뒤의 말: 1·3·6·7·8·0 으로 끝나면 받침이 있다 (3은 / 2는)
   function josa(n, a, b) { return n + ('136780'.indexOf(String(n).slice(-1)) >= 0 ? a : b); }
 
-  function cap() {
-    var p = Dash.prefs.get('mathLevel');
-    return p === 'auto' || !p ? CAPS[data.lv - 1] : p;
+  // 난이도 (사용자 요청 "덧셈 뺄셈을 알아야하게", "숫자를 읽는것은 지금 쉽게하고 있어"): 1 세기 · 2 더하기 빼기(10까지) · 3 더 큰 더하기 빼기(15까지)
+  function stage() { return Dash.prefs.get('mathStage'); }
+  // 가장 큰 수. 2단계는 5까지로 시작해 잘하면 10까지
+  function cap() { var s = stage(); return s === 3 ? CAPS[2] : s === 1 || data.lv > 1 ? CAPS[1] : CAPS[0]; }
+  // 목표 수 n 을 보여 주는 법: 1단계는 '5', 2단계부터는 '2 + 3' 이나 '7 − 2'. tens 면 몇십끼리
+  function expr(n, tens) {
+    var k = tens ? 10 : 1, m = n / k, st = stage();
+    if (st === 1) return { n: n, t: String(n), say: String(n) };
+    var plus = m > 1 && (m >= cap() || rnd(10) < (st === 2 ? 6 : 5)), b, a;
+    if (plus) { b = 1 + rnd(Math.min(st === 2 ? 4 : 7, m - 1)); a = m - b; if (a < b && rnd(3)) { var t = a; a = b; b = t; } }
+    else { b = 1 + rnd(Math.max(1, Math.min(st === 2 ? 3 : 6, (tens ? 10 : cap()) - m))); a = m + b; }
+    a *= k;
+    b *= k;
+    var say = a + (plus ? ' 더하기 ' : ' 빼기 ') + b;
+    return { n: n, op: plus ? '+' : '-', a: a, b: b, t: a + (plus ? ' + ' : ' − ') + b, say: say, eq: a + (plus ? ' 더하기 ' : ' 빼기 ') + josa(b, '은', '는') };
   }
   // 한 번에 맞혔는지로 단계를 옮긴다
   function report(ok) {
+    if (demo) return;
     data.run = ok ? Math.max(0, data.run) + 1 : Math.min(0, data.run) - 1;
     if (data.run >= UP) { data.run = 0; data.lv = Math.min(3, data.lv + 1); }
     if (data.run <= -DOWN) { data.run = 0; data.lv = Math.max(1, data.lv - 1); }
@@ -46,10 +60,10 @@
 
   // 문제 만들기. o: { op '+'|'-', a (정해진 수), icon 그림(또는 그림 배열), say } → { op, a, b, ans, … }
   function make(o) {
-    var c = cap(), lo = c === 5 ? 2 : c === 10 ? 5 : 9, q = { op: o.op || (rnd(2) ? '+' : '-'), icon: o.icon || '🚗' };
+    var c = stage() === 1 ? 5 : cap(), lo = c === 5 ? 2 : c === 10 ? 5 : 9, q = { op: o.op || (rnd(2) ? '+' : '-'), icon: o.icon || '🚗' };
     if (q.op === '+') {
-      var total = Math.max(o.a ? o.a + 1 : 2, lo + rnd(c - lo + 1));
-      q.b = o.a ? 1 + rnd(Math.max(1, Math.min(4, c - o.a))) : 1 + rnd(Math.min(4, total - 1));
+      var total = o.b ? o.a + o.b : Math.max(o.a ? o.a + 1 : 2, lo + rnd(c - lo + 1));
+      q.b = o.b ? o.b : o.a ? 1 + rnd(Math.max(1, Math.min(4, c - o.a))) : 1 + rnd(Math.min(4, total - 1));
       q.a = o.a || total - q.b;
       q.ans = q.a + q.b;
     } else {
@@ -152,7 +166,7 @@
   function updateCard(s, dt) {
     gap -= dt;
     if (!card) {
-      if (gap > 0 || s.speed > 0.5 || Dash.prefs.get('redQuiz') === false || busyElse(s) || Dash.coach.isOpen()) return;
+      if (gap > 0 || s.speed > 0.5 || !Dash.prefs.get('redQuiz') || busyElse(s) || Dash.coach.isOpen()) return;
       var o = redLight(s);
       if (o && !o.quizzed) openCard(s, o);
       if (!card) return;
@@ -170,6 +184,9 @@
     }
   }
 
+  var PARK = '<svg class="vs-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="800" fill="#5a6572"/><path d="' +
+      [100, 300, 500, 700, 900, 1100].map(function (x) { return 'M' + x + ' 0V150M' + x + ' 650V800'; }).join('') + '" stroke="#fff" stroke-width="10"/><path d="M0 400H1200" stroke="#ffd23f" stroke-width="8" stroke-dasharray="50 40"/></svg>';
+  var demoDone = null;
   // ---------- 🎮 셈 놀이: 주차장에 차가 들어오고 나가고 ----------
   function practice() {
     var n = 0, ALL = 5;
@@ -177,8 +194,7 @@
     open = true;
     Dash.controls.releaseAll();
     root.hidden = false;
-    root.innerHTML = '<svg class="vs-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="800" fill="#5a6572"/><path d="' +
-      [100, 300, 500, 700, 900, 1100].map(function (x) { return 'M' + x + ' 0V150M' + x + ' 650V800'; }).join('') + '" stroke="#fff" stroke-width="10"/><path d="M0 400H1200" stroke="#ffd23f" stroke-width="8" stroke-dasharray="50 40"/></svg>' +
+    root.innerHTML = PARK +
       '<div class="mt-panel"><div class="mt-sum"></div></div><div class="mt-dots">' + '<i>⭐</i>'.repeat(ALL) + '</div><button type="button" class="vs-out" aria-label="그만하기">✕</button>';
     (function next() {
       if (!open) return;
@@ -204,6 +220,7 @@
     open = false;
     root.hidden = true;
     root.innerHTML = '';
+    if (demo) { demo = false; var d = demoDone; demoDone = null; return d && d(); }
     if (Dash.gifts) Dash.gifts.offer();
   }
 
@@ -219,7 +236,19 @@
     on: function () { return Dash.prefs.get('numPlay') !== false; },
     data: function () { return data; },
     save: save,
-    cap: cap, make: make, sum: sum, report: report, josa: josa,
+    demoMode: function (on) { demo = on; },
+    isDemo: function () { return demo; },
+    // 빨간불 셈 문제 미리 보기
+    demo: function (done) {
+      demo = true;
+      demoDone = done;
+      open = true;
+      Dash.controls.releaseAll();
+      root.hidden = false;
+      root.innerHTML = PARK + '<div class="mt-lamp"><i></i><i></i><i></i></div><div class="mt-panel"><div class="mt-sum"></div></div><button type="button" class="vs-out" aria-label="그만하기">✕</button>';
+      sum(root.querySelector('.mt-sum'), make({ icon: CARS[rnd(CARS.length)] }), function () { if (open) closePractice(); });
+    },
+    cap: cap, stage: stage, expr: expr, make: make, sum: sum, report: report, josa: josa,
     practice: practice,
     isOpen: function () { return open; },
     cardOn: function () { return !!card; },

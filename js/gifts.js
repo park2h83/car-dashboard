@@ -51,11 +51,12 @@
     speak(U.kidCall() + ', 별을 많이 모아서 선물이 왔어요! 상자를 톡 톡 톡 두드려 봐요');
   }
 
+  var demoDone = null; // 부모님이 설정에서 미리 보는 중 (받은 것으로 치지 않는다)
   function openPrize() {
     prize = ORDER.filter(function (g) { return data.got.indexOf(g) < 0; })[0];
+    if (!prize) prize = demoDone ? ORDER[0] : null;
     if (!prize) return progress();
-    data.got.push(prize);
-    save();
+    if (!demoDone) { data.got.push(prize); save(); }
     var k = prize.split(':'), name = M.row(k[0], k[1])[1];
     // 달면 어떤 모습인지: 바퀴는 옆모습, 나머지는 뒷모습 (소리는 그림만)
     var car = k[0] === 'horn' || M.isSpecial() ? '' : M.preview(k[0], k[1], function () {
@@ -93,6 +94,9 @@
     isOpen = false;
     root.hidden = true;
     root.innerHTML = '';
+    var d = demoDone;
+    demoDone = null;
+    if (d) d();
   }
 
   function click(e) {
@@ -116,7 +120,7 @@
       return speak(M.row(k[0], k[1])[1]);
     }
     if (b.classList.contains('gf-use')) {
-      M.set(k[0], k[1]);
+      if (!demoDone) M.set(k[0], k[1]);
       U.emit(state, 'good');
       speak('자동차에 달았어요! 정비소에서 바꿀 수 있어요');
       close();
@@ -137,10 +141,11 @@
     waiting: waiting,
     isOpen: function () { return isOpen; },
     open: open,
+    demo: function (done) { demoDone = done; isOpen = true; Dash.controls.releaseAll(); root.hidden = false; box(); },
     // 더보기 메뉴용 한 줄
     summary: function () { return waiting() ? '선물이 왔어요!' : '🎁 ' + data.got.length + ' / ' + ORDER.length; },
     // 놀이·성적표·정비소가 끝났다: 받을 선물이 있으면 (축하 창이 지나간 뒤) 상자를 보여 준다
-    offer: function () { wanted = waiting() > 0 && Dash.prefs.get('giftPop') !== false; },
+    offer: function () { wanted = waiting() > 0 && Dash.prefs.get('giftPop'); },
     update: function (s) {
       if (isOpen && s.restDue) return close();
       if (!wanted) return;

@@ -324,3 +324,22 @@
   border: 0; background: #ffd23f; font-size: 32px; cursor: pointer;
 }
 .lic-feedback { font-size: 44px; }
+
+/* 부모님 설정 → 🎡 놀이: 미리 해 보고 하나씩 켜기 */
+.play-note { margin: 10px 0 2px; padding: 12px 18px; border-radius: 16px; background: #eaf3ff; font-size: 17px; line-height: 1.45; }
+.play-head { margin: 18px 0 6px; font-size: 18px; font-weight: 800; color: #7a7466; }
+.play-row { display: flex; align-items: center; gap: 14px; padding: 9px 12px; margin-top: 8px; border-radius: 20px; border: 3px solid #e4ddcd; background: #fff; }
+.play-row.on { border-color: #22c55e; background: #f0fbf2; }
+.play-row .pi { flex: 0 0 auto; font-size: 38px; line-height: 1; }
+.play-row .pt { flex: 1; min-width: 0; }
+.play-row .pt b { display: block; font-size: 19px; }
+.play-row .pt small { font-size: 15.5px; color: #7a7466; }
+.play-try { flex: 0 0 auto; min-height: 58px; padding: 0 18px; border-radius: 18px; border: none; background: #3a8bff; color: #fff; font: inherit; font-size: 18px; font-weight: 800; }
+.play-try:active { transform: scale(0.96); }
+.play-try:disabled { opacity: 0.35; }
+.play-sw { flex: 0 0 auto; position: relative; width: 112px; height: 58px; border-radius: 29px; border: none; background: #c9c2b2; font: inherit; font-size: 18px; font-weight: 800; color: #fff; }
+.play-sw i { position: absolute; left: 6px; top: 6px; width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); transition: transform 0.15s; }
+.play-sw em { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-style: normal; }
+.on .play-sw { background: #22c55e; }
+.on .play-sw i { transform: translateX(54px); }
+.on .play-sw em { right: auto; left: 20px; }

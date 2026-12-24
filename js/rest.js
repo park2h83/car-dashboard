@@ -232,12 +232,46 @@
 
   // 탭: ⏱ 시간 · 🧑‍🏫 코치 · 🔊 소리 · 🚗 운전 · 🖥 화면 (시간 말고는 js/prefs.js 의 SCHEMA 로 그린다)
   function prefRows(tab) {
-    return Dash.prefs.SCHEMA.filter(function (it) { return it.tab === tab; }).map(function (it) {
-      var now = Dash.prefs.get(it.key);
-      return '<div class="rest-row"><b>' + it.label + '</b><div>' + it.options.map(function (o, i) {
-        return '<button type="button" class="rest-chip' + (o[0] === now ? ' on' : '') + '" data-pref="' + it.key + '" data-idx="' + i + '">' + o[1] + '</button>';
-      }).join('') + '</div></div>';
-    }).join('');
+    return Dash.prefs.SCHEMA.filter(function (it) { return it.tab === tab; }).map(prefRow).join('');
+  }
+  function prefRow(it) {
+    var now = Dash.prefs.get(it.key);
+    return '<div class="rest-row"><b>' + it.label + '</b><div>' + it.options.map(function (o, i) {
+      return '<button type="button" class="rest-chip' + (o[0] === now ? ' on' : '') + '" data-pref="' + it.key + '" data-idx="' + i + '">' + o[1] + '</button>';
+    }).join('') + '</div></div>';
+  }
+
+  var STAGE_NOTE = ['🎯 1단계: "사자에게 5개"처럼 숫자를 보고 그만큼 세어요.', '🎯 2단계: "사자에게 2 + 3개"처럼 더하기·빼기를 풀어야 해요. 5까지로 시작해 잘하면 10까지 커져요. 막히면 점으로 보여 줘요.', '🎯 3단계: "8 + 5", "14 − 6"처럼 15까지의 더하기·빼기예요. 막히면 점으로 보여 줘요.'];
+  // 🎡 놀이: 무엇을 하는 놀이인지 보고, ▶ 로 미리 해 보고, 하나씩 켠다 (사용자 요청 "설정에서 확인후 키거나 끌수 있도록")
+  function playRows(isResting) {
+    function row(id, icon, name, learn, key) {
+      var on = Dash.prefs.get(key) === true;
+      return '<div class="play-row' + (on ? ' on' : '') + '"><span class="pi">' + icon + '</span><div class="pt"><b>' + name + '</b><small>' + learn + '</small></div>' +
+        '<button type="button" class="play-try" data-demo="' + id + '"' + (isResting ? ' disabled' : '') + '>▶ 해보기</button>' +
+        '<button type="button" class="play-sw" data-toggle="' + key + '" aria-label="' + name + (on ? ' 끄기' : ' 켜기') + '"><i></i><em>' + (on ? '켬' : '끔') + '</em></button></div>';
+    }
+    var by = {};
+    Dash.visit.GAMES.forEach(function (g) { by[g.id] = g; });
+    var all = prefRows('play'), cut = all.indexOf('</div></div>') + 12; // 맨 위 '한 번에 바꾸기'
+    var rest = Dash.prefs.SCHEMA.filter(function (it) { return it.tab === 'play' && ['playStyle', 'redQuiz', 'giftPop'].indexOf(it.key) < 0; }).map(prefRow).join('');
+    return all.slice(0, cut) + prefRow(Dash.prefs.SCHEMA.filter(function (it) { return it.key === 'mathStage'; })[0]) + '<div class="play-note">'+
+      STAGE_NOTE[Dash.prefs.get('mathStage') - 1] + '<br>▶ 해보기로 먼저 해 보고, 마음에 드는 것만 켜 주세요. 해보기는 별이나 기록에 남지 않아요.</div>' +
+      '<div class="play-head">목적지에 도착해 주차한 뒤</div>' + Dash.prefs.PLACES.map(function (id) { var g = by[id]; return row(id, g.icon, g.name, '배우는 것: ' + g.learn, 'visit_' + id); }).join('') +
+      '<div class="play-head">달리는 동안</div>' + row('red', '🚦', '빨간불에 기다리는 동안 셈 한 문제', '배우는 것: 더하기, 빼기', 'redQuiz') +
+      row('gift', '🎁', '별을 모으면 선물 상자가 저절로 열리기', '꺼도 계기판의 별 칸을 누르면 열려요', 'giftPop') + '<div class="play-head">예전부터 있던 것</div>' + rest;
+  }
+  // 미리 해 보기: 설정 창을 잠깐 닫고, 끝나면(✕ 로 나와도) 보던 자리로 돌아온다
+  function demo(id) {
+    var box = root.querySelector('.rest-box.wide'), at = box ? box.scrollTop : 0;
+    function back() {
+      settingsScreen();
+      var nb = root.querySelector('.rest-box.wide');
+      if (nb) nb.scrollTop = at;
+    }
+    setMode('none');
+    if (id === 'red') Dash.numbers.demo(back);
+    else if (id === 'gift') Dash.gifts.demo(back);
+    else Dash.visit.demo(id, back);
   }
 
   function timeRows(isResting) {
@@ -262,7 +296,7 @@
 
   function settingsScreen() {
     var isResting = resting();
-    var body = settingsTab === 'time' ? timeRows(isResting) : prefRows(settingsTab);
+    var body = settingsTab === 'time' ? timeRows(isResting) : settingsTab === 'play' ? playRows(isResting) : prefRows(settingsTab);
     if (settingsTab === 'screen') {
       body += '<div class="rest-actions left"><button type="button" class="rest-btn" data-act="name">✏️ 이름 바꾸기</button></div>';
       body += '<div class="rest-row"><b>버전</b><div class="rest-used">v' + (Dash.version || 'dev') + '</div>' +
@@ -305,6 +339,12 @@
       var nb = root.querySelector('.rest-box.wide');
       if (nb) nb.scrollTop = 0;
       return;
+    }
+    if (t.hasAttribute('data-demo')) return demo(t.getAttribute('data-demo'));
+    if (t.hasAttribute('data-toggle')) {
+      var key = t.getAttribute('data-toggle');
+      Dash.prefs.set(key, Dash.prefs.get(key) !== true);
+      return settingsScreen();
     }
     if (t.hasAttribute('data-pref')) {
       var it = Dash.prefs.SCHEMA.filter(function (x) { return x.key === t.getAttribute('data-pref'); })[0];

@@ -235,8 +235,8 @@
   function good() {
     var n = job.n, st = job.stage, before = lv(n);
     job.over = true;
-    Dash.numbers.data().write[n] = job.fell ? st : Math.max(before, st); // 어려워했으면 그 단계부터 다시
-    Dash.numbers.save();
+    if (!Dash.numbers.isDemo()) Dash.numbers.data().write[n] = job.fell ? st : Math.max(before, st); // 어려워했으면 그 단계부터 다시
+    if (!Dash.numbers.isDemo()) Dash.numbers.save();
     U.emit(state, 'arrive');
     speak(n + '! 정말 잘 썼어요');
     root.classList.add('ok');

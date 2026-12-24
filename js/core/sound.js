@@ -599,6 +599,17 @@
     'myhorn': function (e) { myHorn(true, e.id); },
     'lift': function () { motor(1.8); },
     'ferris': function () { [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.3, 0.14, 'triangle', i * 0.22); }); },
+    // ---- 도착 놀이 (js/visit.js) ----
+    'magic': function () { [784, 988, 1175, 1568, 1976].forEach(function (f, i) { tone(f, 0.5, 0.1, 'sine', i * 0.07); }); },
+    'boing': function () { chirp(240, 620, 0.16, 0.2); chirp(620, 380, 0.18, 0.13, 0.14); },
+    'munch': function () { [0, 0.24, 0.48, 0.72].forEach(function (d) { noise('bandpass', 900 + Math.random() * 500, 0.09, 0.45, d, 1.2); }); },
+    'dig': function () { [0, 0.16].forEach(function (d) { noise('bandpass', 2600, 0.13, 0.3, d, 0.7); }); },
+    'beep': function () { tone(1568, 0.11, 0.13, 'sine'); },
+    'water': function () { noise('highpass', 2400, 0.6, 0.12, 0, 0.6); [0.08, 0.2, 0.33, 0.45].forEach(function (d) { chirp(900 + Math.random() * 500, 1500, 0.07, 0.07, d); }); },
+    'grow': function () { chirp(330, 880, 0.4, 0.12); tone(1318, 0.35, 0.1, 'sine', 0.36); },
+    'clap': function () { noise('bandpass', 1500, 0.06, 0.8, 0, 1.4); tone(1046, 0.25, 0.12, 'triangle', 0.02); },
+    'thud': function () { tone(120, 0.16, 0.32, 'sine'); noise('lowpass', 500, 0.07, 0.35, 0, 1); },
+    'cheer': function () { for (var i = 0; i < 18; i++) noise('bandpass', 1200 + Math.random() * 900, 0.05, 0.22, i * 0.075 + Math.random() * 0.04, 1.3); [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, 0.45, 0.16, 'triangle', i * 0.11); }); },
     'jet': function () { noise('lowpass', 900, 2.6, 0.5, 0, 0.6); chirp(180, 520, 2.4, 0.08); },
     'blink-demo': function () { [0, 0.8].forEach(function (d) { blinkSound(true, d); blinkSound(false, d + 0.4); }); },
     // 철길 건널목 땡땡, 기차 뿌우·덜컹덜컹, 옆바람 (js/core/roadside.js)

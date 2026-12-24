@@ -9,8 +9,9 @@
   var values = {};
   var inited = false;
 
-  // '주행에 집중'이 끄는 것: 도착 놀이, 빨간불 셈 문제, 저절로 열리는 선물 상자
-  var STOPPERS = ['visitOn', 'redQuiz', 'giftPop'];
+  // '주행에 집중'이 끄는 것: 도착 놀이 10가지, 빨간불 셈 문제, 저절로 열리는 선물 상자
+  var PLACES = ['zoo', 'mart', 'grandma', 'home', 'sea', 'daycare', 'guri', 'amuse', 'yeouido', 'airport'];
+  var STOPPERS = PLACES.map(function (id) { return 'visit_' + id; }).concat(['redQuiz', 'giftPop']);
 
   var SCHEMA = [
     // ---- 운전 코치 ----
@@ -41,19 +42,18 @@
       get: function () { return state.eventRate; }, set: function (v) { state.eventRate = v; } },
 
     // ---- 놀이: 달리다가 잠깐 멈추게 하는 것들을 한곳에 (사용자 요청 "기존처럼 주행에 집중하는 것으로도") ----
+    // 기본은 '주행에 집중' (사용자 요청 "기본값은 일단 모두 꺼줘. 기존과 동일하게").
     // 맨 위 버튼은 새로 넣은 놀이 셋(STOPPERS)을 한 번에 켜고 끈다. 따로 고르면 어느 쪽도 불이 안 들어온다
     { tab: 'play', key: 'playStyle', label: '한 번에 바꾸기',
-      options: [['play', '🎡 놀이도 함께'], ['drive', '🚗 주행에 집중 (놀이로 멈추지 않아요)']],
+      options: [['drive', '🚗 주행에 집중 (놀이로 멈추지 않아요)'], ['play', '🎡 놀이도 함께']],
       get: function () {
         var on = STOPPERS.filter(function (k) { return get(k) !== false; }).length;
         return on === STOPPERS.length ? 'play' : on === 0 ? 'drive' : 'mixed';
       },
       set: function (v) { STOPPERS.forEach(function (k) { values[k] = v === 'play'; }); save(); } },
-    { tab: 'play', key: 'visitOn', label: '도착하면 그곳 놀이 (동물 먹이 주기 …)', def: true,
+    { tab: 'play', key: 'redQuiz', label: '빨간불에 기다리는 동안 셈 한 문제', def: false,
       options: [[true, '켬'], [false, '끔']] },
-    { tab: 'play', key: 'redQuiz', label: '빨간불에 기다리는 동안 셈 한 문제', def: true,
-      options: [[true, '켬'], [false, '끔']] },
-    { tab: 'play', key: 'giftPop', label: '별을 모으면 선물 상자가 저절로 열리기 (꺼도 별 칸을 누르면 열려요)', def: true,
+    { tab: 'play', key: 'giftPop', label: '별을 모으면 선물 상자가 저절로 열리기 (꺼도 별 칸을 누르면 열려요)', def: false,
       options: [[true, '켬'], [false, '끔']] },
     { tab: 'play', key: 'parkingMission', label: '도착하면 주차 미션', def: true,
       options: [[true, '켬'], [false, '끔 (그냥 도착)']] },
@@ -63,10 +63,10 @@
       options: [[true, '켬'], [false, '끔']] },
 
     // ---- 숫자 (js/numbers.js 셈, js/write.js 쓰기) ----
-    { tab: 'num', key: 'numPlay', label: '도착 놀이에 셈·숫자 쓰기 섞기', def: true,
+    { tab: 'num', key: 'mathStage', label: '🎯 난이도', def: 2,
+      options: [[1, '1단계 · 숫자만큼 세기'], [2, '2단계 · 더하기 빼기 (10까지)'], [3, '3단계 · 더 큰 더하기 빼기 (15까지)']] },
+    { tab: 'num', key: 'numPlay', label: '도착 놀이에 숫자 쓰기 섞기 (여의도·마트·공항)', def: true,
       options: [[true, '켬'], [false, '끔']] },
-    { tab: 'num', key: 'mathLevel', label: '셈에 나오는 가장 큰 수', def: 'auto',
-      options: [['auto', '저절로 (잘하면 커져요)'], [5, '5까지'], [10, '10까지'], [15, '15까지']] },
 
     // ---- 화면 ----
     // 기본은 늘 낮 (사용자 요청 "주행은 저녁보다 낮이 좋아"). 밤은 터널 안과 부모님이 여기서 골랐을 때만
@@ -79,6 +79,9 @@
     { tab: 'screen', key: 'skyLook', label: '하늘', def: 'auto',
       options: [['auto', '밝은 낮 하늘 여러 가지'], ['clear', '늘 맑음'], ['sunset', '🌇 노을']] }
   ];
+
+  // 도착 놀이는 장소마다 하나씩 켠다. 목록·미리 해 보기 화면은 js/rest.js playRows
+  PLACES.forEach(function (id) { SCHEMA.push({ tab: 'visit', key: 'visit_' + id, label: id, def: false, options: [[true, '켬'], [false, '끔']] }); });
 
   var TABS = [
     { id: 'time', name: '⏱ 시간' },
@@ -131,6 +134,7 @@
 
   Dash.prefs = {
     SCHEMA: SCHEMA,
+    PLACES: PLACES,
     TABS: TABS,
     get: get,
 
