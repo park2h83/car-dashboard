@@ -69,6 +69,11 @@
 #police-card.in-slot .pc-sign { width: 78px; height: 78px; }
 #police-card.in-slot .pc-pedal { width: 72px; height: 58px; }
 
+#police-card.in-slot.wide .pc-row { gap: 34px; }
+#police-card.in-slot.wide .pc-car { width: 146px; height: 112px; }
+#police-card.in-slot.wide .pc-sign { width: 104px; height: 104px; }
+#police-card.in-slot.wide .pc-pedal { width: 100px; height: 78px; }
+
 /* 화면 가장자리에 빨강·파랑 빛이 번갈아 (은은하게, 1초에 한 번씩 — 눈이 아프지 않게 투명도만 바꾼다) */
 #police-flash { position: absolute; inset: 0; z-index: 18; pointer-events: none; }
 #police-flash[hidden] { display: none; }

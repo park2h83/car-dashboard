@@ -24,6 +24,30 @@
     }).join('') + '</ul>';
   }
 
+  // 쉬운 모드: 잘한 일·조심할 일을 그림으로 (위에서부터 먼저 맞는 것)
+  var ICONS = [[/깜빡이/, '↔️'], [/빨간불|초록불|신호/, '🚦'], [/사람|횡단/, '🚶'], [/오리/, '🦆'], [/동물/, '🦌'], [/철길/, '🚂'], [/멈춤 표지판/, '🛑'], [/자전거/, '🚲'],
+    [/경찰/, '🚓'], [/공사/, '🚧'], [/보호구역/, '🏫'], [/카메라/, '📸'], [/방지턱/, '〰️'], [/굽은/, '↪️'], [/와이퍼|비 올/, '🌧️'], [/안전벨트/, '💺'], [/주유/, '⛽'], [/주차/, '🅿️'],
+    [/정비소/, '🔧'], [/도착/, '🏁'], [/길을 골/, '🔀'], [/앞 ?차/, '🚙'], [/출발/, '🚗'], [/속도|빨라/, '🐢'], [/기다/, '✋']];
+  function iconOf(label) {
+    for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(label)) return ICONS[i][1];
+    return '👍';
+  }
+  function chips(items, cls) {
+    var by = {}, order = [];
+    items.forEach(function (e) { var k = iconOf(e.label); if (!by[k]) { by[k] = 0; order.push(k); } by[k] += e.n; });
+    return order.slice(0, 6).map(function (k) { return '<span class="' + cls + '">' + k + (by[k] > 1 ? '<b>' + by[k] + '</b>' : '') + '</span>'; }).join('');
+  }
+  function easyCard(c, trophy) {
+    var stars = c.points >= 100 ? 5 : c.points >= 90 ? 4 : 3;
+    return '<div class="sc-box easy">' +
+      '  <div class="sc-top"><div class="sc-trophy">' + trophy + '</div><div class="sc-points"><b>0</b></div></div>' +
+      '  <div class="sc-stars">' + '⭐'.repeat(stars) + '<i>' + '⭐'.repeat(5 - stars) + '</i></div>' +
+      (c.good.length ? '  <div class="sc-chips">✅ ' + chips(c.good, 'good') + '</div>' : '') +
+      (c.oops.length ? '  <div class="sc-chips">💡 ' + chips(c.oops, 'oops') + '</div>' : '') +
+      '  <button type="button" class="sc-ok" aria-label="좋아요">👍</button>' +
+      '</div>';
+  }
+
   function renderCard(s) {
     var c = s.score.card;
     if (c === lastCard) return;
@@ -31,7 +55,7 @@
     clearInterval(countTimer);
     if (!c) { card.hidden = true; card.innerHTML = ''; return; }
     var trophy = c.points >= 100 ? '🏆' : c.points >= 90 ? '🥇' : c.points >= 80 ? '🥈' : '🚗';
-    card.innerHTML =
+    card.innerHTML = s.easy ? easyCard(c, trophy) :
       '<div class="sc-box">' +
       '  <div class="sc-head">' + Dash.util.kid() + '의 운전 점수</div>' +
       '  <div class="sc-trophy">' + trophy + '</div>' +

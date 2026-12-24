@@ -425,6 +425,7 @@
     key = mode + (r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(',') : '');
     if (key === prev) return key;
     el.classList.toggle('in-slot', mode === 'slot');
+    el.classList.toggle('wide', mode === 'slot' && r.width / r.height > 2.2); // 옆으로 긴 화면 (아이패드 10)
     if (mode === 'slot') {
       st.left = (r.left - a.left) + 'px';
       st.top = (r.top - a.top) + 'px';

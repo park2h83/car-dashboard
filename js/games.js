@@ -75,6 +75,7 @@
     buildBanner();
   }
 
+  var placed = '', placeT = 0;
   function stopGame() {
     state.game = null;
     banner.hidden = true;
@@ -88,6 +89,8 @@
       '<div class="gb-stars" data-gb="stars"></div>' +
       '<button type="button" class="gb-stop" aria-label="그만하기">✕</button>';
     banner.hidden = false;
+    placed = '';
+    placeT = 0;
   }
 
   var MAX_BAR = 100;
@@ -108,6 +111,8 @@
 
   function updateGame(s, dt) {
     var g = s.game;
+    // 카드 자리는 코치 카드와 같다 (가운데 정보 화면. 도로를 가리지 않게)
+    if ((placeT -= dt) <= 0) { placeT = 0.3; placed = Dash.coach.placeEl(banner, placed); }
     if (g.doneT) {
       if ((g.doneT -= dt) <= 0) stopGame();
       return;

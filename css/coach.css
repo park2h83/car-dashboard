@@ -145,3 +145,14 @@ body.easy #coach.in-slot, body.easy #coach.in-slot.few-words { width: auto; min-
 
 /* 핸들을 돌릴 차례: 좁은 칸에서는 그림과 핸들만 (글·번호와 겹치지 않게) */
 #coach.in-slot.wheeling:not(.done) .coach-body { display: none; }
+
+/* 넓은 칸(아이패드 10 처럼 옆으로 긴 화면): 그림과 누를 버튼을 크게 나란히. 그림과 겹치는 제목 그림은 뺀다 */
+#coach.in-slot.wide.few-words:not(.done) .coach-title { display: none; }
+#coach.in-slot.wide.few-words { gap: 6px 64px; }
+#coach.in-slot.wide.few-words .coach-art { width: 150px; height: 122px; }
+#coach.in-slot.wide.few-words .coach-art > * { transform: scale(1.32); }
+#coach.in-slot.wide.few-words .coach-steps li { gap: 26px; }
+#coach.in-slot.wide.few-words .step-icon { transform: scale(1.36); margin: 0 26px; gap: 22px; }
+#coach.in-slot.wide.few-words .num { display: none; }
+#coach.in-slot.wide.few-words.done .coach-title { font-size: 34px; }
+#coach.in-slot.wide .coach-wheel { width: 128px; height: 128px; }

@@ -56,7 +56,7 @@
       var x0 = sl.x - sl.w / 2, y0 = sl.y - sl.d / 2;
       if (k === lot.target) {
         out += '<rect class="pv-target" x="' + f(x0 + 0.1) + '" y="' + f(y0 + 0.1) + '" width="' + f(sl.w - 0.2) + '" height="' + f(sl.d - 0.2) + '"/>' +
-          '<text class="pv-p" x="' + f(sl.x) + '" y="' + f(sl.y + 0.8) + '" text-anchor="middle">P</text>';
+          '<text class="pv-p" x="' + f(sl.x) + '" y="' + f(sl.y + sl.d / 2 - 0.5) + '" text-anchor="middle">P</text>';
       }
       out += '<path d="M' + f(x0) + ' ' + f(y0) + 'V' + f(y0 + sl.d) + 'M' + f(x0 + sl.w) + ' ' + f(y0) + 'V' + f(y0 + sl.d) +
         'M' + f(x0) + ' ' + f(y0 + sl.d) + 'H' + f(x0 + sl.w) + '" stroke="#f2f4f6" stroke-width="0.14" fill="none"/>';

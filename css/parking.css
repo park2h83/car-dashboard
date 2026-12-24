@@ -215,3 +215,17 @@ body.easy .st-side .st-hint { display: none; }
 body.easy .st-side .st-btn span { display: none; } /* 쉬운 모드: 그림만 크게 */
 body.easy .st-side .st-btn { width: clamp(96px, 10.5vw, 136px); padding: 0; min-height: min(12.6vh, 122px); font-size: clamp(50px, 7.4vh, 70px); line-height: 1; border-width: 3px; border-radius: 22px; }
 body.easy .pv-goal { font-size: clamp(28px, 4.4vh, 44px); }
+
+/* 쉬운 모드 성적표: 큰 숫자·별·그림만 (말로 읽어 준다) */
+.sc-box.easy { width: min(720px, 100%); }
+.sc-top { display: flex; align-items: center; justify-content: center; gap: 26px; }
+.sc-box.easy .sc-trophy { font-size: 150px; margin: 0; }
+.sc-box.easy .sc-points b { font-size: 170px; line-height: 1; }
+.sc-stars { margin: 6px 0 14px; font-size: 62px; line-height: 1.1; }
+.sc-stars i { font-style: normal; filter: grayscale(1) opacity(0.3); }
+.sc-chips { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 40px; }
+.sc-chips span { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 92px; height: 82px; border-radius: 22px; background: #e4f8e6; font-size: 50px; line-height: 1; }
+.sc-chips span.oops { background: #fff0cf; }
+.sc-chips b { position: absolute; right: -8px; top: -10px; min-width: 34px; height: 34px; padding: 0 6px; box-sizing: border-box; border-radius: 17px; background: #22a050; color: #fff; font-size: 22px; line-height: 34px; text-align: center; }
+.sc-chips .oops b { background: #e09a1f; }
+.sc-box.easy .sc-ok { min-width: 190px; min-height: 96px; font-size: 56px; line-height: 1; background: #22c55e; }

@@ -214,7 +214,7 @@
       n: 'G5:1.5 A5:.5 G5 F5 E5 F5 G5:2 D5 E5 F5:2 E5 F5 G5:2 G5:1.5 A5:.5 G5 F5 E5 F5 G5:2 D5:2 G5:2 E5 C5:3' },
     { id: 'jingle', emoji: '🎄', name: '징글벨', beat: 0.32,
       n: 'E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:.5 E5:4 F5 F5 F5:1.5 F5:.5 F5 E5 E5 E5:.5 E5:.5 E5 D5 D5 E5 D5:2 G5:2 E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:.5 E5:4 F5 F5 F5:1.5 F5:.5 F5 E5 E5 E5:.5 E5:.5 G5 G5 F5 D5 C5:4' },
-    { id: 'lamb', emoji: '🐑', name: '떴다 떴다 비행기', beat: 0.36,
+    { id: 'lamb', emoji: '✈️', name: '떴다 떴다 비행기', beat: 0.36,
       n: 'E5:1.5 D5:.5 C5 D5 E5 E5 E5:2 D5 D5 D5:2 E5 E5 E5:2 E5:1.5 D5:.5 C5 D5 E5 E5 E5:2 D5 D5 E5:1.5 D5:.5 C5:4' },
     { id: 'row', emoji: '🚣', name: '노를 저어라', beat: 0.3,
       n: 'C5:3 C5:3 C5:2 D5 E5:3 E5:2 D5 E5:2 F5 G5:6 C6 C6 C6 G5 G5 G5 E5 E5 E5 C5 C5 C5 G5:2 F5 E5:2 D5 C5:6' }

@@ -103,6 +103,12 @@
 .lic-btn.answer { font-size: 22px; }
 .lic-btn.answer.right { background: #22c55e; border-color: #22c55e; color: #fff; }
 .lic-btn.answer.wrong { background: #ffe1df; border-color: #ff9a92; color: #b33; }
+/* 보기는 큰 그림 카드 세 장 (글씨는 부모님용으로 작게, 말로 읽어 준다) */
+.lic-answers { flex-direction: row; justify-content: center; max-width: none; }
+.lic-btn.answer { position: relative; flex: 1 1 0; min-width: 0; max-width: 214px; flex-direction: column; gap: 6px; padding: 14px 8px 12px; border-radius: 26px; }
+.lic-btn.answer .ans-num { position: absolute; left: 10px; top: 10px; margin: 0; }
+.ans-pic { font-size: 84px; line-height: 1.15; }
+.lic-btn.answer .ans-text { font-size: 16px; line-height: 1.25; word-break: keep-all; }
 .lic-feedback { min-height: 32px; margin-top: 12px; font-size: 22px; font-weight: 800; }
 
 /* 사진 맞추기 */
