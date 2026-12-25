@@ -203,6 +203,170 @@
     }
   });
 
+  // ======================================================================
+  // 화려한 계기판 (사용자 요청 "화려한것들도 좀 넣어줘봐"): 무드 조명·보석·톱니·터빈처럼 진짜 차에 있는 화려함으로.
+  // 빛나는 부분은 class="sf-glow" (시동을 켜면 켜진다). 번짐은 filter 대신 굵고 흐린 선을 겹쳐 그린다(아이패드에서 가볍게)
+  // ======================================================================
+  var LUX = '화려한 계기판';
+  function ang(f) { return -120 + f * 240; }
+  function arc(r, a, b) { return G.arc(0, 0, r, a, b); }
+  // 빛나는 선: 굵고 흐린 것부터 겹친다
+  function neon(d, col, w, more) { return line(d, col, w * 3.2, 'opacity="0.13" ' + (more || '')) + line(d, col, w * 1.9, 'opacity="0.28" ' + (more || '')) + line(d, col, w, more) + line(d, '#fff', w * 0.32, 'opacity="0.85" ' + (more || '')); }
+  // 값만큼 차오르는 빛나는 활 (.sf-tr). paint 는 trailTo
+  function glowArc(r, w, stroke) {
+    var d = arc(r, -120, 120);
+    return '<g class="sf-tr sf-glow" fill="none" stroke="' + stroke + '" stroke-linecap="round">' + [[2.6, 0.16], [1.6, 0.3], [1, 1]].map(function (k) { return '<path d="' + d + '" pathLength="100" stroke-dasharray="0 200" stroke-width="' + w * k[0] + '" opacity="' + k[1] + '"/>'; }).join('') + '<path d="' + d + '" pathLength="100" stroke-dasharray="0 200" stroke="#fff" stroke-width="' + w * 0.28 + '" opacity="0.8"/></g>';
+  }
+  function trailTo(g) { var ps = all(g, '.sf-tr path'); return function (f) { var v = f < 0.004 ? '0 200' : (f * 100).toFixed(1) + ' 200'; ps.forEach(function (n) { put(n, 'stroke-dasharray', v); }); }; }
+  function hand(len, tail, w, a, b, glow) { return '<g class="sf-hand">' + (glow ? '<g class="sf-glow">' + line('M0 ' + -tail * 0.4 + 'V' + -len, glow, w * 2.2, 'opacity="0.28"') + '</g>' : '') + path('M' + -w / 2 + ' ' + tail + 'L' + -w * 0.42 + ' -30L-1.5 ' + -len + 'H1.5L' + w * 0.42 + ' -30L' + w / 2 + ' ' + tail + 'Z', a, 'stroke="' + b + '" stroke-width="2.5" stroke-linejoin="round"') + '</g>'; }
+  function turnTo(g) { var h = g.querySelector('.sf-hand'); return function (f) { put(h, 'transform', 'rotate(' + ang(f).toFixed(1) + ')'); }; }
+  function marks(cfg, L, r, len, col, w, red) { // 눈금: 큰 것·작은 것
+    var n = L ? 16 : 24, m = L ? 2 : 4, o = '';
+    range(n + 1).forEach(function (i) { var a = ang(i / n), b = i % m === 0, p = polar(r, a), q = polar(r - (b ? len : len * 0.55), a); o += line('M' + r2(p.x) + ' ' + r2(p.y) + 'L' + r2(q.x) + ' ' + r2(q.y), L && i / n >= 6.5 / 8 ? red || '#ff4a3a' : col, b ? w : w * 0.55, 'style="stroke-linecap:butt"'); });
+    return o;
+  }
+  function nums(cfg, L, r, size, col, more, red) { return steps(cfg, L).map(function (v) { var a = ang(v / cfg.max), p = polar(r - (v > 99 ? 8 : 0) * Math.abs(Math.sin(a * Math.PI / 180)), a); return text(p.x, p.y, v, L ? size + 6 : size, L && v >= 7 ? red || '#ff6a5a' : col, more); }).join(''); }
+  function limArc(L, r) { return L ? '' : '<g class="sf-lim">' + path('M0 ' + -r + 'l-11 -20h22z', '#ff5a3c', 'stroke="#fff" stroke-width="3" stroke-linejoin="round"') + '</g>'; }
+  function limTo(g) { var n = g.querySelector('.sf-lim'); return function (o) { put(n, 'transform', 'rotate(' + ang(o.limit).toFixed(1) + ')'); }; }
+  function hsl(h, l) { return 'hsl(' + Math.round(h) + ',95%,' + (l || 58) + '%)'; }
+
+  // ---------- 10. 무드 조명: 무지개 빛 고리가 천천히 돌고, 속도만큼 하얀 빛이 달린다 ----------
+  FORMS.push({
+    id: 'aurora', name: '무지개 무드 조명', group: LUX, col: { rim: '#6b7cff', face: '#0b0f24', num: '#ffffff', acc: '#b48cff', bg: '#120a2a', big: ['#ffffff', '#5a35d8'] }, size: 112,
+    dial: function (cfg, L) {
+      var o = round('sf-au-' + (L ? 'l' : 'r'), ['#aab4d8', '#171b30'], ['#141a3c', '#04050e']);
+      o += '<g class="sf-glow"><g class="sf-turn">' + range(36).map(function (i) { var a = i * 10; return path(arc(192, a, a + 10.6), 'none', 'stroke="' + hsl(a) + '" stroke-width="30" opacity="0.25"') + path(arc(196, a, a + 10.6), 'none', 'stroke="' + hsl(a) + '" stroke-width="11"'); }).join('') + '</g></g>' +
+        '<g class="sf-glow"><g class="sf-back">' + range(24).map(function (i) { var p = polar(104, i * 15); return circ(p.x, p.y, i % 2 ? 2.6 : 4.4, hsl(i * 15, 70)); }).join('') + '</g></g>' +
+        line(arc(170, -120, 120), '#232b52', 14) + glowArc(170, 14, L ? '#ff7ad9' : '#7ae0ff') + nums(cfg, L, 134, 38, '#fff') +
+        '<g class="sf-hand"><g class="sf-glow">' + circ(0, -170, 22, '#fff', 'opacity="0.25"') + circ(0, -170, 14, '#fff') + '</g></g>' + circ(0, 0, 92, '#0a0d20', 'stroke="#3a4684" stroke-width="3"');
+      return o + limArc(L, 158) + big(L, 0, 40) + glassC();
+    },
+    live: function (g) { var a = trailTo(g), b = turnTo(g), c = limTo(g); return function (f, v, o) { a(f); b(f); c(o); }; }
+  });
+
+  // ---------- 11. 슈퍼카 칼날 화면: 비스듬한 칼날이 하나씩 켜지며 점점 길어진다 ----------
+  FORMS.push({
+    id: 'blade', name: '슈퍼카 칼날 화면', group: LUX, col: { rim: '#ffb800', face: '#0b0c0f', num: '#ffffff', acc: '#ffc21f', bg: '#1c1402', big: ['#ffffff', '#d97a00'] }, size: 104,
+    dial: function (cfg, L) {
+      var id = 'sf-bl-' + (L ? 'l' : 'r'), oct = 'M-92 -210H92L210 -92V92L92 210H-92L-210 92V-92Z', n = 28, o = defs(id, ['#ffd84a', '#7a4a00'], ['#23262c', '#060709']);
+      o += path(oct, 'rgba(0,0,0,0.45)', 'transform="translate(0 9) scale(1.04)"') + path(oct, 'url(#' + id + '-rim)', 'stroke="#0a0b0d" stroke-width="3" stroke-linejoin="round"') + path(oct, '#0a0b0d', 'transform="scale(0.955)"') + path(oct, 'url(#' + id + '-face)', 'transform="scale(0.93)"');
+      for (var y = -3; y <= 3; y++) for (var x = -3; x <= 3; x++) if (Math.abs(x) + Math.abs(y) < 6) o += '<polygon points="' + K.hexPoints(r2(x * 52 + (y % 2 ? 26 : 0)), y * 45, 27) + '" fill="none" stroke="#ffb800" stroke-width="1.6" opacity="0.13"/>';
+      range(n).forEach(function (i) { // 뒤로 갈수록 길고 붉은 칼날
+        var a = -122 + i * 244 / n, b = a + 6.4, t = i / n, r1 = 190, r0 = 166 - t * 46, p = [polar(r0, a - 5), polar(r1, a), polar(r1, b), polar(r0, b - 5)], c = t < 0.4 ? '#ffd21f' : t < 0.65 ? '#ff9a1f' : t < 0.8 ? '#ff5a1f' : '#ff2438', d = 'M' + p.map(function (q) { return r2(q.x) + ' ' + r2(q.y); }).join('L') + 'Z';
+        o += '<g data-b="' + i + '" class="sf-bar">' + path(d, c, 'stroke="' + c + '" stroke-width="9" stroke-opacity="0.28" stroke-linejoin="round"') + line('M' + r2(p[1].x) + ' ' + r2(p[1].y) + 'L' + r2(p[0].x) + ' ' + r2(p[0].y), '#fff', 2.4, 'opacity="0.75"') + '</g>';
+      });
+      o += steps(cfg, L, L ? 2 : 80).map(function (v) { var t = v / cfg.max, p = polar(134 - t * 34 - (v > 99 ? 5 : 0), -122 + t * 244); return text(p.x, p.y, v, L ? 40 : 34, L && v >= 7 ? '#ff6a5a' : '#fff'); }).join('');
+      return o + '<g class="sf-red">' + path(oct, 'none', 'stroke="#ff2438" stroke-width="12" transform="scale(0.955)"') + '</g>' + big(L, 0, 38) + '<g class="sf-glow">' + neon('M-54 74L0 104L54 74', '#ffb800', 5) + neon('M-36 100L0 120L36 100', '#ff5a1f', 4) + '</g>' + glassR(150, 200, 60);
+    },
+    live: function (g, cfg, L) {
+      var bs = all(g, '[data-b]'), red = g.querySelector('.sf-red');
+      return function (f, v, o) { bs.forEach(function (b, i) { pick(b, 'on', f * 28 > i + 0.3); }); pick(red, 'on', L ? v >= 6.5 : o.s.overspeed && o.s.engineOn); };
+    }
+  });
+
+  // ---------- 12. 보석 계기: 금테에 다이아몬드, 무늬 새긴 파란 판 (최고급 차의 손으로 새긴 계기) ----------
+  FORMS.push({
+    id: 'jewel', name: '금과 다이아몬드', group: LUX, col: { rim: '#f0cf7a', face: '#0d2a6b', num: '#fff3cf', acc: '#ffe08a', bg: '#0a1230', big: ['#fff6da', '#8a6414'] }, size: 82,
+    dial: function (cfg, L) {
+      var id = 'sf-je-' + (L ? 'l' : 'r'), o = '<defs><radialGradient id="' + id + '-j"><stop offset="0" stop-color="#4a86ff"/><stop offset="0.6" stop-color="#1b47b0"/><stop offset="1" stop-color="#071a4a"/></radialGradient></defs>' + round(id, ['#fff0b8', '#9a6a18'], ['#1b47b0', '#071a4a']) + circ(0, 0, 176, 'url(#' + id + '-j)');
+      o += '<g fill="none" stroke="#bcd4ff" stroke-width="1.5" opacity="0.3">' + range(18).map(function (i) { return '<ellipse rx="172" ry="70" transform="rotate(' + i * 10 + ')"/>'; }).join('') + '</g>' + circ(0, 0, 176, 'none', 'stroke="#f0cf7a" stroke-width="5"');
+      o += range(36).map(function (i) { var p = polar(193, i * 10); return at(p.x, p.y, '<g transform="rotate(' + i * 10 + ')">' + path('M0 -13L11 0L0 13L-11 0Z', '#dff1ff', 'stroke="#fff" stroke-width="1.5"') + path('M0 -13L4 0L0 13L-4 0Z', '#fff') + path('M-11 0H11L0 13Z', '#9cc8f0', 'opacity="0.7"') + '</g>'); }).join('');
+      o += '<g fill="#fff">' + range(9).map(function (i) { var p = polar(193, i * 40 + (L ? 10 : 30)); return at(p.x, p.y, '<path class="sf-spark" style="animation-delay:' + (-i * 0.53).toFixed(2) + 's" d="M0 -30L4 -4L30 0L4 4L0 30L-4 4L-30 0L-4 -4Z"/>'); }).join('') + '</g>';
+      o += marks(cfg, L, 170, 20, '#ffe9a8', 7, '#ff5a6a') + nums(cfg, L, 126, 42, '#fff3cf', 'stroke="#0a2358" stroke-width="7" paint-order="stroke"') + rect(-84, 82, 168, 90, 22, '#071a4a', 'stroke="#f0cf7a" stroke-width="5"') + limArc(L, 150);
+      return o + hand(158, 34, 20, '#ffe39a', '#7a5210', '#fff0b8') + circ(0, 0, 30, '#f0cf7a', 'stroke="#7a5210" stroke-width="3"') + circ(0, 0, 20, '#d3122e') + path('M-12 -12L0 -17L12 -12L16 0H-16Z', '#ff7a8c') + big(L, 0, 160) + glassC();
+    },
+    live: function (g) { var b = turnTo(g), c = limTo(g); return function (f, v, o) { b(f); c(o); }; }
+  });
+
+  // ---------- 13. 톱니가 보이는 계기: 속이 들여다보이는 기계, 엔진이 빨라지면 톱니도 빨리 돈다 ----------
+  function cog(r, n, col, edge, holes) {
+    var d = '', i, a = 360 / n;
+    for (i = 0; i < n; i++) [[r, -0.28], [r + r * 0.13 + 4, -0.17], [r + r * 0.13 + 4, 0.17], [r, 0.28]].forEach(function (k) { var p = polar(k[0], (i + k[1]) * a); d += (d ? 'L' : 'M') + r2(p.x) + ' ' + r2(p.y); });
+    return path(d + 'Z', col, 'stroke="' + edge + '" stroke-width="3" stroke-linejoin="round"') + circ(0, 0, r * 0.8, 'none', 'stroke="' + edge + '" stroke-width="2.5" opacity="0.7"') + range(holes).map(function (h) { var p = polar(r * 0.5, h * 360 / holes); return circ(p.x, p.y, r * 0.2, '#0b0e14', 'stroke="' + edge + '" stroke-width="2.5"'); }).join('') + circ(0, 0, r * 0.17, '#d3122e', 'stroke="#ffe39a" stroke-width="3"');
+  }
+  FORMS.push({
+    id: 'cogs', name: '톱니가 보이는 기계', group: LUX, col: { rim: '#6f8cff', face: '#11151d', num: '#ffffff', acc: '#ffb86b', bg: '#0d1020', big: ['#ffffff', '#2a3a86'] }, size: 84,
+    dial: function (cfg, L) {
+      var id = 'sf-cg-' + (L ? 'l' : 'r'), k = L ? 1 : -1;
+      return '<defs><linearGradient id="' + id + '-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset="0.3" stop-color="#c06bff"/><stop offset="0.6" stop-color="#3f7dff"/><stop offset="1" stop-color="#35e0d8"/></linearGradient><clipPath id="' + id + 'c"><circle r="146"/></clipPath></defs>' + round(id, ['#c9d3e6', '#3a4256'], ['#1b212d', '#07090d']) + circ(0, 0, 207, 'none', 'stroke="url(#' + id + '-t)" stroke-width="13"') +
+        circ(0, 0, 148, '#0b0e14', 'stroke="#59657a" stroke-width="4"') + '<g clip-path="url(#' + id + 'c)">' + [[-74 * k, -52, 62, 16, '#c9973f', '#5a3a10', 5], [38 * k, -88, 40, 11, '#aeb9c8', '#3a4454', 4], [82 * k, -4, 50, 13, '#c9973f', '#5a3a10', 5], [-8 * k, 34, 52, 14, '#8f9db0', '#2f3947', 5], [-104 * k, 62, 42, 11, '#d98a54', '#5a2a10', 4]].map(function (c, i) { return at(c[0], c[1], '<g data-c="' + (i % 2 ? -1 : 1) * 62 / c[2] + '">' + cog(c[2], c[3], c[4], c[5], c[6]) + '</g>'); }).join('') + '</g>' + circ(0, 0, 148, 'none', 'stroke="#000" stroke-width="16" opacity="0.35"') +
+        marks(cfg, L, 200, 20, '#fff', 7) + nums(cfg, L, 162, 36, '#fff', 'stroke="#0b0e14" stroke-width="10" paint-order="stroke"') + rect(-88, 78, 176, 96, 24, '#0b0e14', 'stroke="url(#' + id + '-t)" stroke-width="6"') + limArc(L, 176) +
+        hand(180, 38, 17, '#ff4a2e', '#fff', '#ff7a4a') + circ(0, 0, 24, '#e8edf5', 'stroke="#2a3244" stroke-width="4"') + circ(0, 0, 9, '#ff4a2e') + big(L, 0, 160) + glassC();
+    },
+    live: function (g) {
+      var b = turnTo(g), c = limTo(g), cs = all(g, '[data-c]').map(function (n) { return [n, +n.getAttribute('data-c')]; }), a = 0;
+      return function (f, v, o) { b(f); c(o); if (f > 0.004) a = (a + (14 + f * 210) * o.dt) % 360000; cs.forEach(function (k) { put(k[0], 'transform', 'rotate(' + (a * k[1]).toFixed(1) + ')'); }); };
+    }
+  });
+
+  // ---------- 14. 입체 화면: 빛 고리가 안쪽에서 앞으로 날아온다 (요즘 차의 3D 계기) ----------
+  FORMS.push({
+    id: 'depth', name: '입체로 날아오는 빛', group: LUX, col: { rim: '#2ad4ff', face: '#050818', num: '#ffffff', acc: '#ff5ad0', bg: '#0c0620', big: ['#ffffff', '#c41c94'] }, size: 122,
+    dial: function (cfg, L) {
+      var id = 'sf-de-' + (L ? 'l' : 'r'), a = L ? '#ff4fc8' : '#28d8ff', b = L ? '#8a5cff' : '#5c7dff';
+      return '<defs><radialGradient id="' + id + '-g"><stop offset="0" stop-color="' + b + '" stop-opacity="0.75"/><stop offset="0.55" stop-color="' + a + '" stop-opacity="0.16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>' + round(id, ['#5a6a9a', '#10142a'], ['#0a1030', '#02030a']) + '<g class="sf-glow">' + circ(0, 0, 196, 'url(#' + id + '-g)') +
+        range(24).map(function (i) { var p = polar(58, i * 15), q = polar(190, i * 15); return line('M' + r2(p.x) + ' ' + r2(p.y) + 'L' + r2(q.x) + ' ' + r2(q.y), a, 1.6, 'opacity="0.3"'); }).join('') + range(5).map(function (i) { return '<g data-r="' + i + '">' + '<polygon points="' + K.hexPoints(0, 0, 190) + '" fill="none" stroke="' + (i % 2 ? a : b) + '" stroke-width="5"/></g>'; }).join('') + '</g>' +
+        line(arc(182, -120, 120), '#141a3a', 24) + glowArc(182, 17, a) + '<g class="sf-hand"><g class="sf-glow">' + rect(-7, -204, 14, 46, 6, '#fff') + rect(-15, -208, 30, 54, 12, a, 'opacity="0.4"') + '</g></g>' + nums(cfg, L, 142, 38, '#fff', 'stroke="#050818" stroke-width="8" paint-order="stroke"') + limArc(L, 166) + big(L, 0, 44) + glassC();
+    },
+    live: function (g) {
+      var a = trailTo(g), b = turnTo(g), c = limTo(g), rs = all(g, '[data-r]'), z = 0;
+      return function (f, v, o) { a(f); b(f); c(o); if (f > 0.004) z = (z + (0.08 + f * 0.9) * o.dt) % 1; rs.forEach(function (n, i) { var t = (z + i / 5) % 1; put(n, 'transform', 'scale(' + (0.28 + t * t * 0.72).toFixed(3) + ') rotate(' + (t * 24).toFixed(1) + ')'); put(n, 'opacity', (t < 0.8 ? t * 0.75 : (1 - t) * 3).toFixed(2)); }); };
+    }
+  });
+
+  // ---------- 15. 달아오르는 터빈: 터보 날개가 돌고, 빨라질수록 붉게 달아오른다 ----------
+  FORMS.push({
+    id: 'turbo', name: '달아오르는 터보', group: LUX, col: { rim: '#c9d0d8', face: '#15171b', num: '#ffffff', acc: '#ff8a2a', bg: '#1f0d03', big: ['#ffffff', '#c4420a'] }, size: 82,
+    dial: function (cfg, L) {
+      var id = 'sf-tu-' + (L ? 'l' : 'r');
+      return '<defs><radialGradient id="' + id + '-h"><stop offset="0.3" stop-color="#ffe14a"/><stop offset="0.65" stop-color="#ff6a1a"/><stop offset="1" stop-color="#c4120a" stop-opacity="0"/></radialGradient><linearGradient id="' + id + '-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f7fb"/><stop offset="1" stop-color="#6b7684"/></linearGradient><linearGradient id="' + id + '-a" gradientUnits="userSpaceOnUse" x1="-180" y1="0" x2="180" y2="0"><stop offset="0" stop-color="#ffd23f"/><stop offset="0.5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ff2a1a"/></linearGradient></defs>' + round(id, ['#f0f4f8', '#4a525c'], ['#24272d', '#08090b']) +
+        circ(0, 0, 116, '#0a0b0d', 'stroke="#8a95a3" stroke-width="6"') + '<g class="sf-heat">' + circ(0, 0, 116, 'url(#' + id + '-h)') + '</g><g class="sf-fan">' + range(12).map(function (i) { return '<g transform="rotate(' + i * 30 + ')">' + path('M-8 -52C-26 -76 -24 -98 -4 -109L18 -105C2 -92 2 -74 14 -52Z', 'url(#' + id + '-b)', 'stroke="#2a3038" stroke-width="2" opacity="0.88"') + '</g>'; }).join('') + '</g>' +
+        circ(0, 0, 66, '#14171c', 'stroke="#c9d0d8" stroke-width="5"') + line(arc(188, -120, 120), '#2a2320', 18) + glowArc(188, 16, 'url(#' + id + '-a)') + marks(cfg, L, 176, 12, '#fff', 5) + nums(cfg, L, 143, 36, '#fff', 'stroke="#0a0b0d" stroke-width="8" paint-order="stroke"') + '<g class="sf-hand"><g class="sf-glow">' + rect(-6, -204, 12, 36, 5, '#fff') + '</g></g>' + limArc(L, 166) + big(L, 0, 29) + glassC();
+    },
+    live: function (g) {
+      var a = trailTo(g), b = turnTo(g), c = limTo(g), fan = g.querySelector('.sf-fan'), heat = g.querySelector('.sf-heat'), r = 0;
+      return function (f, v, o) { a(f); b(f); c(o); if (f > 0.004) r = (r + (60 + f * 900) * o.dt) % 360; put(fan, 'transform', 'rotate(' + r.toFixed(0) + ')'); put(heat, 'opacity', (f < 0.004 ? 0 : 0.12 + f * 0.95).toFixed(2)); };
+    }
+  });
+
+  // ---------- 16. 춤추는 무지개 막대: 80년대 고급 디지털 계기처럼 색색 막대가 출렁인다 ----------
+  FORMS.push({
+    id: 'spectrum', name: '춤추는 무지개 막대', group: LUX, col: { rim: '#4a4f57', face: '#06070a', num: '#ffffff', acc: '#ff6ad5', bg: '#14061c', big: ['#ffffff', '#6a1cc4'] }, size: 128,
+    dial: function (cfg, L) {
+      var id = 'sf-sp-' + (L ? 'l' : 'r'), n = 18, o = plate(id, 214, 200, 30, BLACK, ['#12101c', '#030306']);
+      range(n).forEach(function (i) { var x = -186 + i * 20.8, c = hsl(200 - i / (n - 1) * 230); o += rect(x, -20, 16, 146, 2, c, 'opacity="0.1"') + '<g data-b="' + i + '"><rect x="' + r2(x) + '" y="-146" width="16" height="146" fill="' + c + '"/></g><g data-m="' + i + '" class="sf-glow">' + rect(r2(x), -5, 16, 5, 1, '#fff') + '</g>'; });
+      o += range(12).map(function (i) { return rect(-190, -9 + i * 12.2, 380, 3, 0, '#05050a'); }).join('') + '<g class="sf-glow">' + neon('M-188 132H188', '#ff6ad5', 3.4) + neon('M-150 -182H150', '#5ce0ff', 3.4) + '</g>' + steps(cfg, L, L ? 2 : 60).map(function (v) { return text(-164 + v / cfg.max * 328, 160, v, L ? 40 : 35, '#fff'); }).join('');
+      return o + big(L, 0, -58) + glassR(214, 200, 46);
+    },
+    live: function (g) {
+      var bs = all(g, '[data-b]'), ms = all(g, '[data-m]'), top = bs.map(function () { return 0; });
+      return function (f, v, o) { // 지금 값까지의 막대만 높이 뛰고, 그 뒤는 낮게 깔린다
+        bs.forEach(function (b, i) {
+          var on = Math.max(0, Math.min(1, f * 18 - i + 0.2)), w = 0.72 + 0.28 * Math.sin(o.now / 130 + i * 1.7) * Math.cos(o.now / 210 + i * 0.6), h = f < 0.004 ? 0 : on * (0.62 + i / 18 * 0.38) * w;
+          top[i] = Math.max(h, top[i] - o.dt * 0.55);
+          put(b, 'transform', 'translate(0 126) scale(1 ' + h.toFixed(2) + ')');
+          put(ms[i], 'transform', mv(0, 126 - top[i] * 146));
+        });
+      };
+    }
+  });
+
+  // ---------- 17. 색이 변하는 빛 판: 판 전체가 빛나고, 빨라지면 파랑 → 보라 → 빨강 ----------
+  var SHIFT = ['#1f8fff', '#2f74ff', '#4a5cff', '#7a48ff', '#a838f0', '#d42cc0', '#f02a80', '#ff2a3a'];
+  FORMS.push({
+    id: 'glow', name: '색이 변하는 빛 판', group: LUX, col: { rim: '#cfdcff', face: '#1a2a6a', num: '#ffffff', acc: '#9cc4ff', bg: '#0a1230', big: ['#ffffff', '#14204a'] }, size: 104,
+    dial: function (cfg, L) {
+      var id = 'sf-gl-' + (L ? 'l' : 'r');
+      return '<defs><radialGradient id="' + id + '-w"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.62" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0.85"/></radialGradient><radialGradient id="' + id + '-d"><stop offset="0" stop-color="#050818"/><stop offset="0.72" stop-color="#050818" stop-opacity="0.72"/><stop offset="1" stop-color="#050818" stop-opacity="0"/></radialGradient></defs>' + round(id, ['#ffffff', '#8a97ad'], ['#0c1230', '#04060f']) +
+        '<g class="sf-glow">' + circ(0, 0, 199, SHIFT[0], 'class="sf-shift"') + circ(0, 0, 199, 'url(#' + id + '-w)') + '</g>' + circ(0, 0, 150, 'url(#' + id + '-d)') + '<g class="sf-glow"><g class="sf-turn">' + range(3).map(function (i) { return line(arc(96, i * 120, i * 120 + 70), '#fff', 5, 'opacity="0.75"'); }).join('') + '</g><g class="sf-back">' + range(4).map(function (i) { return line(arc(84, i * 90, i * 90 + 40), '#fff', 3, 'opacity="0.5"'); }).join('') + '</g></g>' +
+        marks(cfg, L, 197, 26, '#fff', 8, '#fff') + nums(cfg, L, 145, 44, '#fff', 'stroke="#0a1230" stroke-width="8" paint-order="stroke"', '#ffd0d4') + limArc(L, 172) + '<g class="sf-hand">' + path('M-13 -92L-2 -188H2L13 -92Z', '#fff', 'stroke="#0a1230" stroke-width="4" stroke-linejoin="round"') + '</g>' + big(L, 0, 37) + glassC();
+    },
+    live: function (g) {
+      var b = turnTo(g), c = limTo(g), s = g.querySelector('.sf-shift');
+      return function (f, v, o) { b(f); c(o); put(s, 'fill', SHIFT[Math.max(0, Math.min(7, Math.floor(f * 9)))]); };
+    }
+  });
+
   // ---------- 등록 ----------
   var css = '';
   FORMS.forEach(function (F) {
@@ -211,7 +375,7 @@
     function side(cc, cfg, L) { return '<g class="sf sf-' + F.id + '" transform="translate(' + cc.cx + ' ' + cc.cy + ')">' + F.dial(cfg, L) + '</g>'; }
     function live(svg, L) { return F.live(svg.querySelector('.ck-dial.' + (L ? 'left' : 'right') + ' .sf'), L ? K.TACH : K.SPEED, L); }
     K.add({
-      id: 'cockpit-' + key, key: key, cls: 'skin form', name: F.name, group: GROUP, mini: 'circle',
+      id: 'cockpit-' + key, key: key, cls: 'skin form', name: F.name, group: F.group || GROUP, mini: 'circle',
       left: function (cc) { return side(cc, K.TACH, true); }, right: function (cc) { return side(cc, K.SPEED, false); }, live: live,
       // 고르기 카드: 진짜 계기를 그려서 달리는 중의 값(3천 rpm, 100km/h)을 넣은 모습
       livePreview: function () {

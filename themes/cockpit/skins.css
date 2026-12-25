@@ -66,3 +66,16 @@
 .ck.off .sf-lim { opacity: 0; }
 .sf-bar { opacity: 0.13; transition: opacity 0.12s; }
 .sf-bar.on { opacity: 1; }
+/* 화려한 계기판: 빛은 시동을 켜면 켜진다 */
+.sf-glow { transition: opacity 0.9s; }
+.ck.off .sf-glow { opacity: 0.12; }
+.sf-turn { animation: mc-spin 24s linear infinite; }
+.sf-back { animation: mc-spin 16s linear infinite reverse; }
+.sf-spark { animation: sf-spark 4.8s ease-in-out infinite; }
+@keyframes sf-spark { 0%, 72%, 100% { transform: scale(0); } 86% { transform: scale(1) rotate(40deg); } }
+.sf-red { opacity: 0; }
+.sf-red.on { animation: ck-blink 0.4s steps(1) infinite; opacity: 1; }
+.sf-shift { transition: fill 0.5s; }
+.ck.off .sf-turn, .ck.off .sf-back, #theme-picker .sf-turn, #theme-picker .sf-back, #theme-picker .sf-spark { animation: none; }
+#theme-picker .sf-spark { transform: scale(0.8); }
+#theme-picker .ck .sf-glow { opacity: 1; }
