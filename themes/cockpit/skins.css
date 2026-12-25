@@ -54,3 +54,15 @@
 .ck.skin .ck-shift.on.r { fill: #ff3b30; }
 /* 가운데 화면이 있는 모양: 숫자가 동그라미 안에 들어가게 */
 .ck.v-supercar .ck-digital, .ck.v-supercar .ck-dial-gear, .ck.v-hyper .ck-digital, .ck.v-hyper .ck-dial-gear { font-size: 88px; }
+
+/* ---------- 바늘이 아닌 진짜 계기판 (themes/cockpit/shapes.js) ---------- */
+.ck .sf-n { font-weight: 900; font-variant-numeric: tabular-nums; }
+.ck.form .ck-digital, .ck.form .ck-dial-gear, .ck.form .ck-dial-gear[class] { font-size: var(--sf-big); letter-spacing: -3px; stroke-width: 10px; stroke-opacity: 1; paint-order: stroke; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.ck.form .ck-s7 { fill: #0b2a33; }
+.ck.form .ck-s7.on { fill: #8df0ff; }
+.ck.form.overspeed .ck-s7.on { fill: #ff5a4a; }
+.sf-n, .sf-lim { transition: opacity 0.6s; }
+.ck.off .sf-n { opacity: 0.4; }
+.ck.off .sf-lim { opacity: 0; }
+.sf-bar { opacity: 0.13; transition: opacity 0.12s; }
+.sf-bar.on { opacity: 1; }

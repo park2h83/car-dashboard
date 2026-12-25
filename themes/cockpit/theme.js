@@ -892,6 +892,8 @@
         el.trailR = svg.querySelector('#ck-trail-right');
         el.trailRW = svg.querySelector('#ck-trailw-right');
         el.digital = svg.querySelector('#ck-digital');
+        // 바늘이 아닌 계기(shapes.js)는 스스로 움직인다
+        el.live = V.live ? [V.live(svg, true), V.live(svg, false)] : null;
         // 모양에 따라 있는 부품만 (없으면 null / 빈 목록)
         el.segL = svg.querySelectorAll('[data-seg="left"]');
         el.segR = svg.querySelectorAll('[data-seg="right"]');
@@ -1043,6 +1045,11 @@
           setAttr('trr', el.trailR, 'stroke-dasharray', tr);
           setAttr('trrw', el.trailRW, 'stroke-dasharray', tr);
         }
+        if (el.live) {
+          var lo = { limit: Math.min(1, s.speedLimit / SPEED.max), now: nowMs, dt: dt, s: s };
+          el.live[0](fl, shown.left, lo);
+          el.live[1](fr, shown.right, lo);
+        }
         // LED 조각 고리 (LED 막대) · 변속등 (스포츠: 2000 → 6500 rpm 사이에 차례로 켜진다)
         if (el.segL.length) lightUp('segL', el.segL, Math.round(fl * LED_N));
         if (el.segR.length) lightUp('segR', el.segR, Math.round(fr * LED_N));
@@ -1124,9 +1131,9 @@
         // 제한속도 표지판과 눈금 표시
         setText('limit', el.limitText, String(s.speedLimit));
         setCls('over', el.limit, 'over', s.overspeed && s.engineOn);
-        rotate('lm', el.limitMark, s.speedLimit, SPEED, RIGHT, V.R);
-        setStyle('apMark', el.apMark, 'display', s.autopilot.on ? '' : 'none');
-        if (s.autopilot.on) rotate('am', el.apMark, s.autopilot.target, SPEED, RIGHT, V.R);
+        if (el.limitMark) rotate('lm', el.limitMark, s.speedLimit, SPEED, RIGHT, V.R);
+        if (el.apMark) setStyle('apMark', el.apMark, 'display', s.autopilot.on ? '' : 'none');
+        if (el.apMark && s.autopilot.on) rotate('am', el.apMark, s.autopilot.target, SPEED, RIGHT, V.R);
         var cam = s.engineOn && s.camera != null && s.camera < 0.6;
         setCls('cam', el.camera, 'show', cam);
         if (cam) setText('camTxt', el.cameraText, Math.round(s.camera * 1000 / 10) * 10 + 'm');
@@ -1232,9 +1239,19 @@
 
   VARIANTS.forEach(function (v) { Dash.themes.register(makeTheme(v)); });
 
-  // 다른 파일(themes/cockpit/skins*.js)에서 계기 모양을 더 넣을 때 쓰는 도구. 사용법은 skins 파일 머리글 참고
+  // 색 표 → CSS 변수 (skins.css 가 쓴다. skins.js·shapes.js)
+  function vars(K) {
+    var v = { accent: K.acc, 'bg-tint': K.bg, face0: K.face[0], 'sk-num': K.num, 'sk-tick': K.tick, 'sk-hot': K.hot, 'sk-ndl': K.ndl[0], 'sk-ndl2': K.ndl[1], 'sk-big': K.big[0], 'sk-big2': K.big[1],
+      'sk-num-r': K.numR || K.num, 'sk-tick-r': K.tickR || K.tick, 'sk-bigr': (K.bigR || K.big)[0], 'sk-bigr2': (K.bigR || K.big)[1],
+      'sk-mini': K.face[K.light ? 0 : 1], 'sk-rim': K.rim[0], 'sk-font': K.font || 'inherit', 'sk-style': K.italic ? 'italic' : 'normal' };
+    var out = '';
+    for (var k in v) out += '--' + k + ':' + v[k] + ';';
+    return out;
+  }
+  // 다른 파일(themes/cockpit/skins*.js, shapes.js)에서 계기 모양을 더 넣을 때 쓰는 도구. 사용법은 skins 파일 머리글 참고
   Dash.cockpit = {
     add: function (v) { Dash.themes.register(makeTheme(v)); },
+    vars: vars, LEFT: LEFT, RIGHT: RIGHT,
     R: R, TACH: TACH, SPEED: SPEED, SW: SW, SW_WIDE: SW_WIDE, LED_N: LED_N,
     G: G, r2: r2, circ: circ, shade: shadeSvg, halo: haloSvg, trail: trailSvg, scale: scaleSvg, labels: labelsSvg, zone: zoneSvg,
     track: trackSvg, needle: needleSvg, stub: stubSvg, hub: hubSvg, mode: modeSvg, gear: gearSvg, speed: speedSvg, marks: marksSvg,

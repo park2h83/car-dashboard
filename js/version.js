@@ -1,3 +1,3 @@
 // 공개 사이트에 올릴 때 tools/publish.js 가 만든 파일
 window.Dash = window.Dash || {};
-window.Dash.version = "2026.12.24 · 9b0c675";
+window.Dash.version = "2026.12.25 · 7379254";

@@ -148,18 +148,9 @@
     return out + '</g>';
   }
 
-  // 색 표 → CSS 변수 (skins.css 가 쓴다)
-  function vars(K) {
-    var v = { accent: K.acc, 'bg-tint': K.bg, face0: K.face[0], 'sk-num': K.num, 'sk-tick': K.tick, 'sk-hot': K.hot, 'sk-ndl': K.ndl[0], 'sk-ndl2': K.ndl[1], 'sk-big': K.big[0], 'sk-big2': K.big[1],
-      'sk-num-r': K.numR || K.num, 'sk-tick-r': K.tickR || K.tick, 'sk-bigr': (K.bigR || K.big)[0], 'sk-bigr2': (K.bigR || K.big)[1],
-      'sk-mini': K.face[K.light ? 0 : 1], 'sk-rim': K.rim[0], 'sk-font': K.font || 'inherit', 'sk-style': K.italic ? 'italic' : 'normal' };
-    var out = '';
-    for (var k in v) out += '--' + k + ':' + v[k] + ';';
-    return out;
-  }
   var css = '';
   SKINS.forEach(function (K) {
-    css += '.ck.v-' + K.id + '{' + vars(K) + '}';
+    css += '.ck.v-' + K.id + '{' + C.vars(K) + '}';
     var sw = K.sw === 'wide' ? C.SW_WIDE : C.SW, tr = R - (K.sw === 'wide' ? 12 : 7);
     C.add({
       id: 'cockpit-' + K.id, key: K.id, cls: 'skin', name: K.name, group: K.group, L: sw, R: sw, trailL: tr, trailR: tr, mini: K.shape === 'hex' ? 'hex' : 'circle',
